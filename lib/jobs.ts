@@ -1,0 +1,42 @@
+import { access, readdir, stat, unlink } from "node:fs/promises"
+import { collect } from "./collect"
+import { direct } from "./direct"
+import { render, storage } from "./render"
+import { clarify } from "./model"
+import { repository, type Activity, type Log } from "./contracts"
+import { z } from "zod"
+
+export async function expire(folder: string, now = Date.now()) {
+  const files = await readdir(folder).catch(() => [])
+  for (const name of files) {
+    if (!name.endsWith(".mp4") || !z.uuid().safeParse(name.slice(0, -4)).success) continue
+    const path = folder + "/" + name
+    const info = await stat(path).catch(() => null)
+    if (info && now - info.mtimeMs > 86400000) await unlink(path).catch(() => {})
+  }
+}
+export function targets(message: string) {
+  return [...new Set(message.match(/\b(?:[\w.-]+\/)+[\w.-]+\.(?:go|tsx?|jsx?|py|rs|java|c|cpp|rb|md)\b/g) ?? [])]
+    .filter((p) => !p.includes("..") && !p.includes("github.com/") && p.length <= 150 && /^[\w]/.test(p))
+    .slice(0, 12)
+}
+export async function produce(message: string, signal: AbortSignal, emit: (a: Activity) => void) {
+  const repo = message.split("\n").reverse().map(repository).find(Boolean)
+  const log: Log = (tool, detail, state = "started") => emit({ tool, detail, state })
+  if (!repo) {
+    const reply = process.env.SUBQ_API_KEY
+      ? await clarify({ message }, signal)
+      : { reply: "Which public GitHub repository should I use? Send its link and I’ll keep your instructions." }
+    return log("Codyssey", reply.reply, "ask")
+  }
+  if (!process.env.SUBQ_API_KEY || !process.env.DAYTONA_API_KEY)
+    return log("Setup", "Add SUBQ_API_KEY and DAYTONA_API_KEY to the Next.js server environment.", "error")
+  await access(process.env.PIPER_MODEL || "en_US-lessac-medium.onnx").catch(() => {
+    throw Error("Missing voice")
+  })
+  await expire(storage)
+  const data = await collect(repo, log, targets(message), signal)
+  const shots = await direct(data, message, log, signal)
+  const id = await render(data, shots, log, signal)
+  emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })
+}

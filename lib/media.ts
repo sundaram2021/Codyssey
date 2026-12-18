@@ -58,6 +58,7 @@ export async function verify(cwd: string, signal: AbortSignal) {
     .parse(JSON.parse(stdout))
   const video = probe.streams.find((s) => s.codec_name === "h264" && s.width === 1920 && s.height === 1080)
   const audio = probe.streams.find((s) => s.codec_name === "aac")
+  if (!probe.streams.some((s) => s.codec_name === "mov_text")) throw Error("Missing captions")
   if (!video?.duration || !audio?.duration || Math.abs(video.duration - audio.duration) > 0.15)
     throw Error("Track verification failed")
   await media(

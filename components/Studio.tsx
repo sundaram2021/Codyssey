@@ -1,5 +1,5 @@
 "use client"
-import { ArrowUp, Square, KeyRound } from "lucide-react"
+import { ArrowUp, Square } from "lucide-react"
 import { useEffect, useRef } from "react"
 import { useStudio } from "./useStudio"
 import { Timeline } from "./Timeline"
@@ -7,13 +7,10 @@ import { Timeline } from "./Timeline"
 const prompts = [
   ["Onboard me", "Give me a new contributor’s walkthrough of https://github.com/sundaram2021/citation-ci"],
   ["Trace a feature", "Show me how routing works in https://github.com/expressjs/express"],
-  [
-    "Explore Git history",
-    "Explain recent changes to https://github.com/sundaram2021/Codyssey using Git history",
-  ],
+  ["Explore Git history", "Explain recent changes to https://github.com/sundaram2021/Codyssey using Git history"],
 ]
 export function Studio() {
-  const { turns, busy, draft, setDraft, send, key, setKey, stop } = useStudio()
+  const { turns, busy, draft, setDraft, send, stop } = useStudio()
   const end = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
@@ -27,9 +24,7 @@ export function Studio() {
           <h1 className="text-[clamp(46px,6vw,78px)]">
             What should we <i>explore?</i>
           </h1>
-          <p className="mt-5 text-stone-600">
-            Paste a public GitHub link and describe the walkthrough you want.
-          </p>
+          <p className="mt-5 text-stone-600">Paste a public GitHub link and describe the walkthrough you want.</p>
         </section>
       ) : (
         <section className="flex-1 py-8">
@@ -69,20 +64,7 @@ export function Studio() {
             className="w-full resize-none focus-visible:outline-none"
           />
           <div className="flex items-center justify-between gap-2">
-            <details className="text-xs text-stone-600">
-              <summary className="flex items-center gap-2">
-                <KeyRound size={14} /> Studio access
-              </summary>
-              <input
-                type="password"
-                aria-label="Studio access key"
-                autoComplete="off"
-                placeholder="Optional studio key"
-                value={key}
-                onChange={(e) => setKey(e.target.value)}
-                className="mt-2 rounded border p-2"
-              />
-            </details>
+            <span className="text-xs text-stone-600">No account required</span>
             {busy ? (
               <button
                 type="button"

@@ -7,7 +7,6 @@ export function useStudio() {
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState("")
   const abort = useRef<AbortController | null>(null)
-  const [key, setKey] = useState("")
   async function send() {
     const message = draft.trim()
     if (!message || busy) return
@@ -36,7 +35,7 @@ export function useStudio() {
         method: "POST",
         signal: controller.signal,
         body: JSON.stringify({ message: input }),
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+        headers: { "Content-Type": "application/json" },
       })
       if (!res.ok || !res.body)
         throw Error(res.status < 500 ? (await res.text()).slice(0, 160) : "Server unavailable")
@@ -49,6 +48,7 @@ export function useStudio() {
         const rows = (buffer + value).split("\n")
         buffer = rows.pop() || ""
         for (const row of rows) {
+          if (!row.trim()) continue
           const item = event.parse(JSON.parse(row))
           finished = ["ready", "ask", "error"].includes(item.state)
           append(item)
@@ -65,5 +65,5 @@ export function useStudio() {
       setBusy(false)
     }
   }
-  return { turns, busy, draft, setDraft, send, key, setKey, stop: () => abort.current?.abort() }
+  return { turns, busy, draft, setDraft, send, stop: () => abort.current?.abort() }
 }

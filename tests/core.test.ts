@@ -25,7 +25,7 @@ test("rejects invalid citations", () => {
 })
 
 test("authored code stays within 200 lines", async () => {
-  const files = new Bun.Glob("**/*.{ts,tsx,mjs,css,yml}")
+  const files = new Bun.Glob("**/*.{ts,tsx,mjs,cjs,sh,css,yml}")
   for await (const path of files.scan({ dot: true })) {
     if (/^(node_modules|\.next|\.films|\.git)\//.test(path)) continue
     const text = await Bun.file(path).text()

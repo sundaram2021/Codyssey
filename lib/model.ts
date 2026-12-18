@@ -40,7 +40,15 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
           return response.parse(await res.json()).choices[0].message.content
         })
         .catch((e) => {
-          if (attempt < 2 && !signal.aborted && (e instanceof TypeError || e?.name === "TimeoutError")) return null
+          if (
+            attempt < 2 &&
+            !signal.aborted &&
+            (e instanceof TypeError ||
+              e instanceof SyntaxError ||
+              e instanceof z.ZodError ||
+              e?.name === "TimeoutError")
+          )
+            return null
           throw e
         })
       if (result === null) {

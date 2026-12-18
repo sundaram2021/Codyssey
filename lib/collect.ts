@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { Daytona } from "@daytonaio/sdk"
+import { Daytona, Sandbox } from "@daytonaio/sdk"
 import { repository, snapshot, type Log } from "./contracts"
 
 // Read committed blobs only. Never checkout or execute repository scripts.
@@ -43,9 +43,12 @@ export async function collect(name: string, log: Log, paths: string[] = [], sign
   signal.throwIfAborted()
   if (repository("github.com/" + repo) !== repo) throw Error("Invalid repository")
   log("Daytona", "Opening an ephemeral sandbox")
-  const client = new Daytona({ apiKey: process.env.DAYTONA_API_KEY })
+  const client = new Daytona(
+    z.strictObject({ apiKey: z.string().min(1) }).parse({ apiKey: process.env.DAYTONA_API_KEY }),
+  )
   const box = await client.create(options.parse({ ephemeral: true, autoStopInterval: 10 }))
   try {
+    z.instanceof(Sandbox).parse(box)
     log("Daytona", "Sandbox ready", "done")
     log("Git", "Reading " + repo + " and its recent history")
     const cmd =
@@ -69,6 +72,6 @@ export async function collect(name: string, log: Log, paths: string[] = [], sign
     log("Git", data.files.length + " of " + data.total + " files selected · " + data.sha.slice(0, 8), "done")
     return data
   } finally {
-    await client.delete(box)
+    z.void().parse(await client.delete(z.instanceof(Sandbox).parse(box)))
   }
 }

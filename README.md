@@ -30,7 +30,7 @@ Open [the studio](http://127.0.0.1:3000/chat). For a production build use bun ru
 - Run bun run check for strict type checking, input handling, citation checks and the 200-line limit.
 - Run bun tests/sample.ts for a five-scene local rendering test with a fixed script. The output is .films/Codyssey-sample.mp4. Use the sample revision 98b7ea7 for the matching source files.
 - Run [Check provider connections](https://github.com/sundaram2021/Codyssey/actions/workflows/providers.yml) to test both secrets individually.
-- Run [Render a live Codyssey walkthrough](https://github.com/sundaram2021/Codyssey/actions/workflows/live.yml) to investigate this public repository and generate a short chapter using the repository secrets. Download codyssey-live from the run artifacts within three days. This consumes provider credits.
+- Run [Render a live Codyssey walkthrough](https://github.com/sundaram2021/Codyssey/actions/workflows/live.yml) to generate a short walkthrough of strings.Cut from golang/go using the repository secrets. Download Go-strings-Cut from the run artifacts within seven days. This consumes provider credits.
 
 ## How it works
 
@@ -40,7 +40,16 @@ The two App Router pages are Server Components. The studio client streams activi
 
 - Public GitHub default branches only. Up to 40 commits, 30,000 history characters, 2,000 selected files and roughly 8 million source characters. Individual excerpts stop at 40,000 characters. Unsupported formats and large blobs are skipped. The chat shows coverage.
 - Static analysis can miss runtime behavior. Line validation checks existence, not semantic accuracy. Review claims before using a video for onboarding.
-- The first visual template uses moving code frames with highlighted lines. Long lines can be abbreviated. Architecture animation and runtime recordings are future work.
-- The planner estimates length. The renderer stops at a scene boundary before 90 minutes and checks the final file. A long plan can lose its final scenes.
-- Single trusted operator, one job per server process. Keep the tab open. No durable queue, account isolation or automatic retention policy. Anyone with a generated video URL can read it. Delete old videos in .films manually.
-- Use a long-running host with persistent disk. Keep it private. Remote generation requires STUDIO_KEY in the server environment and the matching studio access field. Use an authenticated reverse proxy with streaming and long timeouts before sharing access.
+- The code template wraps the highlighted line, abbreviates long surrounding lines and embeds optional English captions. Subtitle timing is estimated within each scene. Architecture animation and runtime recordings are future work.
+- The planner estimates length. A film exceeding the 90 minute limit fails before publication. Final verification checks video dimensions, caption presence, audio and video duration agreement, and full decode.
+- For a targeted walkthrough include explicit paths in the request, for example `src/strings/strings.go` and `src/internal/stringslite/strings.go`. This restricts source selection to those prefixes.
+
+## Anonymous operation
+
+There is no login, shared access key or database. Use a single long-running Node process with local disk and a streaming reverse proxy. Keep the tab open. Restarting loses in-memory work. Multiple replicas have independent limits and separate files. Anyone with a film URL can read it. New generation requests clean up UUID movies older than 24 hours. Monitor disk space and remove abandoned temporary directories after a crash.
+
+Per process, two jobs can run with 24 more waiting in FIFO order. Four provider requests and one media render can run at once. Overflow gets HTTP 429 and Retry-After. Each stream has a six-hour deadline including queue time. Cancellation stops queued work and active media commands. A running Daytona request may finish before cleanup.
+
+For public hosting set per-client rate limits, request timeouts and provider spending caps at the edge. These process limits bound parallelism. They cannot prevent a single caller from submitting jobs continually.
+
+Run `bash tests/burst.sh` after a build. The HTTP test uses a delayed local provider stub for 100 concurrent requests and checks recovery. It does not measure real GPU, provider or encoder throughput.
