@@ -1,3 +1,4 @@
+import { quota } from "../../../lib/quota"
 import { PolicyError } from "../../../lib/policy"
 import { request, event, type Activity } from "../../../lib/contracts"
 import { capacity, Overloaded } from "../../../lib/gate"
@@ -38,6 +39,11 @@ export async function POST(req: Request) {
     return new Response("Studio capacity reached. Please try again in a minute.", {
       status: 429,
       headers: { "Retry-After": "60" },
+    })
+  if (process.env.TRUST_CLIENT_IP === "1" && !quota.take(req.headers.get("x-real-ip") ?? ""))
+    return new Response("Request limit reached. Please try again later.", {
+      status: 429,
+      headers: { "Retry-After": "3600" },
     })
   const abort = new AbortController()
   const signal = AbortSignal.any([req.signal, abort.signal, AbortSignal.timeout(6 * 3600000)])

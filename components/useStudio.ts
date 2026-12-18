@@ -10,14 +10,19 @@ export function useStudio() {
   async function send() {
     const message = draft.trim()
     if (!message || busy) return
-    const previous = turns.map((t) => t.message).join("\n")
+    const accepted = turns.filter((t) => t.events.at(-1)?.state !== "error")
+    const previous = accepted.map((t) => t.message).join("\n")
     const repo =
       repository(message) ||
-      turns
+      accepted
         .map((t) => repository(t.message))
         .reverse()
         .find(Boolean)
-    const context = (previous + "\n" + message).slice(-3750)
+    const context = (
+      repository(message) && accepted.some((t) => t.events.at(-1)?.state === "ready")
+        ? message
+        : previous + "\n" + message
+    ).slice(-3750)
     const input = repo && !repository(context) ? "https://github.com/" + repo + "\n" + context : context
     const controller = new AbortController()
     abort.current = controller

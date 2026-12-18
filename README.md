@@ -30,7 +30,7 @@ Open [the studio](http://127.0.0.1:3000/chat). For a production build use bun ru
 - Run bun run check for strict type checking, input handling, citation checks and the 200-line limit.
 - Run bun tests/sample.ts for a five-scene local rendering test with a fixed script. The output is .films/Codyssey-sample.mp4. Use the sample revision 98b7ea7 for the matching source files.
 - Run [Check provider connections](https://github.com/sundaram2021/Codyssey/actions/workflows/providers.yml) to test both secrets individually.
-- Run [Render a live Codyssey walkthrough](https://github.com/sundaram2021/Codyssey/actions/workflows/live.yml) to generate a short walkthrough of strings.Cut from golang/go using the repository secrets. Download Go-strings-Cut from the run artifacts within seven days. This consumes provider credits.
+- Run [Render a live Codyssey walkthrough](https://github.com/sundaram2021/Codyssey/actions/workflows/live.yml) to generate a short walkthrough of strings.Cut from golang/go using the repository secrets. Download Go-strings-Cut-studio from the run artifacts within seven days. This consumes provider credits.
 
 ## How it works
 
@@ -40,7 +40,7 @@ The two App Router pages are Server Components. The studio client streams activi
 
 - Public GitHub default branches only. Up to 40 commits, 30,000 history characters, 2,000 selected files and roughly 8 million source characters. Individual excerpts stop at 40,000 characters. Unsupported formats and large blobs are skipped. The chat shows coverage.
 - Static analysis can miss runtime behavior. Line validation checks existence, not semantic accuracy. Review claims before using a video for onboarding.
-- The code template wraps the highlighted line, abbreviates long surrounding lines and embeds optional English captions. Subtitle timing is estimated within each scene. Architecture animation and runtime recordings are future work.
+- The animated walkthrough shows three timed steps alongside each highlighted source excerpt. These explain component relationships or trace values through a worked example. Timing uses spoken phrase positions with a fallback for missing cues. The code template wraps the highlighted line, abbreviates long surrounding lines and embeds optional English captions. Subtitle timing is estimated within each scene. The maps represent static source interpretation. They are not recordings of running repository code.
 - The planner estimates length. A film exceeding the 90 minute limit fails before publication. Final verification checks video dimensions, caption presence, audio and video duration agreement, and full decode.
 - For a targeted walkthrough include explicit paths in the request, for example `src/strings/strings.go` and `src/internal/stringslite/strings.go`. This restricts source selection to those prefixes.
 
@@ -53,3 +53,11 @@ Per process, two jobs can run with 24 more waiting in FIFO order. Four provider 
 For public hosting set per-client rate limits, request timeouts and provider spending caps at the edge. These process limits bound parallelism. They cannot prevent a single caller from submitting jobs continually.
 
 Run `bash tests/burst.sh` after a build. The HTTP test uses a delayed local provider stub for 100 concurrent requests and checks recovery. It does not measure real GPU, provider or encoder throughput.
+
+## Walkthrough-only controls
+
+- Include a single public github.com/owner/repo link. Without one, the app returns a fixed clarification and does not call a model. Additional external URLs, mixed repository requests and common override or credential patterns are rejected.
+- A separate classifier must explicitly allow the topic before Daytona starts. Each chapter requires another allow decision on the proposed speech, diagrams and visible code. Rejections, uncertainty and unusable responses stop the job. Only the server chooses tools. Agent JSON cannot specify commands, downloads, network destinations or additional tools.
+- Daytona uses a fixed Git read operation with redirects disabled. It reads committed blobs without checkout or project execution. The app masks common sensitive patterns and suspicious instructions before sending evidence to SubQ. This filtering is heuristic. Submit only public code suitable for disclosure and review results before sharing.
+- Set TRUST_CLIENT_IP=1 only behind a proxy that overwrites X-Real-IP with a single canonical address and prevents direct access. This enables six submissions per IP per rolling hour per process, with bounded in-memory hashed counters. Missing or malformed client addresses are rejected when enabled. Without this setting, apply client quotas at your gateway.
+- Review provider budgets, CDN and proxy settings independently. Automated classification can make mistakes and cannot establish whether a particular use is lawful. The service does not inspect repository ownership or grant reuse rights.

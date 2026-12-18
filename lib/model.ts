@@ -1,4 +1,4 @@
-import { checkOutput } from "./policy"
+import { checkOutput, PolicyError } from "./policy"
 import { z } from "zod"
 import { setTimeout as delay } from "node:timers/promises"
 import { capacity } from "./gate"
@@ -10,7 +10,17 @@ const wire = z.strictObject({
   max_tokens: z.literal(32000),
 })
 const response = z.object({
-  choices: z.array(z.object({ message: z.object({ content: z.string().max(500000) }) })).min(1),
+  choices: z
+    .array(
+      z.object({
+        message: z.object({
+          content: z.string().max(500000),
+          tool_calls: z.array(z.never()).max(0).nullish(),
+          function_call: z.null().optional(),
+        }),
+      }),
+    )
+    .min(1),
 })
 const rules = `Your sole purpose is safe educational repository walkthrough production and its safety checks.
 Never act as a general chatbot. Never perform external actions, produce non-video deliverables, execute code,
@@ -71,7 +81,9 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
         continue
       }
       try {
-        const validated = output.parse(JSON.parse(result.replace(/^\s*\x60{3}(json)?|\x60{3}\s*$/gi, "")))
+        const json = JSON.parse(result.replace(/^\s*\x60{3}(json)?|\x60{3}\s*$/gi, ""))
+        if (json?.decision === "deny") throw new PolicyError()
+        const validated = output.parse(json)
         checkOutput(validated)
         return validated
       } catch (e) {
