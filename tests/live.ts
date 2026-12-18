@@ -7,18 +7,23 @@ import type { Log } from "../lib/contracts"
 const signal = AbortSignal.timeout(15 * 60 * 1000)
 const log: Log = (tool, _, state) => console.log(tool, state || "started")
 async function run() {
-  const data = await collect("sundaram2021/Codyssey", log)
+  const data = await collect(
+    "golang/go",
+    log,
+    ["src/strings/strings.go", "src/internal/stringslite/strings.go"],
+    signal,
+  )
   const shots = await direct(
     data,
-    "Make exactly one short chapter, 2 scenes and under 75 words total. Explain how validateShots rejects missing lines.",
+    "Make one 90 second chapter, 6 scenes and about 180 words. Teach Go strings.Cut using a concrete example host:port:extra split on colon. Show the public wrapper, internal helper, first-match index, slicing, absent delimiter and the empty separator case. End on a prediction: distinguish an empty suffix from a missing delimiter using the boolean. Cite precise Go lines and say punctuation naturally.",
     log,
     signal,
   )
-  if (shots.length > 5) throw Error("Sample too large")
+  if (shots.length > 10) throw Error("Sample too large")
   const id = await render(data, shots, log, signal)
   const path = storage + "/" + id + ".mp4"
   console.log("Duration in seconds", await duration(path))
-  await copyFile(path, "codyssey-live.mp4")
+  await copyFile(path, "Go-strings-Cut.mp4")
 }
 run().catch((e) => {
   console.error(

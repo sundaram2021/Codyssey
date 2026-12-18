@@ -26,14 +26,14 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           python -m pip install piper-tts==1.9.2
           python -m piper.download_voices en_US-lessac-medium
-      - name: Inspect Codyssey, direct a chapter and render the video
+      - name: Inspect golang/go, direct a chapter and render the video
         env:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
         run: bun tests/live.ts
-      - run: ffmpeg -v error -xerror -i codyssey-live.mp4 -f null -
+      - run: ffmpeg -v error -xerror -i Go-strings-Cut.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:
-          name: codyssey-live
-          path: codyssey-live.mp4
-          retention-days: 3
+          name: Go-strings-Cut
+          path: Go-strings-Cut.mp4
+          retention-days: 7

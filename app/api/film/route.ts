@@ -3,7 +3,7 @@ import { collect } from "../../../lib/collect"
 import { direct } from "../../../lib/direct"
 import { render } from "../../../lib/render"
 import { access } from "node:fs/promises"
-import { ask } from "../../../lib/model"
+import { clarify } from "../../../lib/model"
 import { z } from "zod"
 
 let busy = false
@@ -38,10 +38,8 @@ export async function POST(req: Request) {
       try {
         if (!repo) {
           const reply = process.env.SUBQ_API_KEY
-            ? await ask(
-                z.object({ reply: z.string() }),
-                'Answer briefly as Codyssey, a public repo video maker. Ask for a github.com/owner/repo link. Return {"reply":"..."}',
-                message,
+            ? await clarify(
+                {message},
                 signal,
               )
             : {

@@ -5,9 +5,7 @@ export const request = z.object({
   repo: z.string().optional(),
 })
 export function repository(text: string) {
-  const match = text.match(
-    /(?:^|\s|\()(?:https?:\/\/)?github\.com\/([\w-]{1,39})\/([\w.-]{1,100})(?=[?#\s/),]|$)/i,
-  )
+  const match = text.match(/(?:^|\s|\()(?:https?:\/\/)?github\.com\/([\w-]{1,39})\/([\w.-]{1,100})(?=[?#\s/),]|$)/i)
   if (!match) return
   const name = match[2].replace(/\.+$/, "").replace(/\.git$/i, "")
   if (name && !name.startsWith("-")) return match[1] + "/" + name
@@ -27,7 +25,7 @@ export const snapshot = z.object({
   files: z.array(z.object({ path: z.string(), text: z.string() })).min(1),
 })
 export type Snapshot = z.infer<typeof snapshot>
-export const shot = z.object({
+export const shot = z.strictObject({
   file: z.number().int().nonnegative(),
   line: z.number().int().positive(),
   title: z.string().min(1).max(54),

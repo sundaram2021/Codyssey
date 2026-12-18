@@ -1,123 +1,147 @@
-import { execFile } from "node:child_process"
-import { promisify } from "node:util"
-import { mkdir, mkdtemp, rm, writeFile, rename } from "node:fs/promises"
+import { mkdir, mkdtemp, rm, writeFile, rename, statfs } from "node:fs/promises"
 import { resolve } from "node:path"
 import { randomUUID } from "node:crypto"
-import { MAX_SECONDS, type Shot, type Log, type Snapshot } from "./contracts"
+import { z } from "zod"
+import { MAX_SECONDS, shot, snapshot, type Shot, type Log, type Snapshot } from "./contracts"
 import { frame } from "./frame"
-
-const run = promisify(execFile)
+import { captions, duration, media, verify } from "./media"
+import { capacity } from "./gate"
+export { duration } from "./media"
 export const storage = resolve(".films")
-export async function duration(path: string) {
-  const { stdout } = await run("ffprobe", [
-    "-v",
-    "error",
-    "-show_entries",
-    "format=duration",
-    "-of",
-    "csv=p=0",
-    path,
-  ])
-  const seconds = Number(stdout)
-  if (!Number.isFinite(seconds) || seconds <= 0) throw Error("Invalid media")
-  return seconds
-}
-export async function render(data: Snapshot, shots: Shot[], log: Log, signal: AbortSignal) {
-  await mkdir(storage, { recursive: true })
-  const cwd = await mkdtemp(storage + "/render-")
-  const id = randomUUID()
-  const model = resolve(process.env.PIPER_MODEL || "en_US-lessac-medium.onnx")
-  const parts: string[] = []
-  let seconds = 0
-  try {
-    for (const [i, s] of shots.entries()) {
-      signal.throwIfAborted()
-      const tool = "Scene " + (i + 1) + " / " + shots.length
-      log(tool, "Piper · " + s.title)
-      await run(
-        process.env.PYTHON || "python3",
-        ["-m", "piper", "-m", model, "-f", "voice.wav", "--", s.narration],
-        { cwd, signal, timeout: 120000 },
-      )
-      const length = (await duration(cwd + "/voice.wav")) + 0.6
-      if (seconds + length > MAX_SECONDS - 1) {
-        log(tool, "Duration limit reached before this scene", "done")
-        break
+
+export async function render(input: Snapshot, script: Shot[], log: Log, signal: AbortSignal) {
+  return capacity.media.run(
+    signal,
+    async () => {
+      const { data, shots } = z
+        .strictObject({ data: snapshot, shots: z.array(shot).min(1).max(384) })
+        .parse({ data: input, shots: script })
+      await mkdir(storage, { recursive: true })
+      const cwd = await mkdtemp(storage + "/render-")
+      const id = z.uuid().parse(randomUUID())
+      const model = resolve(process.env.PIPER_MODEL || "en_US-lessac-medium.onnx")
+      const parts: string[] = [],
+        subs: string[] = []
+      let seconds = 0
+      try {
+        log("Renderer", "Encoding narration and code scenes")
+        for (const [i, s] of shots.entries()) {
+          signal.throwIfAborted()
+          const disk = await statfs(cwd)
+          if (disk.bavail * disk.bsize < 1024 ** 3) throw Error("Insufficient disk")
+          const tool = "Scene " + (i + 1) + " / " + shots.length
+          log(tool, "Piper · " + s.title)
+          await media(
+            { tool: "piper", args: ["-m", model, "-f", "voice.wav", "--", s.narration], cwd, timeout: 120000 },
+            signal,
+          )
+          const speech = await duration(cwd + "/voice.wav", signal)
+          const length = Math.ceil((speech + 0.7) * 30) / 30
+          if (seconds + length > MAX_SECONDS - 1) throw Error("Film exceeds 90 minutes")
+          await writeFile(cwd + "/frame.png", await frame(data, s, i, shots.length))
+          log(tool, "FFmpeg · " + data.files[s.file].path + "#L" + s.line)
+          const filter = "fade=in:d=0.22,fade=out:st=" + (length - 0.3) + ":d=0.3,format=yuv420p"
+          await media(
+            {
+              tool: "ffmpeg",
+              cwd,
+              timeout: 300000,
+              args: [
+                "-v",
+                "error",
+                "-y",
+                "-loop",
+                "1",
+                "-framerate",
+                "30",
+                "-i",
+                "frame.png",
+                "-i",
+                "voice.wav",
+                "-vf",
+                filter,
+                "-af",
+                "aresample=48000,adelay=250:all=1,apad",
+                "-t",
+                String(length),
+                "-c:v",
+                "libx264",
+                "-threads",
+                "3",
+                "-preset",
+                "veryfast",
+                "-tune",
+                "stillimage",
+                "-crf",
+                "16",
+                "-c:a",
+                "pcm_s16le",
+                i + ".mkv",
+              ],
+            },
+            signal,
+          )
+          subs.push(...captions(s.narration, seconds + 0.25, seconds + 0.25 + speech, subs.length))
+          parts.push("file '" + i + ".mkv'")
+          seconds += await duration(cwd + "/" + i + ".mkv", signal)
+          log(tool, "Rendered · " + Math.round(length) + " seconds", "done")
+        }
+        log("Renderer", "Assembling captions and mastering audio")
+        await writeFile(cwd + "/list.txt", parts.join("\n"))
+        await writeFile(cwd + "/voice.srt", subs.join("\n"))
+        await media(
+          {
+            tool: "ffmpeg",
+            cwd,
+            timeout: 1800000,
+            args: [
+              "-v",
+              "error",
+              "-f",
+              "concat",
+              "-safe",
+              "1",
+              "-i",
+              "list.txt",
+              "-i",
+              "voice.srt",
+              "-map",
+              "0:v",
+              "-map",
+              "0:a",
+              "-map",
+              "1:s",
+              "-c:v",
+              "copy",
+              "-af",
+              "loudnorm=I=-16:TP=-1.5:LRA=9",
+              "-ar",
+              "48000",
+              "-c:a",
+              "aac",
+              "-b:a",
+              "160k",
+              "-c:s",
+              "mov_text",
+              "-metadata:s:s:0",
+              "language=eng",
+              "-movflags",
+              "+faststart",
+              "film.mp4",
+            ],
+          },
+          signal,
+        )
+        log("Renderer", "Decoding master and verifying track timing")
+        await verify(cwd, signal)
+        signal.throwIfAborted()
+        await rename(cwd + "/film.mp4", storage + "/" + id + ".mp4")
+        log("Renderer", "1080p master verified", "done")
+        return id
+      } finally {
+        await rm(cwd, { recursive: true, force: true })
       }
-      await writeFile(cwd + "/frame.png", await frame(data, s, i, shots.length))
-      const motion =
-        "scale=2112:-1,zoompan=z='1+0.018*on/" +
-        Math.ceil(length * 24) +
-        "':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1920x1080:fps=24,fade=in:d=0.3,fade=out:st=" +
-        (length - 0.35) +
-        ":d=0.35,format=yuv420p"
-      log(tool, "FFmpeg · " + data.files[s.file].path + "#L" + s.line)
-      await run(
-        "ffmpeg",
-        [
-          "-v",
-          "error",
-          "-y",
-          "-loop",
-          "1",
-          "-framerate",
-          "24",
-          "-i",
-          "frame.png",
-          "-i",
-          "voice.wav",
-          "-vf",
-          motion,
-          "-af",
-          "apad",
-          "-t",
-          String(length),
-          "-c:v",
-          "libx264",
-          "-threads",
-          "4",
-          "-preset",
-          "veryfast",
-          "-crf",
-          "18",
-          "-c:a",
-          "aac",
-          "-ar",
-          "48000",
-          i + ".mp4",
-        ],
-        { cwd, signal },
-      )
-      parts.push("file '" + i + ".mp4'")
-      seconds += await duration(cwd + "/" + i + ".mp4")
-      log(tool, "Rendered · " + Math.round(length) + " seconds", "done")
-    }
-    log("FFmpeg", "Joining " + parts.length + " scenes")
-    await writeFile(cwd + "/list.txt", parts.join("\n"))
-    await run(
-      "ffmpeg",
-      [
-        "-v",
-        "error",
-        "-f",
-        "concat",
-        "-safe",
-        "1",
-        "-i",
-        "list.txt",
-        "-c",
-        "copy",
-        "-movflags",
-        "+faststart",
-        "film.mp4",
-      ],
-      { cwd, signal },
-    )
-    if ((await duration(cwd + "/film.mp4")) > MAX_SECONDS) throw Error("Duration exceeds 90 minutes")
-    await rename(cwd + "/film.mp4", storage + "/" + id + ".mp4")
-    log("FFmpeg", "1080p master ready", "done")
-    return id
-  } finally {
-    await rm(cwd, { recursive: true, force: true })
-  }
+    },
+    (n) => log("Renderer", "Waiting for encoder · position " + n),
+  )
 }
