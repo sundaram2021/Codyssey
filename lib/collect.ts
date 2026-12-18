@@ -3,35 +3,7 @@ import { z } from "zod"
 import { Daytona, Sandbox } from "@daytonaio/sdk"
 import { repository, snapshot, type Log } from "./contracts"
 
-// Read committed blobs only. Never checkout or execute repository scripts.
-const scan = String.raw`
-import json,subprocess,re,sys
-prefixes=tuple(sys.argv[1:])
-def git(*args):
-    return subprocess.check_output(['git',*args]).decode('utf8','replace')
-paths=git('ls-tree','-r','--name-only','-z','HEAD').split('\0')[:-1]
-files=[]
-size=0
-for line in git('ls-tree','-rlz','HEAD').split('\0'):
-    if not line: continue
-    meta,path=line.split('\t',1)
-    if prefixes and not path.startswith(prefixes): continue
-    mode,kind,oid,n=meta.split()
-    if kind!='blob' or mode=='120000' or int(n)>150000: continue
-    if not re.search(r'\.(tsx?|jsx?|py|go|rs|java|md|c|cpp|h|rb|php|kt|swift|vue|svelte|cs|sql|ex|scala|dart|sh|toml|yaml|yml)$|(^|/)package\.json$',path): continue
-    if re.search(r'(^|/)(vendor|dist|build|node_modules|generated|coverage)/|\.min\.|secret|credential',path,re.I): continue
-    files.append((0 if path.lower()=='readme.md' else 1 if re.search(r'(main|index|app|server|cli)\.',path) else 2,path,oid))
-out=[]
-for _,path,oid in sorted(files):
-    if size>=8000000 or len(out)>=2000: break
-    text=git('cat-file','blob',oid)[:40000]
-    if not text.strip() or '\0' in text: continue
-    out.append(dict(path=path,text=text))
-    size+=len(text)
-with open('/tmp/catalog.json','w') as f:
-    json.dump(dict(sha=git('rev-parse','HEAD').strip(),total=len(paths),files=out,
-        history=git('log','-40','--format=%h %s','--stat')[:30000]),f)
-`
+import { scan, selection } from "./catalog"
 const input = z.strictObject({
   repo: z.string().regex(/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9._-]+$/),
   prefixes: z.array(z.string().regex(/^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,150}$/)).max(12),
@@ -39,7 +11,7 @@ const input = z.strictObject({
 const options = z.strictObject({ ephemeral: z.literal(true), autoStopInterval: z.literal(10) })
 const command = z.strictObject({ cmd: z.string().min(1), timeout: z.literal(240) })
 const file = z.literal("/tmp/catalog.json")
-export async function collect(name: string, log: Log, paths: string[] = [], signal = new AbortController().signal) {
+export async function collect(name: string, log: Log, paths: string[] = [], signal = new AbortController().signal, topic = "") {
   const { repo, prefixes } = input.parse({ repo: name, prefixes: paths })
   signal.throwIfAborted()
   if (repository("github.com/" + repo) !== repo) throw Error("Invalid repository")
@@ -56,7 +28,7 @@ export async function collect(name: string, log: Log, paths: string[] = [], sign
       "GIT_TERMINAL_PROMPT=0 git -c http.followRedirects=false clone -q --no-checkout --depth 40 https://github.com/" +
       repo +
       ".git /tmp/source && cd /tmp/source && python3 - " +
-      prefixes.join(" ") +
+      selection(prefixes, topic) +
       " <<'PY'\n" +
       scan +
       "\nPY"
@@ -70,7 +42,7 @@ export async function collect(name: string, log: Log, paths: string[] = [], sign
     const raw = await box.fs.downloadFile(file.parse("/tmp/catalog.json"))
     z.instanceof(Buffer).parse(raw)
     const data = snapshot.parse(JSON.parse(raw.toString("utf8")))
-    log("Git", data.files.length + " of " + data.total + " files selected · " + data.sha.slice(0, 8), "done")
+    log("Git", data.files.length + " of " + data.total + " tracked paths selected · " + data.sha.slice(0, 8), "done")
     return cleanEvidence(data)
   } finally {
     z.void().parse(await client.delete(z.instanceof(Sandbox).parse(box)))

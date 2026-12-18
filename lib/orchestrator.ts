@@ -89,15 +89,12 @@ Think like the person who has to cut the whole picture tomorrow. Decide which ev
 on before choosing an act list. What invisible work would the viewer never suspect from that moment?
 Build a story object. film is the original short title, question is the specific puzzle behind the action,
 image is the observable first frame and what will change on the return. resolution is the actual supported
-answer, including the condition under which it would change. Choose one guide for the entire journey:
-courier for a task passed between workers, letter for a message or request, folio for a program or document
-that changes form. This object is the moving representation of the example. Never attribute agency or
-magic to the real software. Put the real identifier beside the physical analogy.
-For example, a Go film might begin with the tiny delay between pressing Enter and seeing hello, world.
-A courier carrying the file crosses a district of tools. The compiler is a print shop. Once the object is
-linked, the city goes dark except for the runtime, which must wake before the viewer's main function.
-Return to the original terminal when we understand what the pause contained. Do not borrow Go details for
-another project. Find its own ordinary moment, unresolved question, evidence, reversal and final image.
+answer, including the condition under which it would change. Choose a guide as shorthand for what
+the camera follows: courier for a unit of work, letter for a message, folio for a document in transformation.
+Use the real example itself. Keep the picture grounded in values, animated components and actual lines of code.
+No fictional characters, imaginary buildings or cutaways to unrelated props. The model can show layers,
+parallel workers, data flowing through a pipeline, indexed arrays, variable updates and branch decisions.
+Match wide shots to source close-ups. Spend more time on cause and effect than on a list of named components.
 
 Design the arc
 - Start on a real action. Let the audience recognise it before naming the hidden system. Establish the

@@ -4,15 +4,15 @@ import { z } from "zod"
 import { MAX_SECONDS } from "./contracts"
 const run = promisify(execFile)
 const invoke = z.strictObject({
-  tool: z.enum(["ffmpeg", "ffprobe", "piper"]),
+  tool: z.enum(["ffmpeg", "ffprobe", "piper", "voice"]),
   args: z.array(z.string().max(5000)).min(1).max(90),
   cwd: z.string().min(1),
-  timeout: z.int().positive().max(1800000),
+  timeout: z.int().positive().max(7200000),
 })
 export async function media(input: z.input<typeof invoke>, signal: AbortSignal) {
   const { tool, args, cwd, timeout } = invoke.parse(input)
   signal.throwIfAborted()
-  const exe = tool === "piper" ? process.env.PYTHON || "python3" : tool
+  const exe = tool === "voice" || tool === "piper" ? process.env.PYTHON || "python3" : tool
   const out = await run(exe, tool === "piper" ? ["-m", "piper", ...args] : args, {
     cwd,
     signal,
@@ -71,7 +71,7 @@ export async function verify(cwd: string, signal: AbortSignal) {
     signal,
   )
 }
-export function captions(text: string, start: number, end: number, offset: number) {
+export function captions(text: string, start: number, end: number, offset: number, starts?: number[]) {
   const lines: string[] = []
   for (const word of text.trim().split(/\s+/)) {
     const last = lines.at(-1)
@@ -82,11 +82,13 @@ export function captions(text: string, start: number, end: number, offset: numbe
     return new Date(Math.round(1000 * n)).toISOString().slice(11, 23).replace(".", ",")
   }
   let elapsed = 0
+  let index = 0
   const length = lines.join(" ").length + 1
   return lines.map((line, i) => {
-    const a = start + ((end - start) * elapsed) / length
+    const a = start + (starts?.[index] ?? ((end - start) * elapsed) / length)
+    index += line.split(" ").length
     elapsed += line.length + 1
-    return [offset + i + 1, time(a) + " --> " + time(start + ((end - start) * elapsed) / length), line, ""].join(
+    return [offset + i + 1, time(a) + " --> " + time(start + (starts?.[index] ?? ((end - start) * elapsed) / length)), line, ""].join(
       "\n",
     )
   })

@@ -1,0 +1,49 @@
+name: Codyssey documentary
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: Public GitHub URL and a short walkthrough request
+        required: false
+        type: string
+  push:
+    branches: [studio/documentary]
+    paths: ['.github/workflows/documentary.yml']
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare speech and video tools
+        run: |
+          bun install --frozen-lockfile
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install kokoro-onnx==0.6.1 onnx==1.24.0
+          python scripts/voice_setup.py
+      - name: Generate and verify the walkthrough
+        run: bun tests/documentary.ts
+        env:
+          FILM_REQUEST: ${{ inputs.request }}
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+          DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Codyssey-documentary
+          path: |
+            Codyssey.mp4
+            Codyssey.txt
+            Codyssey.json
+          if-no-files-found: error
+          retention-days: 7

@@ -4,14 +4,16 @@ import { resolve } from "node:path"
 import { randomUUID } from "node:crypto"
 import { z } from "zod"
 import { MAX_SECONDS, shot, snapshot, type Shot, type Log, type Snapshot } from "./contracts"
-import { motion } from "./motion"
+import { encoder } from "./motion"
+import { record } from "./voice"
+import { chapters, entry, type Entry } from "./chapters"
 import { cleanEvidence, checkOutput } from "./policy"
 import { captions, duration, media, verify } from "./media"
 import { capacity } from "./gate"
 export { duration } from "./media"
 export const storage = resolve(".films")
 
-export async function render(input: Snapshot, script: Shot[], log: Log, signal: AbortSignal) {
+export async function render(input: Snapshot, script: Shot[], log: Log, signal: AbortSignal, repository?: string) {
   return capacity.media.run(
     signal,
     async () => {
@@ -22,65 +24,34 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
       await mkdir(storage, { recursive: true })
       const cwd = await mkdtemp(storage + "/render-")
       const id = z.uuid().parse(randomUUID())
-      const model = resolve(process.env.PIPER_MODEL || "en_US-lessac-medium.onnx")
+      const index: Entry[] = []
       const parts: string[] = [],
         subs: string[] = [],
         scriptLines: string[] = []
       let seconds = 0
       try {
-        log("Renderer", "Encoding narration and code scenes")
+        log("Renderer", "Recording narration and measuring speech")
+        const takes=await record(cwd,shots,signal)
+        const encode=encoder(cwd,data,shots,signal)
         for (const [i, s] of shots.entries()) {
           signal.throwIfAborted()
           const disk = await statfs(cwd)
           if (disk.bavail * disk.bsize < 1024 ** 3) throw Error("Insufficient disk")
           const tool = "Renderer"
-          log(tool, "Piper · " + s.title)
-          await media(
-            { tool: "piper", args: ["-m", model, "-f", "voice.wav", "--", s.narration], cwd, timeout: 120000 },
-            signal,
-          )
-          const speech = await duration(cwd + "/voice.wav", signal)
-          const length = Math.ceil((speech + 0.7 + (s.production?.direction.hold ?? 0)) * 30) / 30
-          if (seconds + length > MAX_SECONDS - 1) throw Error("Film exceeds 90 minutes")
-          const layers = await motion(cwd, data, s, i, shots.length, speech, length, signal)
-          log(tool, "FFmpeg · " + data.files[s.file].path + "#L" + s.line)
-          await media(
-            {
-              tool: "ffmpeg",
-              cwd,
-              timeout: 300000,
-              args: [
-                "-v",
-                "error",
-                "-y",
-                ...layers,
-                "-t",
-                String(length),
-                "-c:v",
-                "libx264",
-                "-threads",
-                "3",
-                "-preset",
-                "veryfast",
-                "-tune",
-                "stillimage",
-                "-crf",
-                "16",
-                "-c:a",
-                "pcm_s16le",
-                i + ".mkv",
-              ],
-            },
-            signal,
-          )
-          subs.push(...captions(s.narration, seconds + 0.25, seconds + 0.25 + speech, subs.length))
+          const {speech,length,starts}=takes[i]
+          if (seconds + length > MAX_SECONDS) throw Error("Film exceeds 90 minutes")
+          log(tool, "Encoding " + (i+1) + " of " + shots.length + " · " + s.title)
+          await encode(i,takes[i])
+          subs.push(...captions(s.narration, seconds + 0.25, seconds + 0.25 + speech, subs.length, starts))
           parts.push("file '" + i + ".mkv'")
           const start = seconds
-          seconds += await duration(cwd + "/" + i + ".mkv", signal)
-          scriptLines.push(breakdown(data, s, start, speech, seconds, i === 0))
+          seconds += length
+          index.push(entry(data,s,start,seconds,repository))
+          scriptLines.push(breakdown(data, s, start, speech, seconds, i === 0, starts))
           log(tool, "Rendered · " + Math.round(length) + " seconds", "done")
         }
         log("Renderer", "Assembling captions and mastering audio")
+        await writeFile(cwd + "/chapters.txt", chapters(index))
         await writeFile(cwd + "/list.txt", parts.join("\n"))
         await writeFile(cwd + "/voice.srt", subs.join("\n"))
         await media(
@@ -99,6 +70,7 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
               "list.txt",
               "-i",
               "voice.srt",
+              "-f","ffmetadata","-i","chapters.txt","-map_chapters","2",
               "-map",
               "0:v",
               "-map",
@@ -129,11 +101,14 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
         log("Renderer", "Decoding master and verifying track timing")
         await verify(cwd, signal)
         signal.throwIfAborted()
+        const manifest = storage + "/" + id + ".json"
         const sidecar = storage + "/" + id + ".txt"
         try {
+          await writeFile(manifest,JSON.stringify(index))
           if (scriptLines.some(Boolean)) await writeFile(sidecar, scriptLines.join("\n"))
           await rename(cwd + "/film.mp4", storage + "/" + id + ".mp4")
         } catch (error) {
+          await rm(manifest,{force:true})
           await rm(sidecar, { force: true })
           throw error
         }

@@ -1,3 +1,4 @@
+import { voiceModel } from "./voice"
 import { access, readdir, stat, unlink } from "node:fs/promises"
 import { collect } from "./collect"
 import { direct } from "./direct"
@@ -10,14 +11,14 @@ import { z } from "zod"
 export async function expire(folder: string, now = Date.now()) {
   const files = await readdir(folder).catch(() => [])
   for (const name of files) {
-    if (!/\.(mp4|txt)$/.test(name) || !z.uuid().safeParse(name.slice(0, -4)).success) continue
+    if (!/\.(mp4|txt|json)$/.test(name) || !z.uuid().safeParse(name.slice(0, name.lastIndexOf("."))).success) continue
     const path = folder + "/" + name
     const info = await stat(path).catch(() => null)
     if (info && now - info.mtimeMs > 86400000) await unlink(path).catch(() => {})
   }
 }
 export function targets(message: string) {
-  return [...new Set(message.match(/\b(?:[\w.-]+\/)+[\w.-]+\.(?:go|tsx?|jsx?|py|rs|java|c|cpp|rb|md)\b/g) ?? [])]
+  return [...new Set(message.match(/\b(?:[\w.-]+\/)+[\w.-]+\.(?:go|tsx?|[cm]?jsx?|py|rs|java|c|cc|cpp|h|hpp|rb|md|cs|swift|kt|sql|php|vue|proto|sh|lua|toml|ya?ml|zig|dart|svelte|scala|exs?)\b/g) ?? [])]
     .filter((p) => !p.includes("..") && !p.includes("github.com/") && p.length <= 150 && /^[\w]/.test(p))
     .slice(0, 12)
 }
@@ -37,12 +38,12 @@ export async function produce(raw: string, signal: AbortSignal, emit: (a: Activi
   }
   if (!process.env.SUBQ_API_KEY || !process.env.DAYTONA_API_KEY)
     return log("Setup", "Add SUBQ_API_KEY and DAYTONA_API_KEY to the Next.js server environment.", "error")
-  await access(process.env.PIPER_MODEL || "en_US-lessac-medium.onnx").catch(() => {
+  await access(voiceModel()).catch(() => {
     throw Error("Missing voice")
   })
   await expire(storage)
-  const data = await collect(repo, log, targets(message), signal)
+  const data = await collect(repo, log, targets(message), signal, message)
   const shots = await direct(data, message, log, signal, repo)
-  const id = await render(data, shots, log, signal)
+  const id = await render(data, shots, log, signal, repo)
   emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })
 }

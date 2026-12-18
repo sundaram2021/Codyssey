@@ -2,11 +2,11 @@ import type { Shot, Snapshot } from "./contracts"
 import { timings } from "./motion"
 
 const clock = (n: number) => new Date(Math.round(n * 1000)).toISOString().slice(11, 23)
-export function breakdown(data: Snapshot, s: Shot, start: number, speech: number, end: number, first: boolean) {
+export function breakdown(data: Snapshot, s: Shot, start: number, speech: number, end: number, first: boolean, starts?: number[]) {
   const production = s.production
   if (!production) return ""
   const { story, act, cuts, direction } = production
-  const time = timings(s, speech)
+  const time = timings(s, speech, starts)
   return [
     first
       ? [

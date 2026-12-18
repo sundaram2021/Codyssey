@@ -115,6 +115,9 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
         story: plan.story,
         act: chapter.title,
         lines: final.shots,
+        anchors: final.shots.map(s=>({
+          path:data.files[s.file].path,code:data.files[s.file].text.split("\n")[s.line-1],
+        })),
         opening: result[0]?.production?.cuts[0] ?? null,
         finale: index === total - 1,
         previous: result.at(-1)?.production?.direction.visual ?? "",

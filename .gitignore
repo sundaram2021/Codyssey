@@ -4,3 +4,4 @@ node_modules/
 *.tsbuildinfo
 .films/
 *.onnx*
+.voices/

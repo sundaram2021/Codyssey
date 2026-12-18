@@ -106,6 +106,7 @@ const designInput = z.strictObject({
   story,
   act: text,
   lines: z.array(passage).min(1).max(16),
+  anchors: z.array(z.object({ path: z.string(), code: z.string() })).max(16),
   previous: z.string().max(420),
   opening: cut.nullable(),
   finale: z.boolean(),

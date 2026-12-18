@@ -1,0 +1,82 @@
+"""One trusted speech process per film. Only narration strings cross this boundary."""
+import json
+import os
+import pathlib
+import re
+import sys
+import wave
+
+import numpy as np
+
+model = pathlib.Path(sys.argv[1])
+if model.is_dir():
+    import onnxruntime as ort
+    from kokoro_onnx import Kokoro
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 3
+    session = ort.InferenceSession(str(model / "timed.onnx"), options, providers=["CPUExecutionProvider"])
+    voice = Kokoro.from_session(session, str(model / "voices-v1.0.bin"))
+    name = os.getenv("KOKORO_VOICE", "am_michael")
+
+    def speak(text):
+        audio, rate, phones = voice.create_timed(
+            text, name, speed=0.98, lang="en-gb" if name.startswith("b") else "en-us",
+            sentence_pause=0.18, clause_pause=0.055)
+        return audio, rate, [p.end for p in phones if p.phoneme == " "]
+else:
+    from importlib.util import find_spec
+    from piper_tts import PiperVoice
+
+    voice = PiperVoice.load(model, include_alignments=find_spec("onnx") is not None)
+
+    def speak(text):
+        chunks, spaces = [], []
+        rate = voice.config.sample_rate
+        offset = 0
+        for chunk in voice.synthesize(text, include_alignments=True):
+            cursor = offset
+            if offset:
+                spaces.append(offset / rate)
+            for item in chunk.phoneme_alignments or ():
+                cursor += int(item.num_samples)
+                if item.phoneme == " ":
+                    spaces.append(cursor / rate)
+            chunks.append(chunk.audio_float_array)
+            offset += len(chunks[-1])
+        return np.concatenate(chunks), rate, spaces
+
+
+# Measure sentence lengths even when normalization changes the number of words.
+# Between matching word boundaries prefer the model's phoneme clock.
+def record(index, text):
+    starts, offset = [], 0
+    with wave.open(f"{index}.wav", "wb") as out:
+        for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", text.strip()):
+            words = sentence.split()
+            audio, rate, spaces = speak(sentence)
+            if offset == 0:
+                out.setparams((1, 2, rate, 0, "NONE", ""))
+            else:
+                pause = int(rate * 0.15)
+                out.writeframes(bytes(2 * pause))
+                offset += pause
+            count = len(words)
+            if len(spaces) == count - 1:
+                starts.extend(offset / rate + t for t in [0, *spaces])
+            else:
+                weights = [max(2, len(w)) for w in words]
+                pos = 0
+                for weight in weights:
+                    starts.append((offset + len(audio) * pos / sum(weights)) / rate)
+                    pos += weight
+            pcm = (np.clip(audio, -1, 1) * 32767).astype("<i2")
+            out.writeframes(pcm.tobytes())
+            offset += len(pcm)
+    return {"speech": offset / rate, "starts": starts}
+
+
+with open("narration.json", encoding="utf8") as script:
+    result = [record(i, text) for i, text in enumerate(json.load(script))]
+with open("timing.json", "w", encoding="utf8") as timings:
+    json.dump(result, timings)

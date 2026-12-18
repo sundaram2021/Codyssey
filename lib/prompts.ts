@@ -42,8 +42,11 @@ direction.sound — keys for typing, piano for orientation, pulse for work, bell
 direction.hold — 0 to 3 seconds of breathing room after the voice. Usually 0.1–0.6. Give one or two
 seconds to a turning point, especially after an unexpected consequence. Keep pauses rare and earned.
 Never mention camera, visual vocabulary or a rejected analogy in the narration.
-Use only the rendered vocabulary available: actual source, a terminal, a city of districts, printing
-machinery, a queue, storage shelves, a ledger, branching tracks, a route, an ASCII first-match tape, or close study of a value.
+Use only the rendered vocabulary available: actual source, a terminal, a stack of layers, parallel lanes, a queue,
+branching tracks, a route, an indexed buffer, a table of changing variables, a first-match tape or a value.
+Write for spoken English. Spell numbers, abbreviations, comparisons, punctuation and units naturally in speech.
+Use literal identifiers and exact numeric values in the picture. Keep onScreen neutral during predictions:
+it remains visible for the whole passage. Keep the solution out of the heading until a later passage.
 Return one to sixteen passages totalling approximately words spoken words for this chapter, within 20%.
 No presentation counters, labels like "Slide", and no requests to perform actions outside the film.`
 
@@ -57,8 +60,7 @@ Begin on a small action that makes this project worth understanding. A few words
 result. Widen from that result to a question about the hidden work. Name the project early, naturally.
 Sample rhythm for a supported Go story: "Seven lines. Press Enter. By the time Go prints hello, world,
 a scheduler is already running. Our program never asked for one. Who started it?" The picture might
-begin with the real statement appearing letter by letter, then pull back from the terminal to a city
-of packages. The viewer should feel the scale change. Do not copy the lines or force this premise on
+begin with the real statement appearing letter by letter, then pull back to an exploded view of the layers. The viewer should feel the scale change. Do not copy the lines or force this premise on
 another project. Avoid a preamble, an agenda, numbered stations as headings or marketing language.
 
 Inside the film
@@ -105,18 +107,23 @@ of the current item. To show progress keep the labels fixed and move focus. To s
 a state on the exact word where the narration reveals it. Avoid spoilers. Do not repeat the title.
 Camera still holds dense text, approach moves closer, withdraw reveals scale, follow tracks movement.
 
-Pick the physical action, not an arbitrary decoration:
-terminal types the real cited source. source holds that excerpt and emphasizes the actual line. Use
-the cited identifier as the one label. Neither accepts arbitrary terminal contents.
-city visits real packages or subsystems named in labels. Hold the layout as ownership changes.
-press feeds the current value or representation through rollers. Use for parsing, compiling and encoding.
-queue shows named jobs waiting in order with focus on the one taking its turn. Show a parked worker
-leaving the lane by changing the list. shelves locates a memory slot, cache entry or stored object.
-ledger turns to a documented milestone or a contract. A date requires evidence.
-split requires exactly three labels: condition, first result, alternative result. Use focus 0 for the
-unresolved question, 1 or 2 for the revealed branch. Never imply both execute.
-route joins 2–6 actual successive stops. detail displays all supplied values with the focused one underlined.
-Always show the actual inputs and results. Never fill the frame with abstract nouns like "before" or "found".
+The camera shows real source and animated technical models. Every view is a constrained diagram.
+Do not ask for unseen props or narrate a fictional scene. Choose this vocabulary by mechanism:
+- terminal types the cited line in context. source holds that excerpt. For both choose just ONE label,
+  an exact substring from the corresponding anchors[i].code. Highlight the key condition, not a nearby name.
+- layers peels a system apart vertically. Name components from top to bottom. Keep the same labels across
+  successive cuts to move the highlight. city and shelves are aliases for layers.
+- parallel branches from labels[0] to ALL the other labels at once. Only use it for genuine fan-out.
+- split takes exactly three labels, condition and two alternatives. Focus 0 keeps the answer hidden,
+  1 or 2 shows the selected path. Contrast outcomes by showing the same split twice with a different focus.
+- state displays a table. EVERY label must use name=value. For example ["size=2","front=A"].
+  To animate a change, repeat the same labels in the next cut with the updated value. Focus the changed row.
+- buffer shows array cells with computed zero-based indices and a moving read head. Labels are literal
+  elements up to 12 characters each. Use the same list across cuts and advance focus on the exact cue.
+- route moves a signal through 2–6 successive components. queue is a line of pending jobs. press shows
+  transformations in order. detail and ledger emphasize one line of a short list of exact values.
+Prefer layers for orientation, state or buffer for a worked example, and source for the decisive branch.
+Never invent a runtime trace. Each passage must teach at least one fact its source supports.
 For first-delimiter string splitting, use tape for the demonstration and for each contrast case. It takes
 exactly TWO labels: the literal nonempty ASCII input and literal separator, without enclosing quotes.
 Use two double quote characters for the empty separator. No leading or trailing spaces. For example
