@@ -105,6 +105,12 @@ of the current item. To show progress keep the labels fixed and move focus. To s
 a state on the exact word where the narration reveals it. Avoid spoilers. Do not repeat the title.
 Camera still holds dense text, approach moves closer, withdraw reveals scale, follow tracks movement.
 
+This film has a custom clock view. Use clock several times for the ticket, starting with the opening.
+Use exactly three labels ["SET ticket blue EX 5","GET ticket","GET ticket"] with focus 0 for SET at time zero,
+focus 1 for GET at two seconds and focus 2 for GET at six seconds. The clock animates the passing seconds and
+reveals the corresponding outcome. Only use this for those specific moments. Use shelves to illustrate
+the active sampling process. Cut back to the actual source for each critical condition. Keep cues short,
+about three to six words, always under 72 characters. Use a maximum of three cuts per passage.
 Pick the physical action, not an arbitrary decoration:
 terminal types the real cited source. source holds that excerpt and emphasizes the actual line. Use
 the cited identifier as the one label. Neither accepts arbitrary terminal contents.

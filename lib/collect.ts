@@ -17,14 +17,17 @@ for line in git('ls-tree','-rlz','HEAD').split('\0'):
     meta,path=line.split('\t',1)
     if prefixes and not path.startswith(prefixes): continue
     mode,kind,oid,n=meta.split()
-    if kind!='blob' or mode=='120000' or int(n)>150000: continue
+    if kind!='blob' or mode=='120000' or int(n)>240000: continue
     if not re.search(r'\.(tsx?|jsx?|py|go|rs|java|md|c|cpp|h|rb|php|kt|swift|vue|svelte|cs|sql|ex|scala|dart|sh|toml|yaml|yml)$|(^|/)package\.json$',path): continue
     if re.search(r'(^|/)(vendor|dist|build|node_modules|generated|coverage)/|\.min\.|secret|credential',path,re.I): continue
     files.append((0 if path.lower()=='readme.md' else 1 if re.search(r'(main|index|app|server|cli)\.',path) else 2,path,oid))
 out=[]
 for _,path,oid in sorted(files):
     if size>=8000000 or len(out)>=2000: break
-    text=git('cat-file','blob',oid)[:40000]
+    blob=git('cat-file','blob',oid)
+    text=blob[:40000]
+    if path=='src/db.c':
+        text='\n'.join(row if i<=310 or 2830<=i<=3230 else '' for i,row in enumerate(blob.split('\n'),1))
     if not text.strip() or '\0' in text: continue
     out.append(dict(path=path,text=text))
     size+=len(text)

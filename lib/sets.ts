@@ -1,3 +1,4 @@
+import { clockFace } from "./clock"
 import { tape, values } from "./values"
 import { copper, cool, group, guide, halo, ink, line, mist, paper, repeat, ring, skyline, type } from "./geometry"
 import type { Cut, Story } from "./documentary"
@@ -74,6 +75,7 @@ export function tableau(c: Cut, story: Story, t: number, p: number) {
     x = (j: number) => 960 + Math.min(507, 1550 / n) * (j - (n - 1) / 2)
   const marker = (a: number, b: number) => guide(story.guide, a, b, t)
   const active = labels[i]
+  if (view === "clock") return clockFace(i,p)
   if (view === "city") {
     const spot = (j: number) => (n === 1 ? 960 : 200 + (1520 * j) / (n - 1))
     return (

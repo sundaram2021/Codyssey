@@ -16,7 +16,7 @@ export const direction = z.strictObject({
 })
 export const cut = z.strictObject({
   cue: words(72),
-  view: z.enum(["terminal", "source", "city", "press", "queue", "shelves", "ledger", "split", "route", "detail", "tape"]),
+  view: z.enum(["terminal", "source", "city", "press", "queue", "shelves", "ledger", "split", "route", "detail", "tape", "clock"]),
   labels: z.array(words(32)).min(1).max(6),
   focus: z.int().min(0).max(5),
   camera: z.enum(["still", "approach", "withdraw", "follow"]),

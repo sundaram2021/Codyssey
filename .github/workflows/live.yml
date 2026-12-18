@@ -2,14 +2,14 @@ name: Render a live Codyssey walkthrough
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: ['film/redis-expiry']
     paths: ['.github/workflows/live.yml']
 permissions:
   contents: read
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,20 +26,20 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           python -m pip install piper-tts==1.9.2
           python -m piper.download_voices en_US-lessac-medium
-      - name: Inspect golang/go, direct a chapter and render the video
+      - name: Inspect redis/redis, direct a chapter and render the video
         env:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
         run: bun tests/live.ts
       - name: Check the timed screenplay
         run: |
-          grep -q "NARRATOR (V.O.)" Go-strings-Cut.txt
-          grep -q "SOURCE — src/" Go-strings-Cut.txt
-      - run: ffmpeg -v error -xerror -i Go-strings-Cut.mp4 -f null -
+          grep -q "NARRATOR (V.O.)" Redis-After-Five-Seconds.txt
+          grep -q "SOURCE — src/" Redis-After-Five-Seconds.txt
+      - run: ffmpeg -v error -xerror -i Redis-After-Five-Seconds.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:
-          name: Go-strings-Cut-studio
+          name: Redis-After-Five-Seconds-studio
           path: |
-            Go-strings-Cut.mp4
-            Go-strings-Cut.txt
+            Redis-After-Five-Seconds.mp4
+            Redis-After-Five-Seconds.txt
           retention-days: 7

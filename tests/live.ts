@@ -6,23 +6,23 @@ import { render, storage, duration } from "../lib/render"
 import { copyFile } from "node:fs/promises"
 import type { Log } from "../lib/contracts"
 
-const signal = AbortSignal.timeout(22 * 60 * 1000)
+const signal = AbortSignal.timeout(48 * 60 * 1000)
 const log: Log = (tool, _, state) => console.log(tool, state || "started")
 async function run() {
   const topic =
-    "Make one 90 second chapter, 6 scenes and about 180 words. Open on a configuration value whose port looks empty. Return to it at the end. Follow the value through real source. Use short labels and say the values in conversational English. Show the first-match scan, then reveal both substrings and the boolean in the picture. Teach Go strings.Cut using a concrete example host:port:extra split on colon. Show the public wrapper, internal helper, first-match index, slicing, absent delimiter and the empty separator case. End on a prediction: distinguish an empty suffix from a missing delimiter using the boolean. Cite precise Go lines and say punctuation naturally."
+    `Create one documentary chapter of 150 seconds, about 300 words across eight passages. Redis on a standalone primary under normal conditions. We set one key with SET ticket blue EX 5. Read it two seconds later. Come back at six seconds. What happens if nobody ever asks for that ticket again? Tell this as a mystery, letting the viewer guess before revealing the second path. Use a single running example of a coat-check ticket in a quiet theatre. Show exactly where the metaphor stops. No invented runtime logs. Explain relative seconds becoming a millisecond deadline, what an ordinary GET sees before and after, how a lookup can discover expiry, and how the active expiration cycle finds untouched keys within a time budget. Explain the difference between a value being unavailable and its physical cleanup. Do not promise exact cleanup time, discuss exact equality, or conflate expiry with memory pressure. Finish back at the empty counter with the answer and a source pointer. Keep narration warm and speak symbols naturally, no technical stage directions in the voice. Use the real C lines, shots of the ticket and quiet pauses. Show the clock at creation, two seconds, and six seconds. Cite only supplied lines. Omitted lines in db.c are outside this excerpt.`
   await approveRequest(topic, signal)
-  const data = await collect("golang/go", log, ["src/strings/strings.go", "src/internal/stringslite/strings.go"], signal)
-  console.log("Pinned Go revision", data.sha)
-  const shots = await direct(data, topic, log, signal, "golang/go")
-  if (shots.length > 10) throw Error("Sample too large")
+  const data = await collect("redis/redis", log, ["src/t_string.c", "src/db.c", "src/expire.c"], signal)
+  console.log("Pinned Redis revision", data.sha)
+  const shots = await direct(data, topic, log, signal, "redis/redis")
+  if (shots.length > 16) throw Error("Sample too large")
   if (!shots.length || shots.some((s) => !s.production)) throw Error("Incomplete storyboard")
   console.log("Passages", shots.length, "Cuts", shots.flatMap((s) => s.production?.cuts ?? []).length)
   const id = await render(data, shots, log, signal)
   const path = storage + "/" + id + ".mp4"
   console.log("Duration in seconds", await duration(path))
-  await copyFile(path, "Go-strings-Cut.mp4")
-  await copyFile(storage + "/" + id + ".txt", "Go-strings-Cut.txt")
+  await copyFile(path, "Redis-After-Five-Seconds.mp4")
+  await copyFile(storage + "/" + id + ".txt", "Redis-After-Five-Seconds.txt")
 }
 run().catch((e) => {
   if (e instanceof z.ZodError) console.error(e.issues.map((i) => [i.path, i.code]))
