@@ -10,9 +10,10 @@ Open [the example player](http://127.0.0.1:3000/examples) on a running studio, o
 
 | Film | Length | Production |
 | --- | --- | --- |
-| [What a valid citation proves](https://raw.githubusercontent.com/sundaram2021/Codyssey/af855a7db70b87630f7ae167be32580b4a19193f/examples/Codyssey.mp4) | 2:14 | Produced from a natural-language request with SubQ and Daytona |
-| [The channel that stayed full](https://raw.githubusercontent.com/sundaram2021/Codyssey/af855a7db70b87630f7ae167be32580b4a19193f/examples/Go-channels.mp4) | 3:09 | Edited Go walkthrough, with source pinned to eed1ae9 |
-| [The twenty-seventh request](https://raw.githubusercontent.com/sundaram2021/Codyssey/af855a7db70b87630f7ae167be32580b4a19193f/examples/Codyssey-sample.mp4) | 1:42 | Scripted queue walkthrough |
+| [One key through groupcache](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Groupcache.mp4) | 33:38 | Full 12-chapter SubQ and Daytona run. The public copy is 720p. [Timed source index](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Groupcache.json) |
+| [What a valid citation proves](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Codyssey.mp4) | 2:14 | Produced from a natural-language request with SubQ and Daytona |
+| [The channel that stayed full](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Go-channels.mp4) | 3:09 | Edited Go walkthrough, with source pinned to eed1ae9 |
+| [The twenty-seventh request](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Codyssey-sample.mp4) | 1:42 | Scripted queue walkthrough |
 
 ## Make a film
 

@@ -1,12 +1,34 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { ArrowRight, Download } from "lucide-react"
 import { Brand } from "../../components/Brand"
 
-const library = "https://raw.githubusercontent.com/sundaram2021/Codyssey/af855a7db70b87630f7ae167be32580b4a19193f/examples/"
+const library = "https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/"
+const chapters = [
+  { time: 0, title: "One Key Enters groupcache" },
+  { time: 151.233, title: "The Hit That Reorders" },
+  { time: 308.333, title: "Two Callers, One Flight" },
+  { time: 456.067, title: "The Second Look Inside" },
+  { time: 629.333, title: "Which Peer Owns Alpha" },
+  { time: 796.8, title: "The Wire to a Peer" },
+  { time: 970.567, title: "When the Peer Fails" },
+  { time: 1130.333, title: "Who Owns the Bytes" },
+  { time: 1303.167, title: "Eviction Is Not MaxEntries" },
+  { time: 1460.6, title: "Counting Without Illusion" },
+  { time: 1680.8, title: "Tests That Can and Cannot Prove" },
+  { time: 1848.067, title: "Return to Alpha" },
+]
 const films = [
+  {
+    name: "Groupcache",
+    title: "One key through groupcache",
+    subtitle: "Go · Generated with SubQ and Daytona",
+    duration: "33:38",
+    description: "Follow a request for alpha through overlapping misses, peer selection, local fallback, byte ownership and eviction. Twelve chapters trace one example against the source.",
+    source: "golang/groupcache/blob/2c02b8208cf8c02a3e358cb1d9b60950647543fc/groupcache.go#L212",
+  },
   {
     name: "Codyssey",
     title: "Can a one-line file have a line 99?",
@@ -35,7 +57,10 @@ const films = [
 
 export default function Examples() {
   const [film, choose] = useState(films[0])
+  const player = useRef<HTMLVideoElement>(null)
+  const [position, setPosition] = useState(0)
   const src = library + film.name
+  const long = film.name === "Groupcache"
   return (
     <div className="mx-auto w-[90%] max-w-6xl pb-12">
       <header className="flex items-center justify-between border-b border-black/15 py-5">
@@ -47,7 +72,9 @@ export default function Examples() {
       <main className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section>
           <video
+            ref={player}
             key={film.name}
+            onTimeUpdate={e => setPosition(e.currentTarget.currentTime)}
             controls
             playsInline
             preload="metadata"
@@ -59,12 +86,35 @@ export default function Examples() {
             <source src={src + ".mp4"} type="video/mp4" />
             <track kind="captions" src={src + ".vtt"} srcLang="en" label="English" />
           </video>
+          {long && (
+            <label className="mt-4 flex items-center gap-3 text-sm">
+              Chapter
+              <select
+                className="min-w-0 flex-1 rounded-xl border border-black/15 bg-white px-3 py-2"
+                value={chapters.findLast(c => c.time <= position + 0.002)?.time ?? 0}
+                onChange={e => {
+                  const film = player.current
+                  if (!film) return
+                  const time = Number(e.target.value)
+                  setPosition(time)
+                  film.currentTime = time
+                  void film.play().catch(() => {})
+                }}
+              >
+                {chapters.map(({time,title}) => (
+                  <option key={time} value={time}>
+                    {Math.floor(time/60)}:{String(Math.floor(time%60)).padStart(2,"0")} · {title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <p className="label mt-6 text-[#983618]">{film.subtitle}</p>
           <h1 className="my-3 text-5xl sm:text-6xl">{film.title}</h1>
           <p className="max-w-xl leading-relaxed text-stone-600">{film.description}</p>
           <div className="mt-5 flex flex-wrap gap-5 text-sm">
             <a href={src + ".mp4"} className="flex items-center gap-2 font-medium">
-              <Download size={16} /> Download MP4
+              <Download size={16} /> Download {long ? "720p" : "1080p"} MP4
             </a>
             <a href={"https://github.com/" + film.source} className="underline underline-offset-4">Read the source</a>
           </div>
@@ -76,7 +126,7 @@ export default function Examples() {
               key={item.name}
               type="button"
               aria-pressed={film === item}
-              onClick={() => choose(item)}
+              onClick={() => { setPosition(0); choose(item) }}
               className="flex w-full items-baseline justify-between gap-4 border-t border-black/15 py-4 text-left hover:text-orange-700 aria-pressed:font-semibold aria-pressed:text-[#a63a17]"
             >
               {item.title}
