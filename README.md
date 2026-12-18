@@ -4,7 +4,17 @@ Turn a public GitHub repository into a narrated 1080p walkthrough. Open the stud
 
 > Walk me through https://github.com/sundaram2021/Codyssey as a new contributor. Trace one request from chat to the MP4 and show where an invalid source citation stops generation.
 
-## Watch a film
+## Watch an example
+
+Open [the example player](http://127.0.0.1:3000/examples) on a running studio, or download the films directly. The player uses pinned public media from GitHub. It needs no model keys.
+
+| Film | Length | Production |
+| --- | --- | --- |
+| [What a valid citation proves](https://raw.githubusercontent.com/sundaram2021/Codyssey/af855a7db70b87630f7ae167be32580b4a19193f/examples/Codyssey.mp4) | 2:14 | Produced from a natural-language request with SubQ and Daytona |
+| [The channel that stayed full](https://raw.githubusercontent.com/sundaram2021/Codyssey/af855a7db70b87630f7ae167be32580b4a19193f/examples/Go-channels.mp4) | 3:09 | Edited Go walkthrough, with source pinned to eed1ae9 |
+| [The twenty-seventh request](https://raw.githubusercontent.com/sundaram2021/Codyssey/af855a7db70b87630f7ae167be32580b4a19193f/examples/Codyssey-sample.mp4) | 1:42 | Scripted queue walkthrough |
+
+## Make a film
 
 Open the studio, paste a public GitHub URL and add a question. A bare repository link requests a tour. To focus on a mechanism, ask for a concrete example and a prediction. The player lets you search the transcript, seek to a sentence's passage and open its source line at the analyzed commit. The MP4 contains chapter markers and English subtitles. Your browser also gets a WebVTT track. Open the standalone player to copy a link at the current timestamp. Anyone with that link can watch the film for about a day.
 

@@ -35,6 +35,9 @@ export default function Home() {
           >
             Get started <ArrowRight size={19} />
           </Link>
+          <Link className="ml-5 inline-block py-3 text-sm underline underline-offset-4 hover:text-orange-700" href="/examples">
+            Watch examples
+          </Link>
         </section>
         <div className="h-[min(64vh,42vw)] max-md:h-[32svh]">
           <SourceLayers />
