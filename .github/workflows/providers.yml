@@ -27,3 +27,7 @@ jobs:
         run: bun tests/providers.ts git
         env:
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
+      - name: Confirm SubQ enforces the walkthrough-only policy
+        run: bun tests/live-policy.ts
+        env:
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
