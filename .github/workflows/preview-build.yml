@@ -1,4 +1,4 @@
-name: Package public Codyssey examples
+name: Verify the full film and prepare the public preview
 on:
   push:
     branches: [studio/preview-build]
@@ -7,43 +7,47 @@ permissions:
   contents: write
   actions: read
 jobs:
-  examples:
+  preview:
     if: github.repository == 'sundaram2021/Codyssey'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: media/walkthroughs
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 50381065053
-          name: Go-channels
-          path: examples
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 50381065053
-          name: Codyssey-queue
-          path: examples
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 50362114201
+          run-id: 50366193940
           name: Codyssey-documentary
-          path: examples
-      - name: Add only verified sample media on a dedicated branch
+          path: master
+      - name: Validate source film and render a compact copy
         run: |
           set -eu
-          git switch -c media/walkthroughs
-          for name in Go-channels Codyssey-sample Codyssey; do
-            for ext in mp4 jpg vtt; do
-              file="examples/$name.$ext"
-              test -s "$file"
-              test ! -L "$file"
-              git add -- "$file"
-            done
-          done
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames:chapter=start_time,end_time:chapter_tags=title -of compact master/Codyssey.mp4
+          python3 - <<'PY'
+          import json
+          items=json.load(open("master/Codyssey.json"))
+          assert len(items)==97 and len(set(i["act"] for i in items))==12
+          assert all(i["repository"]=="golang/groupcache" and i["sha"]==items[0]["sha"] and i["end"]>i["start"] for i in items)
+          assert all(abs(i["end"]-j["start"])<0.001 for i,j in zip(items,items[1:]))
+          assert 1800<items[-1]["end"]<=5400
+          print("index verified", items[0]["sha"],items[-1]["end"],len(set(i["path"] for i in items)),len(set(i["narration"] for i in items)))
+          PY
+          ffmpeg -nostdin -v error -xerror -i master/Codyssey.mp4 -map 0:v:0 -map 0:a:0 -map 0:s:0 -map_chapters 0 -vf scale=1280:720:flags=lanczos -c:v libx264 -preset veryfast -crf 20 -maxrate 263k -bufsize 700k -pix_fmt yuv420p -c:a aac -b:a 96k -c:s copy -movflags +faststart examples/Groupcache.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames -of compact examples/Groupcache.mp4
+          ffmpeg -nostdin -v error -xerror -i examples/Groupcache.mp4 -f null -
+          test "$(stat -c '%s' examples/Groupcache.mp4)" -lt 100000000
+          for ext in vtt jpg json; do cp "master/Codyssey.$ext" "examples/Groupcache.$ext"; done
+          git add -- examples/Groupcache.mp4 examples/Groupcache.jpg examples/Groupcache.vtt examples/Groupcache.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Add public walkthrough previews outside the application history"
+          git commit -m "Include the smaller public groupcache preview and its timed source index"
           git push origin HEAD:refs/heads/media/walkthroughs
+      - name: Check public sample URLs
+        run: |
+          for name in Go-channels Codyssey-sample Codyssey Groupcache; do
+            curl --fail --retry 3 --retry-all-errors -sSL -r 0-511 -o /dev/null -w '%{http_code} %{content_type} %{url_effective}\n' "https://raw.githubusercontent.com/sundaram2021/Codyssey/$(git rev-parse HEAD)/examples/$name.mp4"
+          done
