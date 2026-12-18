@@ -1,6 +1,7 @@
+import { editTracks, closeup } from "./edit"
 import { corrections } from "./audit"
 import { z } from "zod"
-import { agent } from "./model"
+import { agent, InvalidCandidate } from "./model"
 import { story, screenplay, storyboard, passage, cut } from "./documentary"
 import * as prompt from "./prompts"
 
@@ -150,7 +151,16 @@ export async function design(input: Omit<z.infer<typeof designInput>, "offset" |
       previous: offset ? input.lines[offset - 1].direction.visual : input.previous,
       finale: input.finale && offset + size >= count,
     }
-    return agent(designInput, storyboard(lines), prompt.designPrompt)(payload, shared)
+    try {
+      return await agent(designInput, storyboard(lines), prompt.designPrompt, (raw) =>
+        editTracks(raw, lines, payload.anchors),
+      )(payload, shared)
+    } catch (error) {
+      // This optional creative step can fall back to the reviewed source.
+      // Refusals, provider errors and cancellation always propagate.
+      if (!(error instanceof InvalidCandidate)) throw error
+      return storyboard(lines).parse({ tracks: lines.map((l, i) => [closeup(l, payload.anchors[i])]) })
+    }
   })
   try {
     const results = await Promise.all(batches)

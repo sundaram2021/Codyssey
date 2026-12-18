@@ -1,7 +1,7 @@
 import { voiceModel } from "./voice"
 import { access, readdir, stat, unlink } from "node:fs/promises"
 import { collect } from "./collect"
-import { direct } from "./direct"
+import { direct, type ApprovedChapter } from "./direct"
 import { render, storage } from "./render"
 import { scope } from "./policy"
 import { approveRequest } from "./moderation"
@@ -29,7 +29,12 @@ export function targets(message: string) {
     .filter((p) => !p.includes("..") && !p.includes("github.com/") && p.length <= 150 && /^[\w]/.test(p))
     .slice(0, 12)
 }
-export async function produce(raw: string, signal: AbortSignal, emit: (a: Activity) => void) {
+export async function produce(
+  raw: string,
+  signal: AbortSignal,
+  emit: (a: Activity) => void,
+  onApproved?: ApprovedChapter,
+) {
   const { repo, message, focus } = scope(raw)
   const log: Log = (tool, detail, state = "started") => emit({ tool, detail, state })
   if (!repo)
@@ -50,7 +55,7 @@ export async function produce(raw: string, signal: AbortSignal, emit: (a: Activi
   })
   await expire(storage)
   const data = await collect(repo, log, focus ? [] : targets(message), signal, message, focus)
-  const shots = await direct(data, message, log, signal, repo)
+  const shots = await direct(data, message, log, signal, repo, onApproved)
   const id = await render(data, shots, log, signal, repo)
   emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })
 }

@@ -6,3 +6,10 @@ node_modules/
 *.onnx*
 .voices/
 next-env.d.ts
+
+/Codyssey-edit.jsonl
+/Codyssey.mp4
+/Codyssey.txt
+/Codyssey.jpg
+/Codyssey.vtt
+/Codyssey.json

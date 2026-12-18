@@ -1,3 +1,4 @@
+import { closeup } from "./edit"
 import { audit } from "./audit"
 import { reconcile } from "./evidence"
 import { cleanEvidence, checkText } from "./policy"
@@ -35,12 +36,15 @@ export function partition(data: Snapshot) {
   ]
 }
 
+export type ApprovedChapter = (revision: string, shots: Array<Shot & { path: string }>) => Promise<void>
+
 export async function direct(
   input: Snapshot,
   query: string,
   log: Log,
   parent: AbortSignal,
   repository = "this repository",
+  onApproved?: ApprovedChapter,
 ) {
   const { data, message } = z
     .strictObject({ data: snapshot, message: z.string().min(1).max(4000) })
@@ -145,7 +149,9 @@ export async function direct(
         // Keep the strongest available anchor on screen at least once per act.
         const i = final.shots.findIndex((s) => !data.files[s.file].path.endsWith(".md"))
         const j = Math.max(0, i)
-        tracks[j][0] = { ...tracks[j][0], view: "source", camera: "still", labels: ["source"], focus: 0 }
+        const chosen = final.shots[j]
+        const source = data.files[chosen.file]
+        tracks[j][0] = closeup(chosen, { path: source.path, code: source.text.split("\n")[chosen.line - 1] })
       }
       const ready = final.shots.map(({ direction, ...s }, i) =>
         shot.parse({
@@ -165,6 +171,10 @@ export async function direct(
       }
       log(checker, "Reviewed " + ready.length + " passages against numbered sources", "done")
       await approveChapter(message, ready, data, signal)
+      await onApproved?.(
+        data.sha,
+        ready.map((s) => ({ ...s, path: data.files[s.file].path })),
+      )
       result.push(...ready)
       log(reviewer, "Source ranges verified", "done")
       break

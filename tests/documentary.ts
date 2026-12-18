@@ -1,3 +1,4 @@
+import { appendFile, rm } from "node:fs/promises"
 // Exercise the same anonymous request, classifiers, orchestration, and encoder as the web app.
 import { copyFile } from "node:fs/promises"
 import { produce } from "../lib/jobs"
@@ -16,13 +17,23 @@ const request =
 
 let id: string | undefined
 try {
-  await produce(request, AbortSignal.timeout(335 * 60 * 1000), (event) => {
-    const progress = event.detail.match(
-      /^(?:\d+ chapters · target [\d.]+ min|Measured \d+ seconds across \d+ passages|Encoding \d+ of \d+|Revising \d+ disputed passages|\d+ of \d+ tracked paths selected)/,
-    )
-    console.log(event.tool, event.state, progress?.[0] ?? "")
-    if (event.state === "ready") id = event.url?.split("/").pop()
-  })
+  await rm("Codyssey-edit.jsonl", { force: true })
+  await produce(
+    request,
+    AbortSignal.timeout(335 * 60 * 1000),
+    (event) => {
+      const progress = event.detail.match(
+        /^(?:\d+ chapters · target [\d.]+ min|Measured \d+ seconds across \d+ passages|Encoding \d+ of \d+|Revising \d+ disputed passages|\d+ of \d+ tracked paths selected)/,
+      )
+      console.log(event.tool, event.state, progress?.[0] ?? "")
+      if (event.state === "ready") id = event.url?.split("/").pop()
+    },
+    async (revision, shots) => {
+      // A production log for the operator. No prompt, credentials, source archive
+      // or rejected material. Only chapters that cleared both independent reviews.
+      await appendFile("Codyssey-edit.jsonl", JSON.stringify({ revision, shots }) + "\n")
+    },
+  )
   if (!id) throw Error("No verified film")
   for (const ext of ["mp4", "txt", "json", "vtt", "jpg"])
     await copyFile(storage + "/" + id + "." + ext, "Codyssey." + ext)
