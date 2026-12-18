@@ -1,0 +1,2549 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.772
+One call. A Go program calls Get on a groupcache
+
+2
+00:00:03.772 --> 00:00:07.455
+Group with a context, the key alpha, and a Sink.
+
+3
+00:00:07.455 --> 00:00:10.556
+The answer for alpha turns out to be a miss. But
+
+4
+00:00:10.556 --> 00:00:13.331
+the miss is not the first thing that happens:
+
+5
+00:00:13.331 --> 00:00:16.106
+before either cache is consulted, a peer
+
+6
+00:00:16.106 --> 00:00:19.372
+initializer runs and a counter moves. So what
+
+7
+00:00:19.372 --> 00:00:20.993
+moved, and in what order?
+
+8
+00:00:22.017 --> 00:00:25.233
+First, peersOnce runs initPeers once, so the
+
+9
+00:00:25.233 --> 00:00:28.459
+peer picker is in place. Then Gets goes up by
+
+10
+00:00:28.459 --> 00:00:31.646
+one. Only after that does Get check whether dest
+
+11
+00:00:31.646 --> 00:00:35.204
+is nil. A nil Sink returns an error, but the
+
+12
+00:00:35.204 --> 00:00:38.294
+request has already been counted. So the counter
+
+13
+00:00:38.294 --> 00:00:41.319
+moves before any cache question, and it moves
+
+14
+00:00:41.319 --> 00:00:43.149
+for a bad destination too.
+
+15
+00:00:44.250 --> 00:00:47.892
+Now lookupCache. If cacheBytes is zero or less,
+
+16
+00:00:47.892 --> 00:00:51.390
+it returns false without touching either cache.
+
+17
+00:00:51.390 --> 00:00:54.848
+Otherwise it asks mainCache first, and only on a
+
+18
+00:00:54.848 --> 00:00:58.321
+mainCache miss does it ask hotCache. For alpha
+
+19
+00:00:58.321 --> 00:01:01.559
+both are empty, so the answer is false. Note
+
+20
+00:01:01.559 --> 00:01:04.386
+that a miss can come from the size guard alone,
+
+21
+00:01:04.386 --> 00:01:06.343
+before either cache is touched.
+
+22
+00:01:07.350 --> 00:01:09.703
+Had that lookup hit, Get would increment
+
+23
+00:01:09.703 --> 00:01:12.541
+CacheHits and hand the cached ByteView straight
+
+24
+00:01:12.541 --> 00:01:15.780
+to the Sink. It would never reach load. That is
+
+25
+00:01:15.780 --> 00:01:19.060
+the fork alpha misses, and it shows a hit is not
+
+26
+00:01:19.060 --> 00:01:22.424
+a passive read: it changes a counter and fills
+
+27
+00:01:22.424 --> 00:01:23.685
+the destination.
+
+28
+00:01:24.617 --> 00:01:27.776
+Because alpha missed, Get keeps destPopulated
+
+29
+00:01:27.776 --> 00:01:31.289
+false and calls load. That flag matters later:
+
+30
+00:01:31.289 --> 00:01:33.964
+one caller may fill the destination while the
+
+31
+00:01:33.964 --> 00:01:37.166
+duplicates only receive the value. For now no
+
+32
+00:01:37.166 --> 00:01:40.236
+peer has been picked and no getter has run; the
+
+33
+00:01:40.236 --> 00:01:42.498
+only facts are a miss and a flag.
+
+34
+00:01:43.517 --> 00:01:46.833
+Inside load, the next counter moves: Loads
+
+35
+00:01:46.833 --> 00:01:49.016
+increments before singleflight. Then
+
+36
+00:01:49.016 --> 00:01:52.091
+loadGroup.Do takes the key. So the order is
+
+37
+00:01:52.091 --> 00:01:55.072
+Gets, the cache lookup, Loads, then the flight.
+
+38
+00:01:55.072 --> 00:01:58.455
+Two overlapping callers can move Loads twice
+
+39
+00:01:58.455 --> 00:02:01.430
+while only one Do callback runs; the other
+
+40
+00:02:01.430 --> 00:02:03.267
+receives that flight's result.
+
+41
+00:02:04.483 --> 00:02:07.296
+The Do callback checks the cache again before
+
+42
+00:02:07.296 --> 00:02:10.389
+doing any work. The recheck exists because
+
+43
+00:02:10.389 --> 00:02:13.889
+singleflight only dedups overlapping calls;
+
+44
+00:02:13.889 --> 00:02:17.439
+serialized duplicates can run fn one after the
+
+45
+00:02:17.439 --> 00:02:20.322
+other. On a hit, CacheHits increments and
+
+46
+00:02:20.322 --> 00:02:23.680
+LoadsDeduped does not. On a miss, LoadsDeduped
+
+47
+00:02:23.680 --> 00:02:27.080
+increments and the peer decision comes next. For
+
+48
+00:02:27.080 --> 00:02:29.490
+alpha, this miss sends the flight on to
+
+49
+00:02:29.490 --> 00:02:30.167
+PickPeer.
+
+50
+00:02:31.483 --> 00:02:34.858
+In groupcache, alpha is already in mainCache.
+
+51
+00:02:34.858 --> 00:02:37.773
+The first call missed both caches, but this
+
+52
+00:02:37.773 --> 00:02:40.930
+later Get reaches lookupCache and gets a hit.
+
+53
+00:02:40.930 --> 00:02:44.250
+lookupCache tries mainCache first; only a miss
+
+54
+00:02:44.250 --> 00:02:47.514
+there would consult hotCache. The boolean comes
+
+55
+00:02:47.514 --> 00:02:48.338
+back true.
+
+56
+00:02:49.350 --> 00:02:52.443
+That true boolean changes the route. Group.Get
+
+57
+00:02:52.443 --> 00:02:55.935
+increments CacheHits and returns setSinkView. It
+
+58
+00:02:55.935 --> 00:02:59.502
+does not enter load. Before the boolean, alpha
+
+59
+00:02:59.502 --> 00:03:02.690
+was only a key; after it, a ByteView is on its
+
+60
+00:03:02.690 --> 00:03:03.697
+way to a Sink.
+
+61
+00:03:04.717 --> 00:03:08.071
+Inside cache.get, the hit is not passive. It
+
+62
+00:03:08.071 --> 00:03:11.723
+takes the write lock, increments nget, asks the
+
+63
+00:03:11.723 --> 00:03:15.193
+LRU for alpha, and only if the LRU answers does
+
+64
+00:03:15.193 --> 00:03:18.994
+it increment nhit and return the ByteView. Each
+
+65
+00:03:18.994 --> 00:03:22.448
+cache.get call moves nget, even a miss; nhit
+
+66
+00:03:22.448 --> 00:03:26.044
+moves only for a found key. A hit also needs an
+
+67
+00:03:26.044 --> 00:03:30.944
+LRU holding alpha; if lru is nil, nget moves but
+
+68
+00:03:30.944 --> 00:03:32.149
+nothing is found.
+
+69
+00:03:33.250 --> 00:03:36.887
+The LRU answers by finding alpha's element and
+
+70
+00:03:36.887 --> 00:03:40.062
+moving it to the front. That is the reorder:
+
+71
+00:03:40.062 --> 00:03:42.842
+alpha becomes the newest item, so the next
+
+72
+00:03:42.842 --> 00:03:45.710
+eviction is more likely to take something else.
+
+73
+00:03:45.710 --> 00:03:48.741
+Picture a row of entries; alpha slides from the
+
+74
+00:03:48.741 --> 00:03:51.812
+middle to the head. The value did not change,
+
+75
+00:03:51.812 --> 00:03:53.278
+but its position did.
+
+76
+00:03:54.483 --> 00:03:57.016
+Then Group.Get hands the ByteView to
+
+77
+00:03:57.016 --> 00:04:00.493
+setSinkView. If the Sink has a setView method,
+
+78
+00:04:00.493 --> 00:04:03.954
+that fast path runs. A byteViewSink assigns the
+
+79
+00:04:03.954 --> 00:04:06.942
+view directly, so its destination shares the
+
+80
+00:04:06.942 --> 00:04:10.069
+bytes. An allocating sink clones the bytes into
+
+81
+00:04:10.069 --> 00:04:13.627
+its slice but still keeps the original view. A
+
+82
+00:04:13.627 --> 00:04:16.743
+string sink stores an immutable string instead.
+
+83
+00:04:16.743 --> 00:04:19.630
+So the same alpha hit can produce shared or
+
+84
+00:04:19.630 --> 00:04:23.094
+copied destination memory depending on the Sink.
+
+85
+00:04:24.317 --> 00:04:26.727
+There is a branch before any of that.
+
+86
+00:04:26.727 --> 00:04:30.071
+lookupCache returns immediately when cacheBytes
+
+87
+00:04:30.071 --> 00:04:34.088
+is zero or less. No mainCache.get, no nget, no
+
+88
+00:04:34.088 --> 00:04:37.365
+LRU move, no nhit. The same Get still counts a
+
+89
+00:04:37.365 --> 00:04:40.669
+request and still reaches load. So the reorder
+
+90
+00:04:40.669 --> 00:04:43.505
+is real only when the cache is enabled.
+
+91
+00:04:43.505 --> 00:04:46.214
+Prediction: disable the cache and alpha's
+
+92
+00:04:46.214 --> 00:04:47.880
+position cannot change.
+
+93
+00:04:49.183 --> 00:04:52.315
+Now back to the miss. The first Get has already
+
+94
+00:04:52.315 --> 00:04:55.345
+failed lookupCache, and the second caller may be
+
+95
+00:04:55.345 --> 00:04:59.089
+about to do the same. Both can reach Group.load,
+
+96
+00:04:59.089 --> 00:05:01.214
+where singleflight decides who runs the
+
+97
+00:05:01.214 --> 00:05:04.145
+callback. The hit chapter is finished; the
+
+98
+00:05:04.145 --> 00:05:07.453
+question is who owns the flight. That is next.
+
+99
+00:05:08.583 --> 00:05:11.603
+Two callers are now inside load. Before any
+
+100
+00:05:11.603 --> 00:05:13.538
+flight begins, one line runs:
+
+101
+00:05:13.538 --> 00:05:17.775
+Stats.Loads.Add(1). It sits outside Do, so it
+
+102
+00:05:17.775 --> 00:05:20.415
+counts callers arriving, not callbacks
+
+103
+00:05:20.415 --> 00:05:21.269
+executing.
+
+104
+00:05:22.283 --> 00:05:25.747
+Inside Do, the group locks a map keyed by alpha.
+
+105
+00:05:25.747 --> 00:05:29.360
+No call exists yet, so it creates one, adds one
+
+106
+00:05:29.360 --> 00:05:32.199
+to the wait group, stores it, and unlocks. The
+
+107
+00:05:32.199 --> 00:05:35.953
+caller that stored it is the one that runs fn. A
+
+108
+00:05:35.953 --> 00:05:37.959
+later caller sees the same call.
+
+109
+00:05:39.083 --> 00:05:41.869
+The second caller finds alpha already in the
+
+110
+00:05:41.869 --> 00:05:45.703
+map. It does not run fn. It unlocks, waits on
+
+111
+00:05:45.703 --> 00:05:48.778
+call.wg, and when the first finishes, reads
+
+112
+00:05:48.778 --> 00:05:52.875
+c.val and c.err. Same answer, without the work.
+
+113
+00:05:54.183 --> 00:05:57.243
+The executing callback does not trust the outer
+
+114
+00:05:57.243 --> 00:06:00.563
+miss. It calls lookupCache again. If alpha was
+
+115
+00:06:00.563 --> 00:06:03.318
+filled since then, it adds a CacheHits and
+
+116
+00:06:03.318 --> 00:06:06.227
+returns the cached view without touching the
+
+117
+00:06:06.227 --> 00:06:09.619
+deduped counter. Only after an inner miss does
+
+118
+00:06:09.619 --> 00:06:11.103
+LoadsDeduped move.
+
+119
+00:06:12.417 --> 00:06:15.843
+While fn runs, the call is in flight. The first
+
+120
+00:06:15.843 --> 00:06:18.926
+caller is inside it; the second is parked on the
+
+121
+00:06:18.926 --> 00:06:23.518
+wait group. When fn returns, c.val and c.err are
+
+122
+00:06:23.518 --> 00:06:26.918
+written before wg.Done, so the waiter wakes to
+
+123
+00:06:26.918 --> 00:06:30.510
+those fields. The executing caller then deletes
+
+124
+00:06:30.510 --> 00:06:31.449
+the map entry.
+
+125
+00:06:32.650 --> 00:06:36.212
+Overlap is the condition. If scheduling lets the
+
+126
+00:06:36.212 --> 00:06:39.241
+first Do finish before the second enters, the
+
+127
+00:06:39.241 --> 00:06:42.140
+second finds no call in the map. It becomes a
+
+128
+00:06:42.140 --> 00:06:45.711
+new flight and runs fn too. Loads was already
+
+129
+00:06:45.711 --> 00:06:48.511
+two either way. The inner recheck is what keeps
+
+130
+00:06:48.511 --> 00:06:49.725
+the cache honest.
+
+131
+00:06:50.950 --> 00:06:53.404
+The supplied TestNoDedup makes that
+
+132
+00:06:53.404 --> 00:06:56.832
+counterexample deliberate. Its ordered flight
+
+133
+00:06:56.832 --> 00:07:00.077
+group holds each caller until both have reached
+
+134
+00:07:00.077 --> 00:07:03.160
+Do, then a mutex lets only one original Do run
+
+135
+00:07:03.160 --> 00:07:06.428
+at a time. The callback can run twice, and the
+
+136
+00:07:06.428 --> 00:07:09.581
+second pass finds the item the first inserted.
+
+137
+00:07:09.581 --> 00:07:12.322
+The test checks one cache item and one entry's
+
+138
+00:07:12.322 --> 00:07:14.632
+bytes, not the Loads counter.
+
+139
+00:07:15.750 --> 00:07:19.050
+There is a quiet consequence. Only the call that
+
+140
+00:07:19.050 --> 00:07:22.788
+runs the local getter gets destPopulated set. A
+
+141
+00:07:22.788 --> 00:07:26.074
+waiter receives the same ByteView, yet its own
+
+142
+00:07:26.074 --> 00:07:29.528
+destPopulated stays false, so Get falls through
+
+143
+00:07:29.528 --> 00:07:33.095
+to setSinkView. Same value, two sinks: one
+
+144
+00:07:33.095 --> 00:07:35.103
+already filled, one still to fill.
+
+145
+00:07:36.317 --> 00:07:39.315
+Two callers miss the outer cache. Both enter
+
+146
+00:07:39.315 --> 00:07:42.811
+load. Both call Do with the same key. One runs
+
+147
+00:07:42.811 --> 00:07:46.340
+the callback; an overlapping caller waits. Now
+
+148
+00:07:46.340 --> 00:07:49.365
+suppose the second Do is delayed until the first
+
+149
+00:07:49.365 --> 00:07:52.171
+has finished. The entry in the flight map is
+
+150
+00:07:52.171 --> 00:07:54.880
+gone by then, so the second caller is not a
+
+151
+00:07:54.880 --> 00:07:58.138
+duplicate. It runs the callback too. And the
+
+152
+00:07:58.138 --> 00:08:00.825
+first thing that callback does is look in the
+
+153
+00:08:00.825 --> 00:08:01.624
+cache again.
+
+154
+00:08:02.750 --> 00:08:05.821
+Singleflight explains the window. Do locks,
+
+155
+00:08:05.821 --> 00:08:08.910
+checks the map for the key. If a call is already
+
+156
+00:08:08.910 --> 00:08:12.310
+there, it unlocks, waits on that call's wait
+
+157
+00:08:12.310 --> 00:08:15.364
+group, and returns the same value and error.
+
+158
+00:08:15.364 --> 00:08:19.041
+Otherwise it installs a new call, unlocks, runs
+
+159
+00:08:19.041 --> 00:08:21.420
+the function, then deletes the key.
+
+160
+00:08:21.420 --> 00:08:24.957
+Deduplication lasts exactly as long as the key
+
+161
+00:08:24.957 --> 00:08:28.612
+sits in that map. Serialize the two Do calls,
+
+162
+00:08:28.612 --> 00:08:30.506
+and the window closes between them.
+
+163
+00:08:31.717 --> 00:08:34.250
+The test's ordered flight group closes that
+
+164
+00:08:34.250 --> 00:08:37.308
+window on purpose. Its Do blocks on a first
+
+165
+00:08:37.308 --> 00:08:40.683
+stage, then a second, then takes a mutex and
+
+166
+00:08:40.683 --> 00:08:43.905
+forwards to the real group. Two goroutines can
+
+167
+00:08:43.905 --> 00:08:46.692
+both be inside Do, yet only one at a time
+
+168
+00:08:46.692 --> 00:08:50.073
+reaches singleflight. That is how the test makes
+
+169
+00:08:50.073 --> 00:08:53.506
+deduplication fail without relying on a race.
+
+170
+00:08:54.517 --> 00:08:57.954
+The test sends two tokens into each stage, so
+
+171
+00:08:57.954 --> 00:09:00.104
+both Gets have already missed the cache and
+
+172
+00:09:00.104 --> 00:09:03.082
+called load. Then it reads both results and
+
+173
+00:09:03.082 --> 00:09:06.897
+inspects the cache: one item, and a byte total
+
+174
+00:09:06.897 --> 00:09:09.516
+equal to the key length plus the value length.
+
+175
+00:09:10.617 --> 00:09:13.796
+That byte total is the sharp assertion. Each
+
+176
+00:09:13.796 --> 00:09:16.771
+time the callback reaches the local getter, the
+
+177
+00:09:16.771 --> 00:09:19.971
+value is added to the cache and the byte counter
+
+178
+00:09:19.971 --> 00:09:23.296
+grows by the key plus the value. The test's own
+
+179
+00:09:23.296 --> 00:09:26.496
+comment says it plainly: without a second look,
+
+180
+00:09:26.496 --> 00:09:28.921
+the bytes would count twice while the entry
+
+181
+00:09:28.921 --> 00:09:32.000
+exists once. The item count would still read
+
+182
+00:09:32.000 --> 00:09:35.147
+one. Only the byte total betrays the double
+
+183
+00:09:35.147 --> 00:09:35.727
+count.
+
+184
+00:09:37.650 --> 00:09:40.314
+The recheck changes the counters too. When it
+
+185
+00:09:40.314 --> 00:09:42.639
+hits, the callback returns before the
+
+186
+00:09:42.639 --> 00:09:45.805
+deduplicated-load counter increments. A late
+
+187
+00:09:45.805 --> 00:09:49.180
+duplicate is recorded as a cache hit, not as
+
+188
+00:09:49.180 --> 00:09:52.434
+deduplicated work. So the second look is not
+
+189
+00:09:52.434 --> 00:09:55.984
+merely an optimisation; it decides which counter
+
+190
+00:09:55.984 --> 00:09:59.120
+describes the event. The test asserts items and
+
+191
+00:09:59.120 --> 00:10:01.621
+bytes. It asserts neither counter.
+
+192
+00:10:02.850 --> 00:10:05.091
+The comment above the recheck spells out the
+
+193
+00:10:05.091 --> 00:10:09.041
+serialized ordering: both Gets miss, both loads
+
+194
+00:10:09.041 --> 00:10:12.573
+run, both callbacks run. It makes a concrete
+
+195
+00:10:12.573 --> 00:10:15.523
+prediction: without the second look, the byte
+
+196
+00:10:15.523 --> 00:10:18.448
+counter would grow twice while only one entry
+
+197
+00:10:18.448 --> 00:10:21.920
+exists. The test then asserts exactly that byte
+
+198
+00:10:21.920 --> 00:10:24.970
+total: the key length plus the value length for
+
+199
+00:10:24.970 --> 00:10:27.873
+a single entry. That is the evidence supplied
+
+200
+00:10:27.873 --> 00:10:28.280
+here.
+
+201
+00:10:29.583 --> 00:10:32.513
+Start with a peer name. Add doesn't place that
+
+202
+00:10:32.513 --> 00:10:35.907
+peer once. For every replica, it builds a string
+
+203
+00:10:35.907 --> 00:10:38.540
+from the replica number and the peer name,
+
+204
+00:10:38.540 --> 00:10:41.674
+hashes the string, and records a point. In the
+
+205
+00:10:41.674 --> 00:10:45.134
+pool, fifty replicas by default. Ownership is
+
+206
+00:10:45.134 --> 00:10:48.434
+decided by many hash points, not by a row of
+
+207
+00:10:48.434 --> 00:10:49.118
+peers.
+
+208
+00:10:50.150 --> 00:10:53.276
+Every hash lands in a slice, and then the slice
+
+209
+00:10:53.276 --> 00:10:56.717
+is sorted. That order becomes the ring's map. A
+
+210
+00:10:56.717 --> 00:10:59.362
+lookup does not scan peers in the order you
+
+211
+00:10:59.362 --> 00:11:02.462
+registered them. It searches the sorted replica
+
+212
+00:11:02.462 --> 00:11:05.965
+hashes. The peer list is input; the hash order
+
+213
+00:11:05.965 --> 00:11:06.997
+is authority.
+
+214
+00:11:07.917 --> 00:11:11.076
+Get hashes the key, then binary-searches for the
+
+215
+00:11:11.076 --> 00:11:14.232
+first replica hash greater than or equal to it.
+
+216
+00:11:14.232 --> 00:11:17.747
+Not the nearest peer. The first point clockwise.
+
+217
+00:11:17.747 --> 00:11:21.091
+If the key sits between two replicas, the owner
+
+218
+00:11:21.091 --> 00:11:24.171
+is whichever replica comes next in sorted order.
+
+219
+00:11:25.083 --> 00:11:28.520
+Sometimes the key hashes past the last replica.
+
+220
+00:11:28.520 --> 00:11:32.173
+sort.Search returns the length of the slice. The
+
+221
+00:11:32.173 --> 00:11:35.348
+code catches exactly that and resets the index
+
+222
+00:11:35.348 --> 00:11:38.595
+to zero. That wrap makes it a ring rather than a
+
+223
+00:11:38.595 --> 00:11:41.607
+line. The owner can be the first replica again.
+
+224
+00:11:42.817 --> 00:11:46.415
+Now the pool. PickPeer locks, then asks whether
+
+225
+00:11:46.415 --> 00:11:49.239
+the ring is empty. If it is, there is no owner
+
+226
+00:11:49.239 --> 00:11:53.098
+to return: nil, false. Group dot load treats
+
+227
+00:11:53.098 --> 00:11:56.223
+that false as no peer, so the work can continue
+
+228
+00:11:56.223 --> 00:11:59.585
+locally. A missing ring is not an error; it is a
+
+229
+00:11:59.585 --> 00:12:00.576
+route change.
+
+230
+00:12:01.583 --> 00:12:05.067
+If the ring is populated, Get names an owner.
+
+231
+00:12:05.067 --> 00:12:07.930
+The next condition is the surprising one: the
+
+232
+00:12:07.930 --> 00:12:11.523
+chosen peer is not self. When this process owns
+
+233
+00:12:11.523 --> 00:12:14.768
+the key, PickPeer returns nil, false. It does
+
+234
+00:12:14.768 --> 00:12:18.042
+not hand back itself. Self-ownership is routed
+
+235
+00:12:18.042 --> 00:12:19.533
+away from the peer path.
+
+236
+00:12:21.050 --> 00:12:23.812
+Back in Group dot load, that boolean is the
+
+237
+00:12:23.812 --> 00:12:27.452
+branch. True sends the key to getFromPeer. False
+
+238
+00:12:27.452 --> 00:12:30.280
+skips the peer block entirely and reaches
+
+239
+00:12:30.280 --> 00:12:33.302
+getLocally. So when the ring names self or is
+
+240
+00:12:33.302 --> 00:12:36.907
+empty, this process's getter is the path. No
+
+241
+00:12:36.907 --> 00:12:38.326
+peer request is made.
+
+242
+00:12:39.350 --> 00:12:42.380
+The peer test makes the consequence concrete.
+
+243
+00:12:42.380 --> 00:12:45.573
+With the first peer slot set to nil, it expects
+
+244
+00:12:45.573 --> 00:12:48.597
+one hundred local hits, zero on the removed
+
+245
+00:12:48.597 --> 00:12:51.856
+peer, while the other two keep their counts.
+
+246
+00:12:51.856 --> 00:12:55.103
+Keys owned by the hole become local work. The
+
+247
+00:12:55.103 --> 00:12:57.966
+test records that; it does not rebalance.
+
+248
+00:12:59.283 --> 00:13:01.972
+Only when the owner is someone else does
+
+249
+00:13:01.972 --> 00:13:05.069
+PickPeer return the matching HTTP getter and
+
+250
+00:13:05.069 --> 00:13:07.888
+true. The getter is keyed by that peer's base
+
+251
+00:13:07.888 --> 00:13:11.808
+URL. The ring chooses a name; the pool turns the
+
+252
+00:13:11.808 --> 00:13:14.996
+name into a client. What that client sends is
+
+253
+00:13:14.996 --> 00:13:16.045
+the next question.
+
+254
+00:13:17.050 --> 00:13:19.919
+PickPeer has named a peer that is not this
+
+255
+00:13:19.919 --> 00:13:23.473
+process. Now, what crosses the wire? The group
+
+256
+00:13:23.473 --> 00:13:26.600
+builds a request with two fields, the group name
+
+257
+00:13:26.600 --> 00:13:29.575
+and the key, and an empty response waits for the
+
+258
+00:13:29.575 --> 00:13:30.109
+answer.
+
+259
+00:13:31.117 --> 00:13:33.797
+The call is peer.Get with the context, the
+
+260
+00:13:33.797 --> 00:13:36.923
+request and the response. An error returns an
+
+261
+00:13:36.923 --> 00:13:40.269
+empty view at once, with nothing cached. What
+
+262
+00:13:40.269 --> 00:13:42.415
+load does with that error comes later.
+
+263
+00:13:43.417 --> 00:13:47.368
+On the client side, the HTTP getter turns those
+
+264
+00:13:47.368 --> 00:13:52.093
+fields into a URL: base URL, the group, then the
+
+265
+00:13:52.093 --> 00:13:54.941
+key, each through QueryEscape. On the far side,
+
+266
+00:13:54.941 --> 00:13:58.010
+the server strips the base path and splits what
+
+267
+00:13:58.010 --> 00:13:59.819
+remains at the first slash.
+
+268
+00:14:00.850 --> 00:14:03.791
+The getter builds a GET request, attaches the
+
+269
+00:14:03.791 --> 00:14:06.808
+caller's context, picks a transport and calls
+
+270
+00:14:06.808 --> 00:14:10.362
+RoundTrip. A transport error returns at once; a
+
+271
+00:14:10.362 --> 00:14:13.425
+response that is not two hundred is rejected
+
+272
+00:14:13.425 --> 00:14:16.657
+with its status. Only two hundred reaches the
+
+273
+00:14:16.657 --> 00:14:17.237
+body.
+
+274
+00:14:18.350 --> 00:14:21.387
+The body is copied into a pooled buffer and
+
+275
+00:14:21.387 --> 00:14:24.549
+unmarshalled into the response. So what arrives
+
+276
+00:14:24.549 --> 00:14:28.021
+is not the peer's ByteView: it is protobuf bytes
+
+277
+00:14:28.021 --> 00:14:31.475
+decoded into res.Value. That slice is what the
+
+278
+00:14:31.475 --> 00:14:33.275
+next step turns into a view.
+
+279
+00:14:34.483 --> 00:14:37.720
+On the serving peer the path runs the other way.
+
+280
+00:14:37.720 --> 00:14:40.968
+ServeHTTP checks the base path, splits the
+
+281
+00:14:40.968 --> 00:14:44.396
+remainder into group and key, finds the group
+
+282
+00:14:44.396 --> 00:14:47.464
+and counts a ServerRequest. Then it calls
+
+283
+00:14:47.464 --> 00:14:50.476
+Group.Get with an allocating byte slice sink.
+
+284
+00:14:51.483 --> 00:14:54.642
+When that Get succeeds, the server marshals a
+
+285
+00:14:54.642 --> 00:14:57.802
+GetResponse holding the value and writes it as
+
+286
+00:14:57.802 --> 00:15:00.980
+application slash x-protobuf. The client's
+
+287
+00:15:00.980 --> 00:15:04.555
+unmarshal is the matching half: one side encodes
+
+288
+00:15:04.555 --> 00:15:07.749
+a value, the other decodes bytes back into one.
+
+289
+00:15:08.750 --> 00:15:12.042
+Back in getFromPeer, the decoded slice becomes
+
+290
+00:15:12.042 --> 00:15:15.088
+the ByteView's byte field directly, with no
+
+291
+00:15:15.088 --> 00:15:18.423
+clone. Ownership is shared at this handoff, and
+
+292
+00:15:18.423 --> 00:15:21.148
+no supplied test proves the lifetime of that
+
+293
+00:15:21.148 --> 00:15:21.704
+sharing.
+
+294
+00:15:23.017 --> 00:15:26.509
+Then the hot cache decision: a draw from ten,
+
+295
+00:15:26.509 --> 00:15:30.475
+and only zero populates hotCache. One in ten by
+
+296
+00:15:30.475 --> 00:15:34.185
+policy, not measurement. Under test, a seeded
+
+297
+00:15:34.185 --> 00:15:36.225
+source makes that draw predictable.
+
+298
+00:15:37.350 --> 00:15:40.570
+A successful peer load increments PeerLoads and
+
+299
+00:15:40.570 --> 00:15:43.491
+returns from the callback at once. It never
+
+300
+00:15:43.491 --> 00:15:46.834
+reaches populateCache for mainCache. The peer's
+
+301
+00:15:46.834 --> 00:15:49.734
+answer can live in hotCache, or only in the
+
+302
+00:15:49.734 --> 00:15:50.665
+caller's view.
+
+303
+00:15:51.783 --> 00:15:54.668
+If the peer call fails, PeerErrors increments
+
+304
+00:15:54.668 --> 00:15:57.300
+and the callback keeps going. It calls
+
+305
+00:15:57.300 --> 00:16:00.227
+getLocally with the same sink. The goroutine
+
+306
+00:16:00.227 --> 00:16:03.368
+running the getter sets destPopulated true and
+
+307
+00:16:03.368 --> 00:16:07.201
+fills mainCache. Waiters get no such flag: they
+
+308
+00:16:07.201 --> 00:16:09.586
+receive the value and set their own sink.
+
+309
+00:16:10.817 --> 00:16:13.526
+The peer answers, but not with a value.
+
+310
+00:16:13.526 --> 00:16:16.647
+getFromPeer returns an empty ByteView and an
+
+311
+00:16:16.647 --> 00:16:19.931
+error, so the branch that would count PeerLoads
+
+312
+00:16:19.931 --> 00:16:23.276
+and return early is skipped. PeerErrors moves
+
+313
+00:16:23.276 --> 00:16:25.621
+instead. The Get is not over.
+
+314
+00:16:26.750 --> 00:16:29.516
+The callback does not return the peer's error.
+
+315
+00:16:29.516 --> 00:16:32.629
+It keeps the same key and the same destination
+
+316
+00:16:32.629 --> 00:16:35.944
+sink and calls getLocally. A failed peer is a
+
+317
+00:16:35.944 --> 00:16:37.546
+detour, not a verdict.
+
+318
+00:16:38.750 --> 00:16:41.782
+getLocally hands that sink to the getter. If the
+
+319
+00:16:41.782 --> 00:16:44.842
+getter succeeds, it asks the sink for a frozen
+
+320
+00:16:44.842 --> 00:16:47.672
+view. The cached value comes from what the
+
+321
+00:16:47.672 --> 00:16:50.417
+getter wrote into dest, not from the peer's
+
+322
+00:16:50.417 --> 00:16:51.255
+empty reply.
+
+323
+00:16:52.383 --> 00:16:55.644
+On success, three things happen in the goroutine
+
+324
+00:16:55.644 --> 00:16:59.113
+that ran the callback. LocalLoads increments.
+
+325
+00:16:59.113 --> 00:17:02.766
+destPopulated becomes true. And populateCache
+
+326
+00:17:02.766 --> 00:17:05.847
+puts the value into mainCache. The comment on
+
+327
+00:17:05.847 --> 00:17:09.322
+that assignment is the ownership clue: only one
+
+328
+00:17:09.322 --> 00:17:11.974
+caller of load gets this return value.
+
+329
+00:17:13.483 --> 00:17:16.430
+A waiter never executes that assignment.
+
+330
+00:17:16.430 --> 00:17:19.704
+singleflight hands it the callback's value and
+
+331
+00:17:19.704 --> 00:17:23.210
+error, but its own destPopulated is still false.
+
+332
+00:17:23.210 --> 00:17:25.534
+So Get takes the other exit and calls
+
+333
+00:17:25.534 --> 00:17:29.014
+setSinkView on the waiter's sink. Same value,
+
+334
+00:17:29.014 --> 00:17:30.000
+different delivery.
+
+335
+00:17:31.217 --> 00:17:34.409
+setSinkView is where ownership splits. A sink
+
+336
+00:17:34.409 --> 00:17:37.595
+with the setView fast path can take the ByteView
+
+337
+00:17:37.595 --> 00:17:40.469
+directly. Otherwise a non-nil buffer goes
+
+338
+00:17:40.469 --> 00:17:43.480
+through SetBytes, and a string-backed view goes
+
+339
+00:17:43.480 --> 00:17:46.842
+through SetString. A byteViewSink assigns the
+
+340
+00:17:46.842 --> 00:17:49.665
+view; an allocating sink copies into its
+
+341
+00:17:49.665 --> 00:17:52.405
+destination but still stores the view.
+
+342
+00:17:53.717 --> 00:17:56.729
+If the getter itself fails, the fallback stops
+
+343
+00:17:56.729 --> 00:18:00.015
+being generous. LocalLoadErrs increments, and
+
+344
+00:18:00.015 --> 00:18:03.441
+the callback returns nil and the error. No cache
+
+345
+00:18:03.441 --> 00:18:06.832
+fill, no destPopulated. The peer's error is
+
+346
+00:18:06.832 --> 00:18:09.682
+discarded; the getter's error is what the Get
+
+347
+00:18:09.682 --> 00:18:10.569
+returns.
+
+348
+00:18:11.683 --> 00:18:14.761
+The peer test makes it concrete. It marks peer
+
+349
+00:18:14.761 --> 00:18:18.108
+zero as failing. The fake peer counts the call,
+
+350
+00:18:18.108 --> 00:18:21.302
+then returns an error. Yet for two hundred keys
+
+351
+00:18:21.302 --> 00:18:24.830
+the expected summary is one hundred local hits.
+
+352
+00:18:24.830 --> 00:18:27.892
+The failing peer still records attempts, but the
+
+353
+00:18:27.892 --> 00:18:30.401
+local getter is what serves those keys.
+
+354
+00:18:31.617 --> 00:18:34.529
+Back at the call site, Get has a value, a flag,
+
+355
+00:18:34.529 --> 00:18:37.612
+and an error. The flight guarantees overlapping
+
+356
+00:18:37.612 --> 00:18:41.397
+callers the same value and error. It does not
+
+357
+00:18:41.397 --> 00:18:43.796
+guarantee the same ByteView ownership. The sink
+
+358
+00:18:43.796 --> 00:18:46.946
+decides whether bytes are shared or copied, and
+
+359
+00:18:46.946 --> 00:18:49.053
+that is the question to carry forward.
+
+360
+00:18:50.583 --> 00:18:54.113
+The value is back. Two callers hold equal bytes,
+
+361
+00:18:54.113 --> 00:18:57.253
+and it is tempting to call that one answer. But
+
+362
+00:18:57.253 --> 00:19:00.317
+equality is only the surface. Get hands the
+
+363
+00:19:00.317 --> 00:19:03.342
+value to a Sink, and the Sink decides whether
+
+364
+00:19:03.342 --> 00:19:06.902
+those bytes are shared or copied. Same value,
+
+365
+00:19:06.902 --> 00:19:08.482
+possibly different ownership.
+
+366
+00:19:09.483 --> 00:19:12.564
+The handoff starts with a question. setSinkView
+
+367
+00:19:12.564 --> 00:19:15.278
+asks whether the Sink can accept a ByteView
+
+368
+00:19:15.278 --> 00:19:17.918
+directly through a local interface named
+
+369
+00:19:17.918 --> 00:19:20.968
+viewSetter. If it can, the fast path calls
+
+370
+00:19:20.968 --> 00:19:24.378
+setView and skips SetBytes or SetString. The
+
+371
+00:19:24.378 --> 00:19:25.850
+type chooses the door.
+
+372
+00:19:26.783 --> 00:19:30.059
+ByteViewSink is pure sharing. Its setView does
+
+373
+00:19:30.059 --> 00:19:33.163
+one assignment: the destination receives the
+
+374
+00:19:33.163 --> 00:19:36.721
+ByteView itself. No clone, no new backing array.
+
+375
+00:19:36.721 --> 00:19:39.908
+Two destinations can hold equal values that
+
+376
+00:19:39.908 --> 00:19:43.005
+point at the same bytes. Equal values still do
+
+377
+00:19:43.005 --> 00:19:46.274
+not prove it, but this Sink preserves the alias.
+
+378
+00:19:47.383 --> 00:19:51.168
+AllocatingByteSliceSink is deliberately split.
+
+379
+00:19:51.168 --> 00:19:54.161
+setView copies the view's bytes into the
+
+380
+00:19:54.161 --> 00:19:57.418
+destination slice, so dst does not alias the
+
+381
+00:19:57.418 --> 00:20:00.495
+received bytes. Then it keeps the original view
+
+382
+00:20:00.495 --> 00:20:05.186
+in s.v. The bytes in dst are a copy; the view
+
+383
+00:20:05.186 --> 00:20:08.270
+the sink reports still aliases what it received.
+
+384
+00:20:09.583 --> 00:20:12.899
+StringSink has no setView, so setSinkView falls
+
+385
+00:20:12.899 --> 00:20:16.323
+through. A byte-backed view goes to SetBytes; a
+
+386
+00:20:16.323 --> 00:20:19.407
+string-backed view goes to SetString. SetString
+
+387
+00:20:19.407 --> 00:20:22.732
+clears the byte field, stores the string in the
+
+388
+00:20:22.732 --> 00:20:25.588
+view, and writes it to the caller's pointer.
+
+389
+00:20:25.588 --> 00:20:28.347
+Strings are immutable, so this is sharing
+
+390
+00:20:28.347 --> 00:20:30.021
+without a mutable alias.
+
+391
+00:20:31.050 --> 00:20:33.803
+Now a test that sounds stronger than it is.
+
+392
+00:20:33.803 --> 00:20:37.291
+TestAllocatingByteSliceTarget calls SetBytes,
+
+393
+00:20:37.291 --> 00:20:40.188
+then compares addresses. The input, the
+
+394
+00:20:40.188 --> 00:20:43.403
+destination, and the view's byte slice must be
+
+395
+00:20:43.403 --> 00:20:46.419
+three distinct regions. That is real evidence
+
+396
+00:20:46.419 --> 00:20:48.956
+for this sink's SetBytes path. It is not
+
+397
+00:20:48.956 --> 00:20:51.445
+evidence that two Get callers share one
+
+398
+00:20:51.445 --> 00:20:52.124
+ByteView.
+
+399
+00:20:53.550 --> 00:20:56.187
+The duplicate-suppression test is another
+
+400
+00:20:56.187 --> 00:20:59.436
+tempting witness. Two goroutines call Get with
+
+401
+00:20:59.436 --> 00:21:02.883
+StringSink; a blocked getter releases them; each
+
+402
+00:21:02.883 --> 00:21:06.410
+result is compared as a string. The assertion is
+
+403
+00:21:06.410 --> 00:21:09.908
+equality of values. It never compares the Sink's
+
+404
+00:21:09.908 --> 00:21:12.951
+ByteView, its backing pointer, or the number of
+
+405
+00:21:12.951 --> 00:21:16.020
+loads. Equality cannot distinguish sharing from
+
+406
+00:21:16.020 --> 00:21:16.687
+copying.
+
+407
+00:21:18.417 --> 00:21:21.311
+Carry one rule forward. The route supplies a
+
+408
+00:21:21.311 --> 00:21:24.830
+value; the Sink supplies ownership. ByteViewSink
+
+409
+00:21:24.830 --> 00:21:28.696
+shares the view. AllocatingByteSliceSink copies
+
+410
+00:21:28.696 --> 00:21:32.176
+into dst but keeps the view. StringSink stores
+
+411
+00:21:32.176 --> 00:21:35.325
+an immutable string. No supplied test proves
+
+412
+00:21:35.325 --> 00:21:39.055
+ByteView identity between callers. Open sinks.go
+
+413
+00:21:39.055 --> 00:21:42.115
+at setSinkView and read the Sink you pass.
+
+414
+00:21:43.417 --> 00:21:46.661
+When the local getter succeeds, load marks the
+
+415
+00:21:46.661 --> 00:21:50.071
+destination populated and calls populate cache
+
+416
+00:21:50.071 --> 00:21:54.041
+with the value and the main cache. Inside add,
+
+417
+00:21:54.041 --> 00:21:57.191
+the L R U is created with an eviction callback
+
+418
+00:21:57.191 --> 00:22:00.654
+and nothing else. Max entries stays zero. So
+
+419
+00:22:00.654 --> 00:22:04.279
+when the L R U adds the key, its own eviction
+
+420
+00:22:04.279 --> 00:22:07.389
+check has no limit to compare against. Zero
+
+421
+00:22:07.389 --> 00:22:10.254
+means no limit. This cache is not evicting
+
+422
+00:22:10.254 --> 00:22:10.971
+itself.
+
+423
+00:22:12.083 --> 00:22:15.323
+The same add increments the byte counter. It
+
+424
+00:22:15.323 --> 00:22:17.973
+adds the key length and the value length every
+
+425
+00:22:17.973 --> 00:22:22.257
+time. If that key is already present, the L R U
+
+426
+00:22:22.257 --> 00:22:24.982
+moves the element to the front and replaces its
+
+427
+00:22:24.982 --> 00:22:28.491
+value. The list still holds one element. N bytes
+
+428
+00:22:28.491 --> 00:22:31.668
+has been charged again. The budget can be wrong
+
+429
+00:22:31.668 --> 00:22:34.987
+before eviction even starts. The supplied tests
+
+430
+00:22:34.987 --> 00:22:36.912
+do not cover this over-count.
+
+431
+00:22:38.117 --> 00:22:41.104
+Back in populate cache, the loop reads both
+
+432
+00:22:41.104 --> 00:22:44.057
+caches' bytes. If their sum fits inside the
+
+433
+00:22:44.057 --> 00:22:47.157
+cache bytes, it returns. Otherwise something
+
+434
+00:22:47.157 --> 00:22:50.129
+must be removed. The first choice is the main
+
+435
+00:22:50.129 --> 00:22:54.141
+cache. Then one comparison intervenes: hot bytes
+
+436
+00:22:54.141 --> 00:22:56.522
+against main bytes divided by eight.
+
+437
+00:22:57.550 --> 00:23:00.622
+Hot does not need to be larger than main. It
+
+438
+00:23:00.622 --> 00:23:03.975
+only needs to be larger than one eighth of main.
+
+439
+00:23:03.975 --> 00:23:06.855
+A small hot cache can become the victim while
+
+440
+00:23:06.855 --> 00:23:10.469
+main is much larger. Removing the oldest entry
+
+441
+00:23:10.469 --> 00:23:13.344
+subtracts its bytes, increments the eviction
+
+442
+00:23:13.344 --> 00:23:16.741
+count, and the loop recomputes. The policy is a
+
+443
+00:23:16.741 --> 00:23:20.185
+byte budget with this ratio, not an entry limit.
+
+444
+00:23:21.917 --> 00:23:25.733
+Now the tests separate. The L R U eviction test
+
+445
+00:23:25.733 --> 00:23:28.683
+builds a cache with a twenty-entry limit, adds
+
+446
+00:23:28.683 --> 00:23:32.331
+twenty-two keys, and expects two evictions. That
+
+447
+00:23:32.331 --> 00:23:36.137
+proves max entries inside the L R U. It never
+
+448
+00:23:36.137 --> 00:23:38.456
+enters group cache's populate loop.
+
+449
+00:23:39.583 --> 00:23:42.757
+The cache eviction test floods the group cache
+
+450
+00:23:42.757 --> 00:23:45.605
+past its byte size and checks that the main
+
+451
+00:23:45.605 --> 00:23:48.777
+cache eviction counter rose. That proves some
+
+452
+00:23:48.777 --> 00:23:51.838
+main eviction happened. It does not prove the
+
+453
+00:23:51.838 --> 00:23:55.306
+policy chose main for every removal, or that hot
+
+454
+00:23:55.306 --> 00:23:58.754
+was never the victim. A counter is a symptom,
+
+455
+00:23:58.754 --> 00:23:59.747
+not a ballot.
+
+456
+00:24:01.250 --> 00:24:04.510
+Carry the byte budget forward. When a cache size
+
+457
+00:24:04.510 --> 00:24:08.435
+appears, ask which mechanism owns it: the L R
+
+458
+00:24:08.435 --> 00:24:11.585
+U's max entries, or the loop that compares main
+
+459
+00:24:11.585 --> 00:24:15.402
+and hot. The counters are next. The source trail
+
+460
+00:24:15.402 --> 00:24:18.829
+ends at populate cache in groupcache and add in
+
+461
+00:24:18.829 --> 00:24:19.619
+the L R U.
+
+462
+00:24:20.850 --> 00:24:24.545
+Alpha enters Get. Only the peer initialization
+
+463
+00:24:24.545 --> 00:24:27.145
+check and the Gets counter have run at this
+
+464
+00:24:27.145 --> 00:24:29.515
+point. Gets increments before the nil
+
+465
+00:24:29.515 --> 00:24:32.915
+destination check, so a call with no sink still
+
+466
+00:24:32.915 --> 00:24:36.199
+leaves that lamp lit before returning an error.
+
+467
+00:24:36.199 --> 00:24:38.975
+Cache lookup, the flight group, a peer, the
+
+468
+00:24:38.975 --> 00:24:41.498
+local getter, and eviction all come later.
+
+469
+00:24:42.617 --> 00:24:45.887
+When lookupCache returns true in Get, CacheHits
+
+470
+00:24:45.887 --> 00:24:49.236
+increments and setSinkView hands the cached view
+
+471
+00:24:49.236 --> 00:24:52.746
+to the sink. That is the outer hit. The counter
+
+472
+00:24:52.746 --> 00:24:56.162
+tracks hit decisions, not unique keys; a second
+
+473
+00:24:56.162 --> 00:24:58.745
+Get for the same key can move it again.
+
+474
+00:24:59.750 --> 00:25:02.951
+A miss reaches load, and Loads increments before
+
+475
+00:25:02.951 --> 00:25:05.936
+Do is called. Two callers can each increment
+
+476
+00:25:05.936 --> 00:25:10.019
+Loads while only one callback runs. So Loads is
+
+477
+00:25:10.019 --> 00:25:12.844
+not the number of getter calls, nor the number
+
+478
+00:25:12.844 --> 00:25:16.097
+of completed flights. It counts load attempts
+
+479
+00:25:16.097 --> 00:25:17.756
+that arrived at the flight group.
+
+480
+00:25:18.883 --> 00:25:22.282
+Inside the callback, lookupCache runs again. If
+
+481
+00:25:22.282 --> 00:25:25.075
+it hits, CacheHits moves and the callback
+
+482
+00:25:25.075 --> 00:25:28.059
+returns before LoadsDeduped. That is the
+
+483
+00:25:28.059 --> 00:25:31.607
+serialized-duplicate case: the second Do enters
+
+484
+00:25:31.607 --> 00:25:34.394
+after the first filled the cache, so its
+
+485
+00:25:34.394 --> 00:25:37.331
+callback is a hit, not a deduped load.
+
+486
+00:25:37.331 --> 00:25:40.481
+LoadsDeduped moves only after an inner miss.
+
+487
+00:25:41.683 --> 00:25:45.166
+Now the apparent identity. PeerLoads moves when
+
+488
+00:25:45.166 --> 00:25:48.579
+getFromPeer returns no error. It does not mean
+
+489
+00:25:48.579 --> 00:25:51.548
+the value entered mainCache. Peer success
+
+490
+00:25:51.548 --> 00:25:54.398
+returns before the local getter and before the
+
+491
+00:25:54.398 --> 00:25:57.910
+main-cache insertion. A peer-served Get can show
+
+492
+00:25:57.910 --> 00:26:00.969
+PeerLoads with an empty mainCache. Only the
+
+493
+00:26:00.969 --> 00:26:04.344
+hot-cache branch, about one time in ten, may add
+
+494
+00:26:04.344 --> 00:26:04.981
+anything.
+
+495
+00:26:06.683 --> 00:26:10.248
+A peer error is different. PeerErrors moves, and
+
+496
+00:26:10.248 --> 00:26:13.371
+the code does not return. It falls through to
+
+497
+00:26:13.371 --> 00:26:16.925
+getLocally. If the getter succeeds, LocalLoads
+
+498
+00:26:16.925 --> 00:26:20.240
+moves and populateCache is called; mainCache
+
+499
+00:26:20.240 --> 00:26:23.471
+gains the entry only when caching is enabled,
+
+500
+00:26:23.471 --> 00:26:26.480
+and a later eviction can remove it. So
+
+501
+00:26:26.480 --> 00:26:29.880
+PeerErrors does not imply that Get fails; one
+
+502
+00:26:29.880 --> 00:26:32.957
+call can record peer error and local success.
+
+503
+00:26:34.283 --> 00:26:37.545
+On the serving side, ServeHTTP increments
+
+504
+00:26:37.545 --> 00:26:41.459
+ServerRequests, then calls Group.Get. That call
+
+505
+00:26:41.459 --> 00:26:44.582
+increments Gets. One peer request moves both
+
+506
+00:26:44.582 --> 00:26:48.244
+counters. Do not treat ServerRequests and Gets
+
+507
+00:26:48.244 --> 00:26:51.044
+as independent when comparing counts across
+
+508
+00:26:51.044 --> 00:26:54.519
+processes; the peer's request is a server
+
+509
+00:26:54.519 --> 00:26:56.717
+request here and a Get in this group.
+
+510
+00:26:57.817 --> 00:27:00.625
+The supplied tests pin outcomes, not every
+
+511
+00:27:00.625 --> 00:27:03.955
+counter. TestCaching asks for one cache fill
+
+512
+00:27:03.955 --> 00:27:07.094
+after ten sequential Gets. TestPeers checks
+
+513
+00:27:07.094 --> 00:27:10.575
+local hits and peer hits. TestNoDedup checks one
+
+514
+00:27:10.575 --> 00:27:14.030
+cache item and its byte total after serialized
+
+515
+00:27:14.030 --> 00:27:16.967
+duplicates. None asserts a numeric Stats
+
+516
+00:27:16.967 --> 00:27:20.041
+sequence. A claim like PeerLoads implies
+
+517
+00:27:20.041 --> 00:27:23.496
+mainCache insertion has no test behind it; check
+
+518
+00:27:23.496 --> 00:27:24.339
+the source.
+
+519
+00:27:25.550 --> 00:27:28.509
+The Stats comment calls Loads gets minus cache
+
+520
+00:27:28.509 --> 00:27:31.717
+hits. Treat that as a description, not a strict
+
+521
+00:27:31.717 --> 00:27:34.931
+invariant. An inner hit increments both Loads
+
+522
+00:27:34.931 --> 00:27:38.330
+and CacheHits, so the subtraction can undercount
+
+523
+00:27:38.330 --> 00:27:41.878
+Loads. The reliable rule is branch by branch:
+
+524
+00:27:41.878 --> 00:27:45.337
+Gets at entry; CacheHits on either hit; Loads
+
+525
+00:27:45.337 --> 00:27:48.796
+before Do; LoadsDeduped after an inner miss;
+
+526
+00:27:48.796 --> 00:27:52.345
+PeerLoads only on peer success; PeerErrors on
+
+527
+00:27:52.345 --> 00:27:55.804
+peer failure; LocalLoads after a good local
+
+528
+00:27:55.804 --> 00:27:58.450
+getter. Which of those claims can a test
+
+529
+00:27:58.450 --> 00:27:59.541
+actually prove?
+
+530
+00:28:01.050 --> 00:28:04.362
+The duplicate test starts two callers, blocks
+
+531
+00:28:04.362 --> 00:28:06.912
+the getter on a channel, then releases one
+
+532
+00:28:06.912 --> 00:28:10.563
+string. Each caller must return ECHO colon foo.
+
+533
+00:28:10.563 --> 00:28:13.529
+The comment says the getter runs once, but the
+
+534
+00:28:13.529 --> 00:28:16.614
+assertion compares only the returned strings.
+
+535
+00:28:16.614 --> 00:28:19.635
+The blocking channel makes a second execution
+
+536
+00:28:19.635 --> 00:28:21.675
+unlikely; it does not count one.
+
+537
+00:28:22.783 --> 00:28:26.029
+TestCaching wraps ten sequential Gets for one
+
+538
+00:28:26.029 --> 00:28:29.509
+key in countFills and expects exactly one fill.
+
+539
+00:28:29.509 --> 00:28:32.096
+That separates a cache hit from a second getter
+
+540
+00:28:32.096 --> 00:28:35.361
+call in this sequential case. The ten requests
+
+541
+00:28:35.361 --> 00:28:38.761
+are sequential, so this is the easy case: no
+
+542
+00:28:38.761 --> 00:28:41.870
+overlap, and no second fill. It says nothing
+
+543
+00:28:41.870 --> 00:28:44.870
+about two callers overlapping, and nothing about
+
+544
+00:28:44.870 --> 00:28:45.524
+a peer.
+
+545
+00:28:46.550 --> 00:28:50.051
+TestNoDedup forces the flight group to serialize
+
+546
+00:28:50.051 --> 00:28:53.327
+its two callbacks. Both results must equal
+
+547
+00:28:53.327 --> 00:28:56.554
+testval, mainCache must hold one item, and
+
+548
+00:28:56.554 --> 00:29:00.111
+nbytes must equal the key plus the value. Those
+
+549
+00:29:00.111 --> 00:29:03.202
+assertions catch a second byte charge. They do
+
+550
+00:29:03.202 --> 00:29:05.926
+not assert CacheHits, LoadsDeduped, or
+
+551
+00:29:05.926 --> 00:29:06.728
+PeerLoads.
+
+552
+00:29:07.950 --> 00:29:11.012
+TestPeers compares a summary string, not a Stats
+
+553
+00:29:11.012 --> 00:29:14.514
+snapshot. In the base run it expects forty-nine
+
+554
+00:29:14.514 --> 00:29:17.425
+local hits and peer hit counts fifty-one,
+
+555
+00:29:17.425 --> 00:29:20.801
+forty-nine, fifty-one. The cached run expects
+
+556
+00:29:20.801 --> 00:29:24.353
+zero local hits. A failing peer shifts work back
+
+557
+00:29:24.353 --> 00:29:27.325
+to the local getter. These are expectations, not
+
+558
+00:29:27.325 --> 00:29:30.527
+measurements of a production ring. Read them as
+
+559
+00:29:30.527 --> 00:29:33.319
+the test author's contract for the fake ring.
+
+560
+00:29:34.450 --> 00:29:37.437
+The allocating sink test calls SetBytes, asks
+
+561
+00:29:37.437 --> 00:29:40.751
+for a view, and compares addresses. Input,
+
+562
+00:29:40.751 --> 00:29:43.858
+destination, and view must not share memory.
+
+563
+00:29:43.858 --> 00:29:47.087
+That proves a copy for this sink. It does not
+
+564
+00:29:47.087 --> 00:29:49.537
+prove two concurrent Get callers receive the
+
+565
+00:29:49.537 --> 00:29:52.287
+same ByteView, because no test compares the
+
+566
+00:29:52.287 --> 00:29:55.343
+views those callers hold. The test is about
+
+567
+00:29:55.343 --> 00:29:58.318
+memory separation, not shared ownership.
+
+568
+00:29:59.650 --> 00:30:03.136
+TestCacheEviction first checks one fill across
+
+569
+00:30:03.136 --> 00:30:06.452
+ten Gets, then floods the cache with dummy keys
+
+570
+00:30:06.452 --> 00:30:09.767
+until the byte total passes the cache size, and
+
+571
+00:30:09.767 --> 00:30:13.290
+requires mainCache.nevict to rise. It then Gets
+
+572
+00:30:13.290 --> 00:30:16.814
+the original key again and expects one new fill.
+
+573
+00:30:16.814 --> 00:30:19.669
+That is direct evidence that the flood evicted
+
+574
+00:30:19.669 --> 00:30:22.237
+the key. It still does not assert a Stats
+
+575
+00:30:22.237 --> 00:30:22.801
+counter.
+
+576
+00:30:24.017 --> 00:30:26.929
+The least-recently-used eviction test creates a
+
+577
+00:30:26.929 --> 00:30:30.329
+cache with a max entry count of twenty, adds
+
+578
+00:30:30.329 --> 00:30:33.554
+twenty-two keys, and expects two evictions in
+
+579
+00:30:33.554 --> 00:30:36.574
+insertion order. That is evidence for the list
+
+580
+00:30:36.574 --> 00:30:39.459
+and the limit it was given. It is not evidence
+
+581
+00:30:39.459 --> 00:30:42.652
+for groupcache's byte-budget eviction, which the
+
+582
+00:30:42.652 --> 00:30:45.845
+groupcache test checks through mainCache.nevict
+
+583
+00:30:45.845 --> 00:30:47.107
+after a byte flood.
+
+584
+00:30:48.317 --> 00:30:51.850
+Two goroutines, one key, empty caches, and a
+
+585
+00:30:51.850 --> 00:30:54.754
+ring that names a peer for alpha. Each caller
+
+586
+00:30:54.754 --> 00:30:57.720
+brings a different Sink. Predict: both callers
+
+587
+00:30:57.720 --> 00:31:00.778
+get the same value and the same error. That part
+
+588
+00:31:00.778 --> 00:31:03.618
+holds, because the duplicate does not run the
+
+589
+00:31:03.618 --> 00:31:06.581
+callback. It waits on the in-flight call and
+
+590
+00:31:06.581 --> 00:31:08.722
+reads the fields that call wrote.
+
+591
+00:31:09.850 --> 00:31:12.694
+Inside that single callback, the peer path
+
+592
+00:31:12.694 --> 00:31:15.579
+begins with PickPeer. If the peer answers
+
+593
+00:31:15.579 --> 00:31:18.704
+successfully, the next return is immediate. No
+
+594
+00:31:18.704 --> 00:31:22.238
+mainCache insertion happens on this branch. The
+
+595
+00:31:22.238 --> 00:31:25.100
+response bytes are wrapped in a ByteView around
+
+596
+00:31:25.100 --> 00:31:27.823
+the peer's slice, so nothing is copied into the
+
+597
+00:31:27.823 --> 00:31:29.429
+authoritative cache here.
+
+598
+00:31:30.750 --> 00:31:34.125
+Before that return, getFromPeer may still insert
+
+599
+00:31:34.125 --> 00:31:37.436
+into hotCache. The policy is one time in ten,
+
+600
+00:31:37.436 --> 00:31:40.410
+not a guarantee. A seeded rand makes it
+
+601
+00:31:40.410 --> 00:31:43.986
+repeatable in tests. So one insertion is a poor
+
+602
+00:31:43.986 --> 00:31:47.352
+prediction for peer success. It can be zero, or
+
+603
+00:31:47.352 --> 00:31:50.917
+one into hotCache. The insertion is not into
+
+604
+00:31:50.917 --> 00:31:51.768
+mainCache.
+
+605
+00:31:52.783 --> 00:31:56.235
+Now break the peer. The response is an error.
+
+606
+00:31:56.235 --> 00:31:59.115
+PeerErrors increments, and the callback keeps
+
+607
+00:31:59.115 --> 00:32:02.356
+going. It calls getLocally with the same dest.
+
+608
+00:32:02.356 --> 00:32:05.833
+If the getter succeeds, LocalLoads increments,
+
+609
+00:32:05.833 --> 00:32:09.309
+destPopulated becomes true, and the value lands
+
+610
+00:32:09.309 --> 00:32:12.414
+in mainCache. The caller can succeed even though
+
+611
+00:32:12.414 --> 00:32:13.573
+the peer failed.
+
+612
+00:32:14.783 --> 00:32:18.269
+For overlapping callers, destPopulated is the
+
+613
+00:32:18.269 --> 00:32:21.291
+quiet flag. Only the goroutine that ran the
+
+614
+00:32:21.291 --> 00:32:24.559
+getter sees true. Waiters receive the shared
+
+615
+00:32:24.559 --> 00:32:27.772
+value, but their flag is false, so each waiter
+
+616
+00:32:27.772 --> 00:32:31.097
+runs setSinkView on its own Sink. The value is
+
+617
+00:32:31.097 --> 00:32:34.613
+shared. The destination handling is per caller.
+
+618
+00:32:35.717 --> 00:32:38.682
+Which is why ByteView identity depends on the
+
+619
+00:32:38.682 --> 00:32:42.108
+Sink. A byteViewSink has setView, so it stores
+
+620
+00:32:42.108 --> 00:32:45.300
+the view directly. Other sinks may copy into a
+
+621
+00:32:45.300 --> 00:32:48.615
+destination and then keep the view. Same value
+
+622
+00:32:48.615 --> 00:32:51.695
+on the surface, different ownership underneath.
+
+623
+00:32:52.917 --> 00:32:55.928
+The allocating test makes that concrete. It
+
+624
+00:32:55.928 --> 00:32:59.103
+passes in bytes, then checks three addresses:
+
+625
+00:32:59.103 --> 00:33:01.378
+the input, the destination, and the view's
+
+626
+00:33:01.378 --> 00:33:05.231
+bytes. All three must be distinct. Equal strings
+
+627
+00:33:05.231 --> 00:33:08.485
+are not identity. The test proves separation for
+
+628
+00:33:08.485 --> 00:33:11.510
+this sink, not a shared ByteView between the two
+
+629
+00:33:11.510 --> 00:33:12.236
+callers.
+
+630
+00:33:13.250 --> 00:33:16.351
+Return to the two callers. Overlapping misses
+
+631
+00:33:16.351 --> 00:33:19.442
+share one Do. Peer success skips mainCache
+
+632
+00:33:19.442 --> 00:33:22.838
+insertion and maybe fills hotCache. Peer error
+
+633
+00:33:22.838 --> 00:33:25.786
+can tick PeerErrors and still end in a local
+
+634
+00:33:25.786 --> 00:33:29.050
+success. Cache hits may share or copy bytes by
+
+635
+00:33:29.050 --> 00:33:32.269
+Sink. Eviction and counters follow the branch
+
+636
+00:33:32.269 --> 00:33:35.362
+you took. The branch points are in Group.load
+
+637
+00:33:35.362 --> 00:33:36.910
+and singleflight.Do.
