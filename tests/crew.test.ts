@@ -73,9 +73,13 @@ test("orchestrator scopes evidence and sends writer and reviewer their briefs", 
     { decision: "allow" },
   ])
   try {
-    expect(await direct(data, "Explain this", () => {}, signal)).toMatchObject([
+    const saved:string[]=[]
+    expect(await direct(data, "Explain this", () => {}, signal, "this repository", async(sha,part)=>{
+      saved.push(sha+"/"+part[0].path)
+    })).toMatchObject([
       { production: { story, cuts: tracks[0], direction: shots[0].direction } },
     ])
+    expect(saved).toEqual([data.sha+"/a.go"])
     expect(requests[1]).toMatchObject({ files: [], history: data.history, instruction: "Identify history" })
     expect(requests[2]).toMatchObject({ history: "", instruction: "Trace the return value" })
     expect(requests[3]).toMatchObject({ reports: [{ id: 0 }, { id: 1 }] })
