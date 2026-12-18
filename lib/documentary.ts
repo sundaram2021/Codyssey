@@ -16,7 +16,7 @@ export const direction = z.strictObject({
 })
 export const cut = z.strictObject({
   cue: words(72),
-  view: z.enum(["terminal", "source", "city", "press", "queue", "shelves", "ledger", "split", "route", "detail"]),
+  view: z.enum(["terminal", "source", "city", "press", "queue", "shelves", "ledger", "split", "route", "detail", "tape"]),
   labels: z.array(words(32)).min(1).max(6),
   focus: z.int().min(0).max(5),
   camera: z.enum(["still", "approach", "withdraw", "follow"]),
@@ -66,6 +66,8 @@ export function storyboard(lines: Passage[]) {
       for (const c of cuts) {
         if (c.focus >= c.labels.length) issue("focus must index labels from zero")
         if (c.view === "split" && c.labels.length !== 3) issue("split needs a question and two alternatives")
+        if (c.view === "tape" && (c.labels.length !== 2 || c.labels.some((v) => !/^[ -~]+$/.test(v))))
+          issue("tape needs exactly two printable ASCII labels, input and separator")
         if (c.view === "route" && c.labels.length < 2) issue("route needs at least two stops")
         if (c.labels.some((label) => /^(?:chapter|scene|slide|step)\s*\d|^\d+\s*\/\s*\d+/i.test(label)))
           issue("Remove presentation numbers")

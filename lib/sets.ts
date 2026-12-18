@@ -1,3 +1,4 @@
+import { tape, values } from "./values"
 import { copper, cool, group, guide, halo, ink, line, mist, paper, repeat, ring, skyline, type } from "./geometry"
 import type { Cut, Story } from "./documentary"
 
@@ -107,12 +108,8 @@ export function tableau(c: Cut, story: Story, t: number, p: number) {
       type(125, 552, labels[0], 43, paper, 363) +
       marker(i ? 1104 : 518, i ? 385 + (i - 1) * 303 : 540)
     )
-  if (view === "detail")
-    return (
-      halo(960, 532, 420) +
-      type(960, 549, active, 124, paper, 1520, "middle") +
-      line(`M${960 - 340 * p} 641H${960 + 340 * p}`, copper, 3)
-    )
+  if (view === "tape") return tape(c, p)
+  if (view === "detail") return values(c, p)
   const lane = view === "queue"
   const tracks = lane
     ? repeat(26, (j) => line(`M${173 + j * 63} 553v65`, "#394742", 10)) + line("M154 566H1766M154 606H1766", cool, 5)

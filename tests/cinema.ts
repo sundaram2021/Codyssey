@@ -17,6 +17,7 @@ const script: [Cut["view"], string[], string][] = [
   ["route", ["ready", "running"], "A ready worker can be scheduled to run."],
   ["split", ["Next?", "caller", "worker"], "The caller might carry on, or the worker might start."],
   ["ledger", ["No promise", "order"], "The line makes no promise about their order."],
+  ["tape", ["main.go", "."], "A separate example splits a filename at the first dot."],
   ["detail", ["go"], "All we added was one word."],
   ["source", ["work"], "Can you predict the order from this line alone?"],
 ]

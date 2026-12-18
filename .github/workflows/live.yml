@@ -31,6 +31,10 @@ jobs:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
         run: bun tests/live.ts
+      - name: Check the timed screenplay
+        run: |
+          grep -q "NARRATOR (V.O.)" Go-strings-Cut.txt
+          grep -q "SOURCE — src/" Go-strings-Cut.txt
       - run: ffmpeg -v error -xerror -i Go-strings-Cut.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:

@@ -41,8 +41,9 @@ direction.onScreen — the precise visible line of text, symbol, concrete value 
 direction.sound — keys for typing, piano for orientation, pulse for work, bell for a discovery or silence.
 direction.hold — 0 to 3 seconds of breathing room after the voice. Usually 0.1–0.6. Give one or two
 seconds to a turning point, especially after an unexpected consequence. Keep pauses rare and earned.
+Never mention camera, visual vocabulary or a rejected analogy in the narration.
 Use only the rendered vocabulary available: actual source, a terminal, a city of districts, printing
-machinery, a queue, storage shelves, a ledger, branching tracks, a route, or close study of a value.
+machinery, a queue, storage shelves, a ledger, branching tracks, a route, an ASCII first-match tape, or close study of a value.
 Return one to sixteen passages totalling approximately words spoken words for this chapter, within 20%.
 No presentation counters, labels like "Slide", and no requests to perform actions outside the film.`
 
@@ -114,7 +115,16 @@ leaving the lane by changing the list. shelves locates a memory slot, cache entr
 ledger turns to a documented milestone or a contract. A date requires evidence.
 split requires exactly three labels: condition, first result, alternative result. Use focus 0 for the
 unresolved question, 1 or 2 for the revealed branch. Never imply both execute.
-route joins 2–6 actual successive stops. detail isolates one value at a time at reading scale.
+route joins 2–6 actual successive stops. detail displays all supplied values with the focused one underlined.
+Always show the actual inputs and results. Never fill the frame with abstract nouns like "before" or "found".
+For first-delimiter string splitting, use tape for the demonstration and for each contrast case. It takes
+exactly TWO labels: the literal nonempty ASCII input and literal separator, without enclosing quotes.
+Use two double quote characters for the empty separator. No leading or trailing spaces. For example
+["host:port:extra",":"] with focus 0 scans the input to the first match. With focus 1 it displays the
+input, index, both resulting substrings and found flag computed by the renderer. Keep focus 0 for a
+prediction, then use focus 1 to show the result. Only use tape for this exact operation.
+For all other topics choose the concrete mechanism that fits. No filler words, decorative captions
+or repeated cuts where nothing changes. Keep views on screen long enough to read.
 For example when a line says "The worker waits. The thread runs something else.", show queue with
 worker focused on "The worker", then the remaining work focused on "The thread". If a line explains
 which condition chose the path, return to source. If finale is true, return to the first composition (opening, or the first cut of this act) and reveal the answer there.

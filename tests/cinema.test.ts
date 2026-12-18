@@ -101,3 +101,15 @@ test("each crew role knows its production contract", () => {
   for (const k of ["city", "queue", "press", "terminal", "split", "route", "ledger", "shelves", "source", "detail"])
     expect(designPrompt).toContain(k)
 })
+
+import { firstMatch, tape } from "../lib/values"
+test("first-match animation computes both slices, including absent and zero-length separators", () => {
+  expect(firstMatch("a:b:c", ":")).toEqual({ before: "a", after: "b:c", found: true, index: 1 })
+  expect(firstMatch("a:", ":")).toMatchObject({ after: "", found: true })
+  expect(firstMatch("a", ":")).toMatchObject({ after: "", found: false, index: -1 })
+  expect(firstMatch("a", "")).toMatchObject({ before: "", after: "a", found: true, index: 0 })
+  const c: Cut = { ...cuts[0], view: "tape", labels: ["a&b::c", "::"] }
+  expect(tape(c, 1)).not.toContain("found = true")
+  expect(tape({ ...c, focus: 1 }, 1)).toContain("a&amp;b")
+  expect(storyboard([line]).safeParse({ tracks: [[{ ...c, labels: ["one"] }]] }).success).toBeFalse()
+})
