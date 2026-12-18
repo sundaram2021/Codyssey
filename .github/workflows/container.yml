@@ -1,0 +1,35 @@
+name: Check local studio image
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'compose.yaml'
+      - '.github/workflows/container.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test without provider credentials
+        run: |
+          printf 'SUBQ_API_KEY=\nDAYTONA_API_KEY=\n' > .env.local
+          docker compose up --build --detach
+          trap 'docker compose logs --tail=15; docker compose down -v' EXIT
+          curl --retry 15 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:3000/chat -o /dev/null
+          docker compose exec -T studio sh -ec '
+            test ! -f /studio/.env.local
+            test -w .films
+            ffmpeg -version > /dev/null
+            node -e "require(\"@napi-rs/canvas\").createCanvas(48,48)"
+            cd .films
+            echo "[\"A quick voice check.\"]" > narration.json
+            python ../scripts/narrate.py ../.voices
+            test -s timing.json && test -s 0.wav
+          '

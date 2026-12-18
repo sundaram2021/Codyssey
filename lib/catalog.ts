@@ -1,3 +1,4 @@
+import type { Focus } from "./location"
 // The query becomes data encoded in base64, never shell syntax. This exact program
 // is also exercised against local Git fixtures. Only object IDs go to cat-file.
 export const scan = String.raw`
@@ -10,12 +11,19 @@ def git(*args):
 def score(value):
     value=value.lower()
     return sum(1 for word in terms if word in value)
+focus=args.get("focus")
+if focus:
+    if focus["ref"] not in ("HEAD",git("rev-parse","HEAD").strip(),git("rev-parse","--abbrev-ref","HEAD").strip()):
+        sys.exit(42)
 rows=git("ls-tree","-rlz","HEAD").split("\0")[:-1]
 blobs=[]
 for row in rows:
     meta,path=row.split("\t",1)
     mode,kind,oid,n=meta.split()
     if kind!="blob" or mode=="120000" or int(n)>1000000 or len(path)>1024: continue
+    if focus:
+        target=focus["path"]
+        if not (path==target if focus["kind"]=="blob" else path.startswith(target+"/")): continue
     if prefixes and not any(path==p or path.startswith(p.rstrip("/")+"/") for p in prefixes): continue
     if not re.search(r"\.(tsx?|[mc]?jsx?|py|go|rs|java|md|c|cc|cpp|cxx|hpp|h|rb|php|kt|swift|vue|svelte|cs|sql|exs?|scala|dart|sh|toml|yaml|yml|proto|lua|zig|clj|tf|css|mjs|mts|r|erl|hs|xml)$|(^|/)(package\.json|Dockerfile|Makefile|go\.mod)$",path,re.I): continue
     if re.search(r"(^|/)(vendor|dist|build|node_modules|generated|coverage)/|\.min\.|secret|credential",path,re.I): continue
@@ -40,15 +48,24 @@ try:
         body=raw.decode("utf8","replace")
         if not body.strip(): continue
         # Store whole lines. Padding keeps Git line numbers stable after cropping.
+        anchor=focus and focus.get("start")
+        if anchor and (focus.get("end") or anchor)>body.count("\n")+int(not body.endswith("\n")): continue
         hits=score(body)
         if len(body)>38000:
             offsets=[0]+[m.end() for m in re.finditer("\n",body)]
             best=max(range(0,len(body),14000),key=lambda i:score(body[i:i+16000]))
             import bisect
             start=max(0,bisect.bisect_right(offsets,max(0,best-9500))-1)
+            if anchor:
+                end=focus.get("end",anchor)
+                start=anchor-1
+                stop=offsets[end] if end<len(offsets) else len(body)
+                if stop-offsets[start]>38000: continue
+                margin=min(9500,38000-(stop-offsets[start]))
+                start=bisect.bisect_left(offsets,max(0,offsets[start]-margin))
             if start>38000: continue
             part=body[offsets[start]:offsets[start]+38000]
-            if offsets[start]+len(part)<len(body): part=part.rpartition("\n")[0]
+            if offsets[start]+len(part)<len(body) and not part.endswith("\n"): part=part.rpartition("\n")[0]
             body="\n"*start+part
             if not part.strip(): continue
         item=(hits*5-neg,-order,path,body)
@@ -72,8 +89,8 @@ const common = new Set(
     " ",
   ),
 )
-export function selection(paths: string[], topic: string) {
+export function selection(paths: string[], topic: string, focus?: Focus) {
   const words = topic.toLowerCase().match(/[a-z][a-z0-9_]{2,60}/g) ?? []
   const terms = [...new Set(words.filter((w) => !common.has(w)))].slice(0, 16)
-  return Buffer.from(JSON.stringify({ paths, terms })).toString("base64")
+  return Buffer.from(JSON.stringify({ paths, terms, focus })).toString("base64")
 }

@@ -5,8 +5,14 @@ import { useStudio } from "./useStudio"
 import { Timeline } from "./Timeline"
 
 const prompts = [
-  ["Onboard me", "Give me a new contributor’s walkthrough of https://github.com/sundaram2021/citation-ci"],
-  ["Trace a feature", "Show me how routing works in https://github.com/expressjs/express"],
+  [
+    "Tour a repository",
+    "Give me a new contributor’s walkthrough of https://github.com/sundaram2021/Codyssey. Follow a question all the way to the video.",
+  ],
+  [
+    "Trace a feature",
+    "What happens when I send to a full buffered channel? Explain https://github.com/golang/go/blob/master/src/runtime/chan.go with a two-slot example.",
+  ],
   ["Explore Git history", "Explain recent changes to https://github.com/sundaram2021/Codyssey using Git history"],
 ]
 export function Studio() {
@@ -15,7 +21,7 @@ export function Studio() {
   const field = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" })
-  }, [turns])
+  }, [turns.length, busy])
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-5 pb-8">
       {!turns.length ? (
@@ -24,7 +30,9 @@ export function Studio() {
           <h1 className="text-[clamp(46px,6vw,78px)]">
             What should we <i>explore?</i>
           </h1>
-          <p className="mt-5 text-stone-600">Paste a public GitHub link and describe the walkthrough you want.</p>
+          <p className="mt-5 text-stone-600">
+            Paste a public GitHub link to a repository, folder or file. Tell me what you want to understand.
+          </p>
         </section>
       ) : (
         <section className="flex-1 py-8">

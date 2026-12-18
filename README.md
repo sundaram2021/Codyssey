@@ -6,13 +6,32 @@ Turn a public GitHub repository into a narrated 1080p walkthrough. Open the stud
 
 ## Watch a film
 
-Open the studio, paste a public GitHub URL and add a question. A bare repository link requests a tour. To focus on a mechanism, ask for a concrete example and a prediction. The player lets you search the transcript, seek to a sentence's passage and open its source line at the analyzed commit. The MP4 contains chapter markers and English subtitles. Your browser also gets a WebVTT track.
+Open the studio, paste a public GitHub URL and add a question. A bare repository link requests a tour. To focus on a mechanism, ask for a concrete example and a prediction. The player lets you search the transcript, seek to a sentence's passage and open its source line at the analyzed commit. The MP4 contains chapter markers and English subtitles. Your browser also gets a WebVTT track. Open the standalone player to copy a link at the current timestamp. Anyone with that link can watch the film for about a day.
 
 > Explain how sending to a buffered channel works in https://github.com/golang/go. Follow the third send when the buffer holds two entries. Zoom in on src/runtime/chan.go.
 
-The app has no account, database or payment step. Operators cover the model, sandbox, CPU and storage costs. Treat anyone who has a movie link as a viewer. Submit public code only.
+The app has no account, database or payment step. Operators cover the model, sandbox, CPU and storage costs. Submit public code only.
 
-## Run locally
+You can paste a GitHub file or folder link, including a line range. Use the default branch, HEAD or the current full commit SHA. Use a repository link and name a topic for questions that cross directories.
+
+> In https://github.com/golang/go/blob/master/src/runtime/chan.go what happens to a sender when the buffer is full?
+
+## Run with Docker
+
+On Windows with Docker Desktop or a Linux host with Docker Compose, create a local .env.local in the project root. Fill it with your own operator credentials. The file is excluded from Git and from the Docker build.
+
+```dotenv
+SUBQ_API_KEY=
+DAYTONA_API_KEY=
+```
+
+```sh
+docker compose up --build
+```
+
+Open [the studio](http://127.0.0.1:3000/chat). The first build downloads the voice files. The container binds only to localhost and keeps rendered files in a named volume. GitHub Actions can use repository secrets directly for [a demo](https://github.com/sundaram2021/Codyssey/actions/workflows/documentary.yml). Those secrets do not automatically populate a local container.
+
+## Run without Docker
 
 Use Bun 1.4.5, Node 24, Python 3.12 and FFmpeg with libx264. WSL2 works on Windows. From the project root in Ubuntu, install the dependencies and a local voice.
 
@@ -47,27 +66,28 @@ Open [the studio](http://127.0.0.1:3000/chat). For production run bun run build 
 - Run bun run check for type checking and automated tests, including a real local Git fixture.
 - Run bun tests/sample.ts for an editor-written eight-passage walkthrough of the job queue. No provider keys are needed. The renderer writes the files under .films/Codyssey-sample.*. This sample cites the two matching source files at revision 19ecf66.
 - Run bun tests/cinema.ts to exercise the original visual vocabulary with synthetic inputs and a local voice.
-- Run [Codyssey documentary](https://github.com/sundaram2021/Codyssey/actions/workflows/documentary.yml) with a short natural-language request to produce an MP4, script and source index via the same pipeline as the studio. Leave the input empty for a walkthrough of how Codyssey checks citations. The workflow uses the repository secrets, consumes credits and stores the public-source results in Actions for seven days. Its 75-minute generation timeout suits short demos.
+- Run [Codyssey documentary](https://github.com/sundaram2021/Codyssey/actions/workflows/documentary.yml) with a short natural-language request to produce an MP4, script and source index via the same pipeline as the studio. Leave the input empty for a walkthrough of how Codyssey checks citations. The workflow uses the repository secrets, consumes credits and stores the public-source results in Actions for seven days. The generation timeout is 335 minutes. Keep the request short for a quick smoke test.
 - Run [Check provider connections](https://github.com/sundaram2021/Codyssey/actions/workflows/providers.yml) to test each provider. The separate [Go walkthrough](https://github.com/sundaram2021/Codyssey/actions/workflows/live.yml) exercises strings.Cut with Piper.
-- Run bash tests/burst.sh after a build. It tests admission and recovery for 100 HTTP requests using a delayed stub. To stress timing with repeated clips, pass two 1080p30 H.264 and PCM Matroska segments totaling 23–67 seconds to bun tests/long-media.ts.
+- Run bash tests/burst.sh after a build. It tests admission and recovery for 100 HTTP requests using a delayed stub. To stress timing with repeated clips, pass two 1080p30 H.264 and PCM Matroska segments totaling 23–67 seconds to bun tests/long-media.ts. Its optional third argument changes the default 160 passages to a count up to 384. This checks muxing and decoding with repeated footage.
 
 ## How the film is made
 
-1. Daytona reads a shallow clone without checkout. Git's batch reader ranks paths and file bodies against keywords in the request. Explicit paths restrict selection. A crop around a late match keeps the original line numbers.
+1. Daytona reads a shallow clone without checkout. Git's batch reader ranks paths and file bodies against keywords in the request. Explicit paths and file or directory links restrict selection. A crop around a late match keeps the original line numbers.
 2. SubQ Savant 1.4 assigns one historian and up to six parallel source researchers. The director receives their reports and up to three million serialized bytes of original text, with cited files first. This provides a second view across research boundaries. It plans a worked example and a question to resolve.
-3. A writer and reviewer work through each chapter with the previous ending and numbered sources. The production designer sees the exact cited lines. Its output is a constrained set of camera cues. The renderer can show a layered structure, a handoff, parallel lanes, a decision, changes in variable values, indexed cells, occupied slots, a first-delimiter scan or highlighted source. These are explanatory diagrams of static code.
-4. A single voice process records the film. Sentence lengths come from the audio, and word boundaries use phoneme timing when available. If the spoken and written word counts differ, the renderer interpolates within that sentence. A preflight counts holds and frame rounding. An overrun can use up to 14% pitch-preserving tempo adjustment. A larger overrun stops before frame encoding.
-5. The canvas draws 30 frames per second and streams them to FFmpeg. A single timeline drives cuts, synthesized cues, chapters, source links and captions. Publication follows a full decode and checks for 1080p H.264, AAC, subtitles, track agreement and the 90-minute ceiling.
+3. A writer and reviewer work through each chapter with the previous ending and numbered sources. The production designer sees the exact cited lines. Its output is a constrained set of camera cues. The renderer can show a layered structure, a handoff, parallel lanes, a decision, changes in variable values, indexed cells, a circular ordering, occupied slots, a first-delimiter scan or highlighted source. These are explanatory diagrams of static code.
+4. A separate checker sees the words and actual cut labels alongside numbered source. Each check must supply a literal expression found on a cited line. The editor and designer get up to two correction rounds before an unresolved factual conflict stops production. A separate safety decision follows. The check is model-based and can miss mistakes.
+5. A single voice process records the film. Sentence lengths come from the audio, and word boundaries use phoneme timing when available. If the spoken and written word counts differ, the renderer interpolates within that sentence. A preflight counts holds and frame rounding. An overrun can use up to 14% pitch-preserving tempo adjustment. A larger overrun stops before frame encoding.
+6. The canvas draws 30 frames per second and streams them to FFmpeg. A single timeline drives cuts, synthesized cues, chapters, source links and captions. Publication follows a full decode and checks for 1080p H.264, AAC, subtitles, track agreement and the 90-minute ceiling.
 
 ## Coverage and limitations
 
 - Public default branches only. History is limited to 40 commits and 30,000 characters. Source selection scans up to 50,000 eligible blobs or 192 MB, skipping symlinks, generated directories, unsupported file types and blobs over 1 MB. Up to 2,000 files and eight million source characters reach the research stage. The status shows the selected count and revision. No guarantee of full coverage on a large monorepo.
-- A long file contributes one window of up to 38,000 characters, plus blank lines that preserve offsets. Windows starting beyond 38,000 lines are skipped. Use a specific path and symbol to narrow a request. The system checks that a cited line is present and nonempty. Reviewing the explanation still matters. Static analysis cannot establish what happened in a running system.
-- Up to 24 acts of 16 passages. A requested duration is a target. Available evidence and speech rate affect the final runtime. Timeouts and disk space can limit long productions.
+- A long file contributes one window of up to 38,000 characters, plus blank lines that preserve offsets. Windows starting beyond 38,000 lines are skipped. Use a specific path and symbol to narrow a request. GitHub line anchors must be at or below line 38,000 and fit in one window. File links accept simple ASCII paths up to 150 characters. Directory and branch names with encoded spaces are unsupported. The system checks that a cited line is present and nonempty. Reviewing the explanation still matters. Static analysis cannot establish what happened in a running system.
+- Up to 24 chapters with 16 passages each. A requested duration is a target. Available evidence and speech rate affect the final runtime. Timeouts and disk space can limit long productions.
 
 ## Anonymous operation
 
-Use one long-running Node process with local disk. The studio sends a POST with Prefer set to respond-async. It stores only the active random job ID in session storage, so the same tab can refresh or reconnect while a render runs. DELETE on the production URL cancels the job. Anyone with that job URL can check or stop it. Status records expire after a day or earlier under load. Restarting loses in-memory jobs. New jobs clean up published files older than 24 hours. Remove abandoned temporary directories after a crash.
+Use one long-running Node process with local disk. The studio sends a POST with Prefer set to respond-async. It stores only the current or last completed random job ID in session storage, so the same tab can refresh or reconnect while a render runs. DELETE on the production URL cancels the job. Anyone with that job URL can check or stop it. Status records expire after a day or earlier under load. Restarting loses in-memory jobs. New jobs clean up published files older than 24 hours. Remove abandoned temporary directories after a crash.
 
 The original streaming API is still available by omitting the Prefer header. Keep its connection open. Each process allows two active jobs, 24 waiting jobs, four concurrent model calls and one media encode. Overflow returns HTTP 429 and Retry-After. Jobs have six hours including queue time. Cancellation stops queued work and active media commands. A running Daytona request can finish before cleanup. Multiple replicas have independent limits and files.
 
@@ -75,7 +95,7 @@ For public hosting set per-client quotas, timeouts and provider spending caps at
 
 ## Walkthrough-only controls
 
-- Include a single public github.com/owner/repo link. Without one, the app returns a fixed clarification and does not call a model. Additional external URLs, mixed repository requests and common override or credential patterns are rejected.
+- Include one public GitHub repository or a supported blob or tree link. Without one, the app returns a fixed clarification and does not call a model. Additional external URLs, mixed repository requests and common override or credential patterns are rejected.
 - A separate classifier must explicitly allow the topic before Daytona starts. Each chapter requires another allow decision on the proposed speech, diagrams and visible code. Rejections, uncertainty and unusable responses stop the job. Only the server chooses tools. Agent JSON cannot specify commands, downloads, network destinations or additional tools.
 - Daytona uses a fixed Git read operation with redirects disabled. It reads committed blobs without checkout or project execution. The app masks common sensitive patterns and suspicious instructions before sending evidence to SubQ. This filtering is heuristic. Submit only public code suitable for disclosure and review results before sharing.
 - Set TRUST_CLIENT_IP=1 only behind a proxy that overwrites X-Real-IP with a single canonical address and prevents direct access. This enables six submissions per IP per rolling hour per process, with bounded in-memory hashed counters. Missing or malformed client addresses are rejected when enabled. Without this setting, apply client quotas at your gateway.

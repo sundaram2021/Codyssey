@@ -26,11 +26,13 @@ export function useStudio() {
     active.current = id
     remember(id)
     let attempts = 0
+    let latest = ""
+    let ready = false
     while (token === sequence.current) {
       try {
         const url = "/api/production/" + id
         if (stopping.current) {
-          const res = await fetch(url, { method: "DELETE" })
+          const res = await fetch(url, { method: "DELETE", signal: AbortSignal.timeout(15000) })
           if (!res.ok && res.status !== 404) throw Error()
           if (token !== sequence.current) return
           update([{ state: "error", tool: "Studio", detail: "Stopped." }])
@@ -45,7 +47,10 @@ export function useStudio() {
         if (!response.ok) throw Error()
         const events = event.array().parse(await response.json())
         if (token !== sequence.current) return
-        update(events)
+        const marker = JSON.stringify(events)
+        if (attempts || latest !== marker) update(events)
+        latest = marker
+        ready = events.at(-1)?.state === "ready"
         attempts = 0
         if (["ask", "error", "ready"].includes(events.at(-1)?.state || "")) break
       } catch {
@@ -56,13 +61,17 @@ export function useStudio() {
       await new Promise((resolve) => setTimeout(resolve, Math.min(12000, 2000 * (1 + attempts))))
     }
     if (token !== sequence.current) return
-    remember()
+    if (!ready) remember()
     active.current = ""
     setBusy(false)
   }
   useEffect(() => {
     let id: string | null = null
     try {
+      if (new URLSearchParams(window.location.search).has("new")) {
+        sessionStorage.removeItem(key)
+        window.history.replaceState(window.history.state, "", "/chat")
+      }
       id = sessionStorage.getItem(key)
     } catch {}
     if (id && /^[0-9a-f-]{36}$/.test(id)) {
@@ -78,11 +87,15 @@ export function useStudio() {
     const message = draft.trim()
     if (!message || busy) return
     const accepted = turns.filter((t) => t.events.at(-1)?.state !== "error")
-    const previous = accepted.map((t) => t.message).join("\n")
+    const start = accepted.findLastIndex((t) => repository(t.message) !== undefined)
+    const previous = accepted
+      .slice(Math.max(0, start))
+      .map((t) => t.message)
+      .join("\n")
     const repo =
       repository(message) ||
       accepted
-        .map((t) => repository(t.message))
+        .map((t) => repository(t.message) || (t.events.at(-1)?.state === "ready" ? t.events.at(-1)?.detail : undefined))
         .reverse()
         .find(Boolean)
     const context = (

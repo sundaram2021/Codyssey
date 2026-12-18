@@ -1,3 +1,4 @@
+import { location, type Focus } from "./location"
 import { cleanEvidence } from "./policy"
 import { z } from "zod"
 import { Daytona, Sandbox } from "@daytonaio/sdk"
@@ -17,6 +18,7 @@ export async function collect(
   paths: string[] = [],
   signal = new AbortController().signal,
   topic = "",
+  focus?: Focus,
 ) {
   const { repo, prefixes } = input.parse({ repo: name, prefixes: paths })
   signal.throwIfAborted()
@@ -34,7 +36,7 @@ export async function collect(
       "GIT_TERMINAL_PROMPT=0 git -c http.followRedirects=false clone -q --no-checkout --depth 40 https://github.com/" +
       repo +
       ".git /tmp/source && cd /tmp/source && python3 - " +
-      selection(prefixes, topic) +
+      selection(prefixes, topic, location.optional().parse(focus)) +
       " <<'PY'\n" +
       scan +
       "\nPY"
@@ -44,12 +46,16 @@ export async function collect(
       .object({ exitCode: z.int() })
       .parse(await box.process.executeCommand(args.cmd, undefined, undefined, args.timeout))
     signal.throwIfAborted()
+    if (result.exitCode === 42) throw Error("Use the default branch or its current commit")
     if (result.exitCode !== 0) throw Error("Could not read this public repository")
     const raw = await box.fs.downloadFile(file.parse("/tmp/catalog.json"))
     z.instanceof(Buffer).parse(raw)
-    const data = snapshot.parse(JSON.parse(raw.toString("utf8")))
+    const parsed = JSON.parse(raw.toString("utf8"))
+    if (parsed?.files?.length === 0) throw Error("No readable source matched this request")
+    const data = cleanEvidence(snapshot.parse(parsed))
+    if (!data.files.length) throw Error("No readable source matched this request")
     log("Git", data.files.length + " of " + data.total + " tracked paths selected · " + data.sha.slice(0, 8), "done")
-    return cleanEvidence(data)
+    return data
   } finally {
     z.void().parse(await client.delete(z.instanceof(Sandbox).parse(box)))
   }

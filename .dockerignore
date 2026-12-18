@@ -1,0 +1,16 @@
+**
+!app/
+!app/**
+!components/
+!components/**
+!lib/
+!lib/**
+!scripts/
+!scripts/*.py
+!package.json
+!next.config.mjs
+!styles.d.ts
+!postcss.config.mjs
+!tsconfig.json
+!bun.lock
+**/.env*

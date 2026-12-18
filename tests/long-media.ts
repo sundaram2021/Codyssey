@@ -17,8 +17,10 @@ try {
     await copyFile(resolve(process.argv[2 + i]), cwd + "/" + i + ".mkv")
     lengths.push(Math.round((await duration(cwd + "/" + i + ".mkv")) * 30) / 30)
   }
+  const count = Number(process.argv[4] ?? "160")
+  if (!Number.isInteger(count) || count < 2 || count > 384) throw Error("Specify 2 to 384 passages")
   let start = 0
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < count; i++) {
     const j = i % 2
     const end = start + lengths[j]
     parts.push(segment(j, lengths[j]))
@@ -36,7 +38,8 @@ try {
     })
     start = end
   }
-  if (start <= 1800 || start >= 5399) throw Error("Use two segments totalling between 23 and 67 seconds.")
+  if (start <= 1800 || start >= 5399)
+    throw Error("Select lengths and count totalling more than 30 minutes and less than 5,399 seconds.")
   await master(cwd, index, parts, subs, console.log, signal)
   const probe = JSON.parse(
     await media(
@@ -55,7 +58,7 @@ try {
     "track lengths",
     probe.streams.map((s: { duration: string }) => s.duration),
   )
-  if (probe.chapters.length !== 16 || Math.abs(Number(probe.chapters.at(-1).end_time) - start) > 0.1)
+  if (probe.chapters.length !== Math.ceil(count / 10) || Math.abs(Number(probe.chapters.at(-1).end_time) - start) > 0.1)
     throw Error("Chapter clock drift")
 } finally {
   await rm(cwd, { recursive: true, force: true })

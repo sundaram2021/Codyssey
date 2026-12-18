@@ -30,7 +30,7 @@ export function targets(message: string) {
     .slice(0, 12)
 }
 export async function produce(raw: string, signal: AbortSignal, emit: (a: Activity) => void) {
-  const { repo, message } = scope(raw)
+  const { repo, message, focus } = scope(raw)
   const log: Log = (tool, detail, state = "started") => emit({ tool, detail, state })
   if (!repo)
     return log(
@@ -49,7 +49,7 @@ export async function produce(raw: string, signal: AbortSignal, emit: (a: Activi
     throw Error("Missing voice")
   })
   await expire(storage)
-  const data = await collect(repo, log, targets(message), signal, message)
+  const data = await collect(repo, log, focus ? [] : targets(message), signal, message, focus)
   const shots = await direct(data, message, log, signal, repo)
   const id = await render(data, shots, log, signal, repo)
   emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })

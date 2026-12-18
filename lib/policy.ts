@@ -1,3 +1,4 @@
+import { focusOf, type Focus } from "./location"
 import { z } from "zod"
 import { repository, snapshot, type Snapshot } from "./contracts"
 
@@ -33,14 +34,32 @@ export function checkOutput(value: unknown): void {
 }
 export function scope(raw: string) {
   const message = normalize(raw)
-  const links = [...message.matchAll(/(?:^|[\s(])((?:https:\/\/)?github\.com\/[\w-]+\/[\w.-]+)(?=$|[\s),])/gi)]
+  const links = [
+    ...message.matchAll(/(?:^|[\s(])((?:https:\/\/)?github\.com\/[\w-]+\/[\w.-]+)(\/[^\s),]*)?(?=$|[\s),])/gi),
+  ]
   const names = new Set(links.map((m) => repository(m[1])))
   if (names.size > 1 || names.has(undefined)) throw new PolicyError()
-  let rest = message
-  for (const match of links) rest = rest.replace(match[1], " ")
+  let focus: Focus | undefined
+  const parts: string[] = []
+  let offset = 0
+  for (const match of links) {
+    parts.push(message.slice(offset, match.index))
+    offset = match.index! + match[0].length
+    const tail = match[2]
+    if (!tail || tail === "/") continue
+    const next = focusOf(tail)
+    if (!next || (focus && JSON.stringify(focus) !== JSON.stringify(next))) throw new PolicyError()
+    focus = next
+  }
+  parts.push(message.slice(offset))
+  if (focus) {
+    const lines = focus.start ? " at line " + focus.start + (focus.end ? " through " + focus.end : "") : ""
+    parts.push("Explain the selected " + (focus.kind === "blob" ? "file " : "directory ") + focus.path + lines + ".")
+  }
+  const rest = parts.join(" ").trim()
   if (/github\.com|\b(?:file|ssh|ftp):|\b[\w.-]+@[\w.-]+/i.test(rest)) throw new PolicyError()
   checkText(rest)
-  return { repo: [...names][0], message: rest.trim() || "Create an introductory codebase walkthrough." }
+  return { repo: [...names][0], focus, message: rest.trim() || "Create an introductory codebase walkthrough." }
 }
 export function cleanEvidence(input: Snapshot) {
   const data = snapshot.parse(input)
