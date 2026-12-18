@@ -1,0 +1,49 @@
+name: Package public Codyssey examples
+on:
+  push:
+    branches: [studio/preview-build]
+    paths: ['.github/workflows/preview-build.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  examples:
+    if: github.repository == 'sundaram2021/Codyssey'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50381065053
+          name: Go-channels
+          path: examples
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50381065053
+          name: Codyssey-queue
+          path: examples
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50362114201
+          name: Codyssey-documentary
+          path: examples
+      - name: Add only verified sample media on a dedicated branch
+        run: |
+          set -eu
+          git switch -c media/walkthroughs
+          for name in Go-channels Codyssey-sample Codyssey; do
+            for ext in mp4 jpg vtt; do
+              file="examples/$name.$ext"
+              test -s "$file"
+              test ! -L "$file"
+              git add -- "$file"
+            done
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add public walkthrough previews outside the application history"
+          git push origin HEAD:refs/heads/media/walkthroughs
