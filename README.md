@@ -34,20 +34,22 @@ Open [the studio](http://127.0.0.1:3000/chat). For a production build use bun ru
 
 ## How it works
 
-The two App Router pages are Server Components. The studio client streams activity over a POST request. The server creates an ephemeral Daytona sandbox and reads Git objects without executing project scripts. The orchestrator runs a history investigation and one to six source investigations concurrently using SubQ Savant. A director plans the chapters. Each chapter gets a writing and review pass, followed by file and line checks. Piper records narration. Sharp draws source excerpts and FFmpeg produces a downloadable MP4 with range playback.
+The two App Router pages are Server Components. The studio client streams activity over a POST request. The server creates an ephemeral Daytona sandbox and reads Git objects without executing project scripts. The orchestrator runs a history investigation and one to six source investigations concurrently using SubQ Savant. The director sets a central question, opening image, recurring guide and resolution. Each act gets a time budget, an incoming state and a handoff. Writers see the film plan, previous narration and assigned source lines. Reviewers check the script before a production designer matches camera changes to spoken phrases. The designer can only return typed shot instructions.
+
+Piper records narration. Sharp draws source and illustrated scenes. FFmpeg mixes the voice with synthesized cues and encodes the film. Download the timed script beside the MP4 for narration, visual direction, on-screen text, sound, source locations and cuts.
 
 ## Current limits
 
 - Public GitHub default branches only. Up to 40 commits, 30,000 history characters, 2,000 selected files and roughly 8 million source characters. Individual excerpts stop at 40,000 characters. Unsupported formats and large blobs are skipped. The chat shows coverage.
 - Static analysis can miss runtime behavior. Line validation checks existence, not semantic accuracy. Review claims before using a video for onboarding.
-- The film opens with the project and an internal question. Writers choose full-screen source, an exploded layer view, a value trace, two alternatives or a history timeline. The director selects evidence from worker reports. The reviewer must provide ordered narration cues for graphics. Cue timing and optional captions are estimated from speech length. Visualizations illustrate the supplied source and do not record runtime behavior.
+- Each passage has one to five cuts. The renderer interprets those cuts with ten built-in views including a terminal, source excerpt, city, press, queue, shelves, ledger, branch, route and value close-up. Written direction guides selection. It cannot generate arbitrary scenes. Timing within a passage is estimated from narration text and recorded duration. The illustrations explain static source and do not record execution.
 - Read [orchestration](lib/orchestrator.ts), [research, writing and review](lib/prompts.ts), and [typed agent contracts](lib/crew.ts). Run `bun tests/cinema.ts` to render a short synthetic fixture exercising all visual modes without provider credentials. It requires a configured local voice.
 - The planner estimates length. A film exceeding the 90 minute limit fails before publication. Final verification checks video dimensions, caption presence, audio and video duration agreement, and full decode.
 - For a targeted walkthrough include explicit paths in the request, for example `src/strings/strings.go` and `src/internal/stringslite/strings.go`. This restricts source selection to those prefixes.
 
 ## Anonymous operation
 
-There is no login, shared access key or database. Use a single long-running Node process with local disk and a streaming reverse proxy. Keep the tab open. Restarting loses in-memory work. Multiple replicas have independent limits and separate files. Anyone with a film URL can read it. New generation requests clean up UUID movies older than 24 hours. Monitor disk space and remove abandoned temporary directories after a crash.
+There is no login, shared access key or database. Use a single long-running Node process with local disk and a streaming reverse proxy. Keep the tab open. Restarting loses in-memory work. Multiple replicas have independent limits and separate files. Anyone with a film URL can read it. New generation requests clean up movies and scripts older than 24 hours. Monitor disk space and remove abandoned temporary directories after a crash.
 
 Per process, two jobs can run with 24 more waiting in FIFO order. Four provider requests and one media render can run at once. Overflow gets HTTP 429 and Retry-After. Each stream has a six-hour deadline including queue time. Cancellation stops queued work and active media commands. A running Daytona request may finish before cleanup.
 

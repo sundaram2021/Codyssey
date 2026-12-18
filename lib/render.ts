@@ -1,3 +1,4 @@
+import { breakdown } from "./screenplay"
 import { mkdir, mkdtemp, rm, writeFile, rename, statfs } from "node:fs/promises"
 import { resolve } from "node:path"
 import { randomUUID } from "node:crypto"
@@ -23,7 +24,8 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
       const id = z.uuid().parse(randomUUID())
       const model = resolve(process.env.PIPER_MODEL || "en_US-lessac-medium.onnx")
       const parts: string[] = [],
-        subs: string[] = []
+        subs: string[] = [],
+        scriptLines: string[] = []
       let seconds = 0
       try {
         log("Renderer", "Encoding narration and code scenes")
@@ -38,9 +40,9 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
             signal,
           )
           const speech = await duration(cwd + "/voice.wav", signal)
-          const length = Math.ceil((speech + 0.7) * 30) / 30
+          const length = Math.ceil((speech + 0.7 + (s.production?.direction.hold ?? 0)) * 30) / 30
           if (seconds + length > MAX_SECONDS - 1) throw Error("Film exceeds 90 minutes")
-          const layers = await motion(cwd, data, s, i, shots.length, speech, length)
+          const layers = await motion(cwd, data, s, i, shots.length, speech, length, signal)
           log(tool, "FFmpeg · " + data.files[s.file].path + "#L" + s.line)
           await media(
             {
@@ -52,8 +54,6 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
                 "error",
                 "-y",
                 ...layers,
-                "-af",
-                "aresample=48000,adelay=250:all=1,apad",
                 "-t",
                 String(length),
                 "-c:v",
@@ -75,7 +75,9 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
           )
           subs.push(...captions(s.narration, seconds + 0.25, seconds + 0.25 + speech, subs.length))
           parts.push("file '" + i + ".mkv'")
+          const start = seconds
           seconds += await duration(cwd + "/" + i + ".mkv", signal)
+          scriptLines.push(breakdown(data, s, start, speech, seconds, i === 0))
           log(tool, "Rendered · " + Math.round(length) + " seconds", "done")
         }
         log("Renderer", "Assembling captions and mastering audio")
@@ -127,7 +129,14 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
         log("Renderer", "Decoding master and verifying track timing")
         await verify(cwd, signal)
         signal.throwIfAborted()
-        await rename(cwd + "/film.mp4", storage + "/" + id + ".mp4")
+        const sidecar = storage + "/" + id + ".txt"
+        try {
+          if (scriptLines.some(Boolean)) await writeFile(sidecar, scriptLines.join("\n"))
+          await rename(cwd + "/film.mp4", storage + "/" + id + ".mp4")
+        } catch (error) {
+          await rm(sidecar, { force: true })
+          throw error
+        }
         log("Renderer", "1080p master verified", "done")
         return id
       } finally {

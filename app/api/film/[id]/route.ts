@@ -7,16 +7,18 @@ import { storage } from "../../../../lib/render"
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!z.uuid().safeParse(id).success) return new Response(null, { status: 404 })
-  const file = storage + "/" + id + ".mp4"
+  const script = new URL(req.url).searchParams.get("format") === "script"
+  const file = storage + "/" + id + (script ? ".txt" : ".mp4")
   const info = await stat(file).catch(() => null)
   if (!info) return new Response(null, { status: 404 })
   const range = req.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/)
   const start = Number(range?.[1] || 0)
   const end = Math.min(info.size - 1, Number(range?.[2] || info.size - 1))
-  if (start > end)
-    return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + info.size } })
+  if (start > end) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + info.size } })
   const headers = new Headers({
-    "Content-Type": "video/mp4",
+    "Content-Type": script ? "text/plain; charset=utf-8" : "video/mp4",
+    "X-Content-Type-Options": "nosniff",
+    ...(script ? { "Content-Disposition": 'attachment; filename="Codyssey-script.txt"' } : {}),
     "Content-Length": String(end - start + 1),
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, no-store",

@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { agent } from "./model"
-import { shot } from "./contracts"
+import { story, screenplay, storyboard, passage, cut } from "./documentary"
 import * as prompt from "./prompts"
 
 const text = z.string().trim().min(1).max(1500)
@@ -18,33 +18,30 @@ const report = z.strictObject({
   gaps: z.array(text).max(6),
 })
 const chapter = z.strictObject({
-  title: text,
+  title: text.max(100),
+  seconds: z.int().min(1).max(420),
+  arrival: text,
+  departure: text,
   focus: text,
   files: z.array(id).min(1).max(24),
   writer: text,
   reviewer: text,
 })
-const plan = z.strictObject({ minutes: z.number().positive().max(90), chapters: z.array(chapter).min(1).max(24) })
-export const script = z.strictObject({
-  shots: z.array(shot.extend({ visual: shot.shape.visual.unwrap() })).min(1).max(16),
-}).superRefine(({ shots }, ctx) => {
-  for (const [i, s] of shots.entries()) {
-    const graphic = s.visual !== "source" && s.visual !== "opening"
-    const issue = (message: string) => ctx.addIssue({ code: "custom", message, path: ["shots", i, "visual"] })
-    if (graphic !== Boolean(s.diagram)) issue("Use diagrams only for architecture, trace, fork or history")
-    if (s.visual === "opening" && i !== 0) issue("Only the first shot may open the film")
-    if (/^(scene|chapter|slide|step)\s*\d|^\d+\s*\/\s*\d+/i.test(s.title)) issue("Remove numbered headings")
-    if (!s.diagram) continue
-    if ((s.visual === "architecture") !== (s.diagram.kind === "architecture")) issue("Match diagram kind to visual")
-    let previous = -1
-    for (const { cue } of s.diagram.steps) {
-      const at = s.narration.indexOf(cue)
-      if (at <= previous) issue("Quote three distinct phrases in narration order")
-      previous = at
-    }
-  }
-})
+export const plan = z
+  .strictObject({
+    story,
+    minutes: z.number().positive().max(90),
+    chapters: z.array(chapter).min(1).max(24),
+  })
+  .superRefine(({ minutes, chapters }, ctx) => {
+    if (Math.abs(chapters.reduce((sum, c) => sum + c.seconds, 0) - minutes * 60) > Math.max(2, minutes * 1.2))
+      ctx.addIssue({ code: "custom", path: ["chapters"], message: "Sum chapter seconds to minutes times sixty" })
+  })
+export const script = screenplay
 const brief = z.strictObject({
+  story,
+  route: z.array(chapter.pick({ title: true, arrival: true, departure: true })).max(24),
+  covered: z.array(text).max(384),
   repository,
   message,
   goal: text,
@@ -84,11 +81,13 @@ export const planFilm = agent(
 // Keep chapter-specific constraints inside the agent's bounded validation/retry loop.
 export function chapterScript(input: z.infer<typeof brief>) {
   return script.superRefine(({ shots }, ctx) => {
-    if ((input.position === 1) !== (shots[0].visual === "opening"))
-      ctx.addIssue({ code: "custom", path: ["shots", 0], message: input.position === 1
-        ? "Begin this film with visual opening" : "Continue the film without visual opening" })
+    if (shots.some((s) => /^(scene|slide|chapter|step)\s*\d|^\d+\s*\/\s*\d+/i.test(s.title)))
+      ctx.addIssue({ code: "custom", path: ["shots"], message: "Remove presentation counters" })
+    const count = shots.reduce((n, s) => n + s.narration.split(/\s+/).length, 0)
+    if (Math.abs(count - input.words) > Math.max(15, input.words * 0.28))
+      ctx.addIssue({ code: "custom", path: ["shots"], message: "Adjust total spoken words to " + input.words })
     for (const [i, shot] of shots.entries()) {
-      const source = input.sources.find(f => f.file === shot.file)
+      const source = input.sources.find((f) => f.file === shot.file)
       const line = source?.text.split("\n")[shot.line - 1]?.replace(/^\d+ /, "").trimEnd()
       if (!line?.trim() || line.replaceAll("\t", "  ").length > 264)
         ctx.addIssue({ code: "custom", path: ["shots", i], message: "Cite a supplied nonempty line up to 264 characters" })
@@ -101,4 +100,16 @@ export function write(input: z.infer<typeof brief>, signal: AbortSignal) {
 }
 export function review(input: z.infer<typeof revision>, signal: AbortSignal) {
   return agent(revision, chapterScript(input), prompt.reviewPrompt)(input, signal)
+}
+
+const designInput = z.strictObject({
+  story,
+  act: text,
+  lines: z.array(passage).min(1).max(16),
+  previous: z.string().max(420),
+  opening: cut.nullable(),
+  finale: z.boolean(),
+})
+export function design(input: z.infer<typeof designInput>, signal: AbortSignal) {
+  return agent(designInput, storyboard(input.lines), prompt.designPrompt)(input, signal)
 }

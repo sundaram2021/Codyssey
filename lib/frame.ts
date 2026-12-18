@@ -13,7 +13,7 @@ export function syntax(s: string) {
       /(\b(?:return|if|for|const|var|let|func|function|true|false|else|nil|async|await|import|type|class|export|def|package)\b|"[^"]*")/g,
     )
     .map((part, i) =>
-      i % 2 ? `<tspan fill="${part.startsWith('"') ? "#bbd3a6" : "#ffae7a"}">${esc(part)}</tspan>` : esc(part),
+      i % 2 ? `<tspan fill="${part.startsWith('"') ? "#9eb6a4" : "#cda57f"}">${esc(part)}</tspan>` : esc(part),
     )
     .join("")
 }
@@ -24,8 +24,7 @@ export function excerpt(text: string, line: number) {
   for (let n = Math.max(1, line - 5); n <= Math.min(all.length, line + 5); n++) {
     const code = all[n - 1].replaceAll("\t", "  ").trimEnd()
     if (n === line && code.length > 264) throw Error("Focus too long")
-    const chunks =
-      n === line ? (code.match(/.{1,56}/gu) ?? [""]) : [code.length > 56 ? code.slice(0, 55) + "…" : code]
+    const chunks = n === line ? (code.match(/.{1,56}/gu) ?? [""]) : [code.length > 56 ? code.slice(0, 55) + "…" : code]
     chunks.forEach((part, k) => rows.push({ code: part, n, active: n === line, continuation: k > 0 }))
   }
   const focus = rows.findIndex((r) => r.active)

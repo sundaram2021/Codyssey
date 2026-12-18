@@ -35,5 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Go-strings-Cut-studio
-          path: Go-strings-Cut.mp4
+          path: |
+            Go-strings-Cut.mp4
+            Go-strings-Cut.txt
           retention-days: 7

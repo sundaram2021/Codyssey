@@ -1,3 +1,4 @@
+import { production } from "./documentary"
 import { z } from "zod"
 
 export const request = z.strictObject({
@@ -43,6 +44,7 @@ export const diagram = z.strictObject({
     .length(3),
 })
 export const shot = z.strictObject({
+  production: production.optional(),
   visual: z.enum(["opening", "source", "architecture", "trace", "fork", "history"]).optional(),
   diagram: diagram.optional(),
   file: z.number().int().nonnegative(),

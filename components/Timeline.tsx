@@ -16,8 +16,7 @@ export function Timeline({ events, busy }: { events: Activity[]; busy: boolean }
       {!!steps.size && (
         <details open={busy} className="group my-4 rounded-2xl border border-black/10 bg-white/50 p-4">
           <summary className="flex items-center justify-between text-sm font-medium">
-            Studio activity · {steps.size} operations{" "}
-            <ChevronDown className="group-open:rotate-180" size={16} />
+            Studio activity · {steps.size} operations <ChevronDown className="group-open:rotate-180" size={16} />
           </summary>
           <ol className="mt-4 max-h-64 overflow-auto border-t border-black/10 pt-2">
             {[...steps.values()].reverse().map((s) => (
@@ -25,10 +24,7 @@ export function Timeline({ events, busy }: { events: Activity[]; busy: boolean }
                 {s.state === "done" ? (
                   <Check size={16} className="shrink-0 text-emerald-800" />
                 ) : (
-                  <LoaderCircle
-                    size={16}
-                    className={busy ? "animate-spin shrink-0 text-orange-700" : "shrink-0"}
-                  />
+                  <LoaderCircle size={16} className={busy ? "animate-spin shrink-0 text-orange-700" : "shrink-0"} />
                 )}
                 <div>
                   <b className="font-medium">{s.tool}</b>
@@ -50,6 +46,9 @@ export function Timeline({ events, busy }: { events: Activity[]; busy: boolean }
           <video controls playsInline className="w-full rounded-xl" src={last.url} />
           <a className="mt-3 flex items-center gap-2 text-sm" download="Codyssey.mp4" href={last.url}>
             <Download size={16} /> Download {last.detail}
+          </a>
+          <a className="mt-3 flex items-center gap-2 text-sm" download="Codyssey-script.txt" href={last.url + "?format=script"}>
+            <Download size={16} /> Download timed script
           </a>
         </div>
       )}

@@ -10,7 +10,7 @@ import { z } from "zod"
 export async function expire(folder: string, now = Date.now()) {
   const files = await readdir(folder).catch(() => [])
   for (const name of files) {
-    if (!name.endsWith(".mp4") || !z.uuid().safeParse(name.slice(0, -4)).success) continue
+    if (!/\.(mp4|txt)$/.test(name) || !z.uuid().safeParse(name.slice(0, -4)).success) continue
     const path = folder + "/" + name
     const info = await stat(path).catch(() => null)
     if (info && now - info.mtimeMs > 86400000) await unlink(path).catch(() => {})

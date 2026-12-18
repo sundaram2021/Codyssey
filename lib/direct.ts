@@ -2,7 +2,7 @@ import { cleanEvidence, checkText } from "./policy"
 import { approveChapter } from "./moderation"
 import { z } from "zod"
 import { shot, snapshot, type Log, type Snapshot, type Shot } from "./contracts"
-import { assign, investigate, planFilm, write, review } from "./crew"
+import { assign, investigate, planFilm, write, review, design } from "./crew"
 
 export function validateShots(shots: Shot[], data: Snapshot, allowed?: Set<number>) {
   for (const s of shots) {
@@ -27,9 +27,7 @@ export function partition(data: Snapshot) {
   }
   return [
     { role: "Git historian", files: [] as typeof files, history: data.history },
-    ...groups
-      .filter((g) => g.files.length)
-      .map((g, n) => ({ role: "Source agent " + (n + 1), files: g.files, history: "" })),
+    ...groups.filter((g) => g.files.length).map((g, n) => ({ role: "Source agent " + (n + 1), files: g.files, history: "" })),
   ]
 }
 
@@ -52,7 +50,10 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
     tasks.map(async (t, id) => {
       const { instruction, scope, evidence, challenge } = assignments.find((a) => a.id === id)!
       log(t.role, t.files.length ? "Reading " + t.files.length + " source files" : "Checking recent commits")
-      const report = await investigate({ ...t, repository, instruction, scope, evidence, challenge, message, example, goal }, signal)
+      const report = await investigate(
+        { ...t, repository, instruction, scope, evidence, challenge, message, example, goal },
+        signal,
+      )
       const ids = new Set(t.files.map((f) => f.file))
       if (report.files.some((n) => !ids.has(n))) throw Error("Unknown research file")
       log(t.role, report.facts.length + " findings · " + report.gaps.length + " gaps", "done")
@@ -64,9 +65,10 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
   })
   log("Director", "Reconciling evidence and planning chapters")
   const plan = await planFilm({ repository, message, dispatch, reports }, signal)
-  const cited = new Set(reports.flatMap(report => report.files))
-  if (plan.chapters.some(c => c.files.some(file => !cited.has(file)))) throw Error("Unreported film source")
+  const cited = new Set(reports.flatMap((report) => report.files))
+  if (plan.chapters.some((c) => c.files.some((file) => !cited.has(file)))) throw Error("Unreported film source")
   const total = plan.chapters.length
+  const route = plan.chapters.map(({ title, arrival, departure }) => ({ title, arrival, departure }))
   log("Director", total + " chapters · target " + plan.minutes + " min", "done")
   const result: Shot[] = []
   for (const [index, chapter] of plan.chapters.entries()) {
@@ -85,6 +87,9 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
       }
     })
     const brief = {
+      story: plan.story,
+      route,
+      covered: result.map((s) => s.title),
       repository,
       message,
       goal,
@@ -94,7 +99,7 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
       total,
       history: data.history,
       previous: result.at(-1)?.narration ?? "",
-      words: Math.max(1, Math.round((plan.minutes * 120) / total)),
+      words: Math.max(1, Math.round(chapter.seconds * 2)),
       sources,
     }
     log(role, "Writing chapter " + (index + 1))
@@ -104,8 +109,27 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
     log(reviewer, "Checking source references and safety")
     const final = await review({ ...brief, draft }, signal)
     validateShots(final.shots, data, ids)
-    await approveChapter(message, final.shots, data, signal)
-    result.push(...final.shots)
+    log("Production designer", "Blocking the action and matching cuts to the voice")
+    const { tracks } = await design(
+      {
+        story: plan.story,
+        act: chapter.title,
+        lines: final.shots,
+        opening: result[0]?.production?.cuts[0] ?? null,
+        finale: index === total - 1,
+        previous: result.at(-1)?.production?.direction.visual ?? "",
+      },
+      signal,
+    )
+    const ready = final.shots.map(({ direction, ...s }, i) =>
+      shot.parse({
+        ...s,
+        production: { story: plan.story, act: chapter.title, direction, cuts: tracks[i] },
+      }),
+    )
+    log("Production designer", tracks.flat().length + " camera cues matched", "done")
+    await approveChapter(message, ready, data, signal)
+    result.push(...ready)
     log(reviewer, "Source ranges verified", "done")
   }
   return z.array(shot).min(1).max(384).parse(result)

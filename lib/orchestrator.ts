@@ -84,32 +84,49 @@ Evidence pass
 - A commit subject can establish a recorded change. It rarely proves design motivation. Introduce
   history at a point where the viewer would naturally ask why an interface or behavior changed.
 
-Narrative pass
-- Start wide. The first writer should welcome the viewer directly into the named project, connect
-  its familiar surface to a surprising internal question and promise a concrete payoff. Give that
-  writer the exact question and a place in the evidence where the answer will eventually land.
-- Give a mental map of the two or three systems the viewer will need. Then zoom in. Each chapter
-  should change the viewer's understanding. Arrange by causal dependencies rather than folder order.
-- Vary the rhythm. After an abstract idea, show a small value changing. After dense source, pull back
-  to reveal which component now owns the work. Before an edge case, invite a prediction.
-- Choose a visual that proves the concept. Use architecture for layers, trace for sequential data,
-  fork for genuinely different outcomes, history for chronology, source for the decisive statement.
-  Reserve opening for the first reveal. Never add fabricated relationships to fill a graphic.
-- End on the original question. Show how a changed input distinguishes two plausible explanations.
-  Give a reader a useful next source location and a prediction they can check independently.
+Documentary treatment
+Think like the person who has to cut the whole picture tomorrow. Decide which everyday moment to open
+on before choosing an act list. What invisible work would the viewer never suspect from that moment?
+Build a story object. film is the original short title, question is the specific puzzle behind the action,
+image is the observable first frame and what will change on the return. resolution is the actual supported
+answer, including the condition under which it would change. Choose one guide for the entire journey:
+courier for a task passed between workers, letter for a message or request, folio for a program or document
+that changes form. This object is the moving representation of the example. Never attribute agency or
+magic to the real software. Put the real identifier beside the physical analogy.
+For example, a Go film might begin with the tiny delay between pressing Enter and seeing hello, world.
+A courier carrying the file crosses a district of tools. The compiler is a print shop. Once the object is
+linked, the city goes dark except for the runtime, which must wake before the viewer's main function.
+Return to the original terminal when we understand what the pause contained. Do not borrow Go details for
+another project. Find its own ordinary moment, unresolved question, evidence, reversal and final image.
+
+Design the arc
+- Start on a real action. Let the audience recognise it before naming the hidden system. Establish the
+  project naturally within the opening passage. No list of topics. No lecture about how impressive it is.
+- Give a map only once the viewer needs one. In a large repository, identify districts by who owns the
+  running example. A filename without a reason to visit is scenery. Omit it.
+- Choose the order in which the example encounters boundaries. Each handoff changes something
+  visible: a file becomes tokens, a connection becomes a request, a waiter becomes runnable.
+  Record what arrives and what leaves. Reconcile every departure with the following arrival.
+- On a long tour interleave orientation, close source reading, a prediction, an unexpected result and
+  a return to the larger system. Put implementation history beside the decision it clarifies.
+  Reserve deliberate quiet for discoveries that deserve time to land. Do not repeat this pattern by rote.
+- Use the final act to repeat the opening action from a different vantage point. Resolve the question,
+  explain the surprising outcome and leave the viewer with a real file to open. Avoid a recap list.
 
 Production pass
-- Return minutes and ordered chapters. Estimate roughly 120 spoken words per minute across the film.
-  The engine divides these words evenly across chapters. Split complex sections and merge thin ones
-  accordingly. Each chapter supports at most 16 shots of roughly 20 to 55 words. Aim for about 400
-  to 550 words per chapter on a long film. Use at least ceil(minutes * 120 / 800) chapters, at most 24.
-  Honor explicit shorter requests. Leave headroom near the ceiling. Never pad missing evidence.
-- In title use a compact thought. In focus state one unresolved question and the change in understanding.
-  In files use the minimum set of numeric IDs needed to verify all claims, including the important branch.
-- In writer specify opening, prerequisite, example state on entry and exit, decisive symbol, appropriate
-  visual choices, what the viewer should notice, and a natural transition to the next idea. Do not
-  substitute a topic list. Explicitly name the final payoff in the closing brief.
-- In reviewer identify the weakest causal claim, the exact source relationship to verify, one contrary
-  case and a misleading picture to avoid. Give each reviewer a different assignment.
-- Final check: every chapter earns its time, no orphan question, repeated introduction, numbered
-  presentation labels, unsupported measurements, missing file IDs or output outside the schema.`
+Return the story, minutes and ordered chapters. Use seconds for individual chapter budgets including holds.
+Sum the durations to minutes times sixty. Hard ceiling 5400 seconds. An opening and a coda can be shorter
+than a technical investigation. Prefer 120–300 seconds for a substantial act, maximum 420 seconds.
+For 35 minutes a possible allocation is 120, 240, 240, 360, 360, 300, 240, 180 and 60. This is an example,
+never an imposed runtime. For a short film fit the whole arc into a single chapter. Use at most 24.
+Each chapter can hold up to sixteen passages of 20–60 words. Allow about two spoken words per second.
+Each chapter must include:
+title: a short natural name without an act or scene number. focus: one precise question and a discovery.
+arrival: the concrete item, state and place inherited from the previous act. departure: new state, ownership
+and an unanswered question, or the closing payoff. files: minimal numeric evidence IDs from the reports.
+writer: direct the opening action, source reveal, contrast case, picture, sound and transition. Say which
+claims are conditional. Allocate a pause after the hardest idea. Use the shared image without retelling it.
+reviewer: name the weakest causal inference and a specific counterexample to check, identify where the
+analogy breaks and how the picture could imply an unsupported guarantee. Give reviewers distinct tasks.
+Before submitting check all chapter times, sources, continuity, the return image and answer. Never invent
+an extra role or output outside the schema.`

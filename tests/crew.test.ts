@@ -11,14 +11,25 @@ const data = {
 const signal = new AbortController().signal
 const shots = [
   {
-    visual: "opening" as const,
+    direction: { visual: "Type the return statement", onScreen: "return 2", sound: "keys", hold: 0.2 },
     file: 0,
     line: 1,
     title: "The return value",
     narration: "The function returns two.",
   },
 ]
+const story = {
+  film: "Inside a call",
+  guide: "folio",
+  image: "Return to the call",
+  question: "What comes back?",
+  resolution: "Two",
+}
+const tracks = [[{ cue: "The function", view: "terminal", camera: "still", labels: ["return 2"], focus: 0 }]]
 const chapter = {
+  seconds: 5,
+  arrival: "A call",
+  departure: "A return value",
   title: "Follow a call",
   focus: "Return value",
   files: [0],
@@ -53,17 +64,22 @@ test("orchestrator scopes evidence and sends writer and reviewer their briefs", 
     manifest,
     history,
     code,
-    { minutes: 1, chapters: [chapter] },
+    { minutes: 5 / 60, story, chapters: [chapter] },
     { shots },
     { shots },
+    { tracks },
     { decision: "allow" },
   ])
   try {
-    expect(await direct(data, "Explain this", () => {}, signal)).toEqual(shots)
+    expect(await direct(data, "Explain this", () => {}, signal)).toMatchObject([
+      { production: { story, cuts: tracks[0], direction: shots[0].direction } },
+    ])
     expect(requests[1]).toMatchObject({ files: [], history: data.history, instruction: "Identify history" })
     expect(requests[2]).toMatchObject({ history: "", instruction: "Trace the return value" })
     expect(requests[3]).toMatchObject({ reports: [{ id: 0 }, { id: 1 }] })
-    expect(requests[4]).toMatchObject({ chapter, position: 1 })
+    expect(requests[4]).toMatchObject({ chapter, position: 1, story, words: 10, covered: [] })
+    expect(requests[6]).toMatchObject({ story, lines: shots })
+    expect(requests[7]).toMatchObject({ scenes: [{ scene: { production: { cuts: tracks[0] } } }] })
     expect(requests[5]).toMatchObject({ chapter, draft: { shots } })
   } finally {
     restore()
@@ -87,23 +103,26 @@ test("invalid model output gets a bounded retry", async () => {
   }
 })
 
-test("missing opening and an invalid line are repaired before publication", async () => {
+test("missing visual direction and an invalid line are repaired before publication", async () => {
   const { requests, restore } = fake([
     manifest,
     { facts: [], files: [], gaps: ["missing"] },
     { facts: ["returns 2"], files: [0], gaps: [] },
-    { minutes: 1, chapters: [chapter] },
-    { shots: [{...shots[0], visual:"source"}] },
+    { minutes: 5 / 60, story, chapters: [chapter] },
+    { shots: [{ ...shots[0], direction: undefined }] },
     { shots },
-    { shots: [{...shots[0], line:99}] },
+    { shots: [{ ...shots[0], line: 99 }] },
     { shots },
+    { tracks },
     { decision: "allow" },
   ])
   try {
-    expect(await direct(data, "Explain this", () => {}, signal, "example/project")).toEqual(shots)
+    expect(await direct(data, "Explain this", () => {}, signal, "example/project")).toMatchObject([
+      { production: { story, cuts: tracks[0], direction: shots[0].direction } },
+    ])
     expect(requests[1]).toMatchObject(brief)
     expect(requests[4].repository).toBe("example/project")
-    expect(requests).toHaveLength(9)
+    expect(requests).toHaveLength(10)
   } finally {
     restore()
   }

@@ -1,69 +1,73 @@
-import { gradients } from "./geometry"
-import { art } from "./cinema"
-import { writeFile } from "node:fs/promises"
-import { raster } from "./frame"
+import { rm } from "node:fs/promises"
+import sharp from "sharp"
+import { art, cutsFor } from "./cinema"
+import { positions } from "./documentary"
 import type { Shot, Snapshot } from "./contracts"
+import { score } from "./audio"
 
 export function timings(s: Shot, speech: number) {
-  const narration = s.narration
-  let prior = 0
-  return [0, 1, 2].map((n) => {
-    const cue = s.diagram?.steps[n]?.cue
-    const at = cue ? narration.indexOf(cue) : -1
-    const ratio = at < 0 ? n * 0.32 : at / narration.length
-    const frac = n === 0 ? 0 : Math.min(n === 1 ? 0.48 : 0.82, Math.max(prior + 0.16, ratio))
-    prior = frac
-    return Number((0.18 + speech * frac).toFixed(3))
+  if (s.production) return positions(s.narration, s.production.cuts).map((p) => 0.25 + p * speech)
+  let previous = 0
+  return cutsFor(s).map(({ cue }, i) => {
+    const n = s.narration.indexOf(cue)
+    const p = n < 0 ? i * 0.32 : n / s.narration.length
+    previous = i === 0 ? 0 : Math.min(i === 1 ? 0.48 : 0.82, Math.max(previous + 0.16, p))
+    return 0.18 + speech * previous
   })
 }
-
-// All filenames and expressions come from the renderer. Model text is escaped in SVG only.
 export async function motion(
-  cwd: string, data: Snapshot, s: Shot, index: number, total: number, speech: number, length: number,
+  cwd: string,
+  data: Snapshot,
+  s: Shot,
+  index: number,
+  total: number,
+  speech: number,
+  length: number,
+  signal?: AbortSignal,
 ) {
-  const times = timings(s, speech)
-  const view = s.visual ?? s.diagram?.kind ?? "source"
-  const filters: string[] = [], inputs: string[] = []
-  let layer = "0:v"
-  const still = async (name: string, svg: string) => {
-    await writeFile(cwd + "/" + name, await raster(svg))
-    inputs.push("-loop", "1", "-framerate", "30", "-i", name)
+  const cuts = cutsFor(s),
+    times = timings(s, speech)
+  const rate = 5,
+    count = Math.ceil(length * rate) + 1
+  const file = (n: number) => cwd + "/exposure" + n + ".jpg"
+  let stage = 0
+  for (let i = 0; i < count; i++) {
+    signal?.throwIfAborted()
+    const t = i / rate
+    while (stage + 1 < times.length && times[stage + 1] <= t) stage++
+    const start = stage ? times[stage] : 0
+    const span = (times[stage + 1] ?? length) - start
+    const fraction = Math.min(1, Math.max(0, (t - start) / Math.max(0.001, span)))
+    const p = 0.5 - 0.5 * Math.cos(fraction * Math.PI)
+    const svg = art(data, s, stage, index, p, cuts)
+    await sharp(Buffer.from(svg)).jpeg({ quality: 95, chromaSubsampling: "4:4:4" }).toFile(file(i))
   }
-  if (view === "opening") {
-    // Interpolate geometry independently of the type. Never transform source code.
-    const count = Math.min(48, Math.ceil(length * 5))
-    for (let i = 0; i < count; i++) {
-      const stage = times.slice(1).filter(t => t <= i * length / count).length
-      const svg = art(data, s, stage, index, i / count * 1.5)
-      await writeFile(cwd + "/intro" + i + ".png", await raster(svg))
-    }
-    inputs.push("-framerate", String(count / length), "-start_number", "0", "-i", "intro%d.png")
-    filters.push("[0:v]tpad=stop_mode=clone:stop_duration=1,framerate=fps=30[opener]")
-    layer = "opener"
-  } else {
-    await still("frame.png", art(data,s,0,index))
-    if (view !== "source" && s.diagram) {
-      for (const n of [1,2]) {
-        await still("stage" + n + ".png", art(data,s,n,index))
-        filters.push(`[${n+1}:v]format=rgba,fade=in:st=${times[n]}:d=0.35:alpha=1[c${n}]`)
-        filters.push(`[${layer}][c${n}]overlay=0:0[v${n}]`)
-        layer = "v" + n
-      }
-      const progress = (n: number) => `clip((t-${times[n]}+0.65)/0.76,0,1)`
-      const move = `(${progress(1)}+${progress(2)})`
-      const x = view === "architecture" ? "1340" : "325+635*" + move
-      const y = view === "architecture" ? "340+209*" + move : "560"
-      if (view !== "fork") {
-        await still("spark.png",`<svg width="140" height="140" xmlns="http://www.w3.org/2000/svg">
-          ${gradients}<circle cx="70" cy="70" r="70" fill="url(#glow)"/></svg>`)
-        filters.push(`[${layer}][4:v]overlay=x='${x}-70':y='${y}-70'[signal]`)
-        layer = "signal"
-      }
-    }
-  }
-  inputs.splice(inputs.indexOf("-i") + 2, 0, "-i", "voice.wav")
-  const fade = index === 0 ? "fade=in:d=0.45," : ""
-  const end = index === total-1 ? `fade=out:st=${length-.4}:d=0.4,` : ""
-  filters.push(`[${layer}]${fade}${end}format=yuv420p[film]`)
-  return [...inputs,"-filter_complex_threads","2","-filter_complex",filters.join(";"),"-map","[film]","-map","1:a"]
+  await rm(file(count), { force: true }) // End the sequence even when the preceding shot ran longer.
+  await score(cwd, s, speech, length, index, times)
+  const intro = index === 0 ? "fade=in:d=0.45," : ""
+  const end = index === total - 1 ? `fade=out:st=${length - 0.36}:d=0.36,` : ""
+  const filter =
+    `[0:v]framerate=fps=30:scene=8,${intro}${end}format=yuv420p[film];` +
+    "[1:a]aresample=48000,adelay=250:all=1,apad[vo];[2:a]aresample=48000[bed];" +
+    "[vo][bed]amix=inputs=2:duration=shortest:normalize=0[mix]"
+  return [
+    "-framerate",
+    String(rate),
+    "-start_number",
+    "0",
+    "-i",
+    "exposure%d.jpg",
+    "-i",
+    "voice.wav",
+    "-i",
+    "score.wav",
+    "-filter_complex_threads",
+    "2",
+    "-filter_complex",
+    filter,
+    "-map",
+    "[film]",
+    "-map",
+    "[mix]",
+  ]
 }
