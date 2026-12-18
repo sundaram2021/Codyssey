@@ -1,8 +1,7 @@
 import { quota } from "../../../lib/quota"
-import { PolicyError } from "../../../lib/policy"
+import { start, run } from "../../../lib/production"
 import { request, event, type Activity } from "../../../lib/contracts"
-import { capacity, Overloaded } from "../../../lib/gate"
-import { produce } from "../../../lib/jobs"
+import { capacity } from "../../../lib/gate"
 
 const limit = 16384
 async function read(req: Request) {
@@ -45,6 +44,8 @@ export async function POST(req: Request) {
       status: 429,
       headers: { "Retry-After": "3600" },
     })
+  if (req.headers.get("Prefer") === "respond-async")
+    return Response.json({ id: start(parsed.message) }, { status: 202, headers: { "Cache-Control": "no-store" } })
   const abort = new AbortController()
   const signal = AbortSignal.any([req.signal, abort.signal, AbortSignal.timeout(6 * 3600000)])
   const stream = new ReadableStream<Uint8Array>({
@@ -66,38 +67,10 @@ export async function POST(req: Request) {
         send(JSON.stringify(event.parse(a)))
       }
       const heartbeat = setInterval(() => send(""), 15000)
-      let waiting = false
-      void jobs
-        .run(
-          signal,
-          async () => {
-            if (waiting) emit({ tool: "Queue", detail: "Job admitted", state: "done" })
-            await produce(parsed.message, signal, emit)
-          },
-          (n) => {
-            waiting = true
-            emit({ tool: "Queue", detail: "Queued at position " + n + ". Keep this tab open.", state: "started" })
-          },
-        )
-        .catch((e) => {
-          const safe =
-            /^(Missing voice|Film exceeds 90 minutes|Focus too long|Insufficient disk|SubQ HTTP \d+|Source reference did not resolve|Could not read this public repository)$/
-          const detail =
-            e instanceof PolicyError
-              ? e.message
-              : signal.aborted
-                ? "Job stopped or timed out."
-                : e instanceof Overloaded
-                  ? "Studio at capacity."
-                  : e instanceof Error && safe.test(e.message)
-                    ? e.message
-                    : "Generation failed. Check the last activity and retry."
-          emit({ tool: "Studio", state: "error", detail })
-        })
-        .finally(() => {
-          clearInterval(heartbeat)
-          if (!abort.signal.aborted) controller.close()
-        })
+      void run(parsed.message, signal, emit).finally(() => {
+        clearInterval(heartbeat)
+        if (!abort.signal.aborted) controller.close()
+      })
     },
   })
   return new Response(stream, {

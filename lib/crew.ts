@@ -59,25 +59,37 @@ export const assign = agent(
   dispatch,
   prompt.dispatchPrompt,
 )
-export const investigate = agent(
-  z.strictObject({
-    message,
-    goal: text,
-    example: text,
-    role: text,
-    ...assignment,
-    repository,
-    files: z.array(file),
-    history: z.string(),
-  }),
-  report,
-  prompt.researchPrompt,
-)
-export const planFilm = agent(
-  z.strictObject({ repository, message, dispatch, reports: z.array(report.extend({ id })).max(7) }),
-  plan,
-  prompt.directorPrompt,
-)
+const investigation = z.strictObject({
+  message,
+  goal: text,
+  example: text,
+  role: text,
+  ...assignment,
+  repository,
+  files: z.array(file),
+  history: z.string(),
+})
+export function investigate(input: z.infer<typeof investigation>, signal: AbortSignal) {
+  const ids = new Set(input.files.map((f) => f.file))
+  const scoped = report.refine((r) => r.files.every((n) => ids.has(n)), {
+    message: "Use only the supplied file IDs. For Git history, return an empty files array.",
+  })
+  return agent(investigation, scoped, prompt.researchPrompt)(input, signal)
+}
+const treatment = z.strictObject({
+  repository,
+  message,
+  dispatch,
+  reports: z.array(report.extend({ id })).max(7),
+  originals: z.array(file).max(2000),
+})
+export function planFilm(input: z.infer<typeof treatment>, signal: AbortSignal) {
+  const ids = new Set(input.reports.flatMap((r) => r.files))
+  const scoped = plan.refine((p) => p.chapters.every((c) => c.files.every((id) => ids.has(id))), {
+    message: "Every chapter must use only file IDs listed by investigators.",
+  })
+  return agent(treatment, scoped, prompt.directorPrompt)(input, signal)
+}
 // Keep chapter-specific constraints inside the agent's bounded validation/retry loop.
 export function chapterScript(input: z.infer<typeof brief>) {
   return script.superRefine(({ shots }, ctx) => {
@@ -90,7 +102,11 @@ export function chapterScript(input: z.infer<typeof brief>) {
       const source = input.sources.find((f) => f.file === shot.file)
       const line = source?.text.split("\n")[shot.line - 1]?.replace(/^\d+ /, "").trimEnd()
       if (!line?.trim() || line.replaceAll("\t", "  ").length > 264)
-        ctx.addIssue({ code: "custom", path: ["shots", i], message: "Cite a supplied nonempty line up to 264 characters" })
+        ctx.addIssue({
+          code: "custom",
+          path: ["shots", i],
+          message: "Cite a supplied nonempty line up to 264 characters",
+        })
     }
   })
 }

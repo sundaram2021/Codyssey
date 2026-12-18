@@ -5,3 +5,4 @@ node_modules/
 .films/
 *.onnx*
 .voices/
+next-env.d.ts

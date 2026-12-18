@@ -2,7 +2,15 @@ import type { Shot, Snapshot } from "./contracts"
 import { timings } from "./motion"
 
 const clock = (n: number) => new Date(Math.round(n * 1000)).toISOString().slice(11, 23)
-export function breakdown(data: Snapshot, s: Shot, start: number, speech: number, end: number, first: boolean, starts?: number[]) {
+export function breakdown(
+  data: Snapshot,
+  s: Shot,
+  start: number,
+  speech: number,
+  end: number,
+  first: boolean,
+  starts?: number[],
+) {
   const production = s.production
   if (!production) return ""
   const { story, act, cuts, direction } = production
@@ -26,7 +34,8 @@ export function breakdown(data: Snapshot, s: Shot, start: number, speech: number
     "SFX / MUSIC — " + direction.sound + " · hold " + direction.hold + "s",
     "SOURCE — " + data.files[s.file].path + "#L" + s.line,
     ...cuts.map(
-      (c, i) => `${clock(start + time[i])}  ${c.view} · ${c.camera} · ${c.labels.join(" / ")} · focus ${c.labels[c.focus]}`,
+      (c, i) =>
+        `${clock(start + time[i])}  ${c.view} · ${c.camera} · ${c.labels.join(" / ")} · focus ${c.labels[c.focus]}`,
     ),
     "",
   ].join("\n")

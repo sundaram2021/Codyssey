@@ -1,4 +1,5 @@
-import { Check, LoaderCircle, ChevronDown, Download } from "lucide-react"
+import { Watch } from "./Watch"
+import { Check, LoaderCircle, ChevronDown } from "lucide-react"
 import type { Activity } from "../lib/contracts"
 
 export function Timeline({ events, busy }: { events: Activity[]; busy: boolean }) {
@@ -41,17 +42,7 @@ export function Timeline({ events, busy }: { events: Activity[]; busy: boolean }
         </p>
       )}
       {last?.state === "ask" && <p>{last.detail}</p>}
-      {last?.state === "ready" && (
-        <div>
-          <video controls playsInline className="w-full rounded-xl" src={last.url} />
-          <a className="mt-3 flex items-center gap-2 text-sm" download="Codyssey.mp4" href={last.url}>
-            <Download size={16} /> Download {last.detail}
-          </a>
-          <a className="mt-3 flex items-center gap-2 text-sm" download="Codyssey-script.txt" href={last.url + "?format=script"}>
-            <Download size={16} /> Download timed script
-          </a>
-        </div>
-      )}
+      {last?.state === "ready" && last.url && <Watch url={last.url} repo={last.detail} />}
     </div>
   )
 }

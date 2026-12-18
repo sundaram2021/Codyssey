@@ -3,25 +3,36 @@ import { copyFile } from "node:fs/promises"
 import { produce } from "../lib/jobs"
 import { storage } from "../lib/render"
 
-const request = process.env.FILM_REQUEST || [
-  "Walk me through https://github.com/sundaram2021/Codyssey as a developer.",
-  "Make one chapter of about two minutes with eight passages. Follow a source citation from a draft to the screen.",
-  "Start with a writer proposing line ninety nine in a one-line file. Can that ever appear in the video?",
-  "Work through the actual validation and retry code. Contrast a corrected second draft with repeated invalid replies.",
-  "Show the changing line and attempt as a state table, then cut to the decisive source lines.",
-  "Explain what a valid line still cannot prove. Keep the language conversational. Use literal values on screen.",
-].join(" ")
+const request =
+  process.env.FILM_REQUEST ||
+  [
+    "Walk me through https://github.com/sundaram2021/Codyssey as a developer.",
+    "Make one chapter of about two minutes with eight passages. Follow a source citation from a draft to the screen.",
+    "Start with a writer proposing line ninety nine in a one-line file. Can that ever appear in the video?",
+    "Work through the actual validation and retry code. Contrast a corrected second draft with repeated invalid replies.",
+    "Show the changing line and attempt as a state table, then cut to the decisive source lines.",
+    "Explain what a valid line still cannot prove. Keep the language conversational. Use literal values on screen.",
+  ].join(" ")
 
 let id: string | undefined
 try {
-  await produce(request,AbortSignal.timeout(75*60*1000),event=>{
+  await produce(request, AbortSignal.timeout(75 * 60 * 1000), (event) => {
     console.log(event.tool, event.state)
-    if(event.state==="ready")id=event.url?.split("/").pop()
+    if (event.state === "ready") id = event.url?.split("/").pop()
   })
-  if(!id)throw Error("No verified film")
-  for(const ext of ["mp4","txt","json"]) await copyFile(storage+"/"+id+"."+ext,"Codyssey."+ext)
-} catch(error) {
-  console.error(error instanceof Error && /^(SubQ HTTP \d+|SubQ returned an invalid result|Film exceeds 90 minutes|No verified film|Video encoder stopped)$/.test(error.message) ?
-    error.message : error instanceof Error ? error.name : "Generation failed")
-  process.exitCode=1
+  if (!id) throw Error("No verified film")
+  for (const ext of ["mp4", "txt", "json", "vtt", "jpg"])
+    await copyFile(storage + "/" + id + "." + ext, "Codyssey." + ext)
+} catch (error) {
+  console.error(
+    error instanceof Error &&
+      /^(SubQ HTTP \d+|SubQ returned an invalid result|Film exceeds 90 minutes|No verified film|Video encoder stopped)$/.test(
+        error.message,
+      )
+      ? error.message
+      : error instanceof Error
+        ? error.name
+        : "Generation failed",
+  )
+  process.exitCode = 1
 }

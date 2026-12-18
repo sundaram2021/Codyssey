@@ -1,3 +1,4 @@
+import { evidence } from "./evidence"
 import { cleanEvidence, checkText } from "./policy"
 import { approveChapter } from "./moderation"
 import { z } from "zod"
@@ -27,11 +28,19 @@ export function partition(data: Snapshot) {
   }
   return [
     { role: "Git historian", files: [] as typeof files, history: data.history },
-    ...groups.filter((g) => g.files.length).map((g, n) => ({ role: "Source agent " + (n + 1), files: g.files, history: "" })),
+    ...groups
+      .filter((g) => g.files.length)
+      .map((g, n) => ({ role: "Source agent " + (n + 1), files: g.files, history: "" })),
   ]
 }
 
-export async function direct(input: Snapshot, query: string, log: Log, parent: AbortSignal, repository = "this repository") {
+export async function direct(
+  input: Snapshot,
+  query: string,
+  log: Log,
+  parent: AbortSignal,
+  repository = "this repository",
+) {
   const { data, message } = z
     .strictObject({ data: snapshot, message: z.string().min(1).max(4000) })
     .parse({ data: cleanEvidence(input), message: query })
@@ -64,8 +73,10 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
     throw e
   })
   log("Director", "Reconciling evidence and planning chapters")
-  const plan = await planFilm({ repository, message, dispatch, reports }, signal)
   const cited = new Set(reports.flatMap((report) => report.files))
+  const originals = evidence(data, cited)
+  log("Director", "Cross-checking handoffs against " + originals.length + " source files")
+  const plan = await planFilm({ repository, message, dispatch, reports, originals }, signal)
   if (plan.chapters.some((c) => c.files.some((file) => !cited.has(file)))) throw Error("Unreported film source")
   const total = plan.chapters.length
   const route = plan.chapters.map(({ title, arrival, departure }) => ({ title, arrival, departure }))
@@ -115,8 +126,9 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
         story: plan.story,
         act: chapter.title,
         lines: final.shots,
-        anchors: final.shots.map(s=>({
-          path:data.files[s.file].path,code:data.files[s.file].text.split("\n")[s.line-1],
+        anchors: final.shots.map((s) => ({
+          path: data.files[s.file].path,
+          code: data.files[s.file].text.split("\n")[s.line - 1],
         })),
         opening: result[0]?.production?.cuts[0] ?? null,
         finale: index === total - 1,
@@ -124,6 +136,12 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
       },
       signal,
     )
+    if (!tracks.flat().some((c) => c.view === "source" || c.view === "terminal")) {
+      // Keep the strongest available anchor on screen at least once per act.
+      const i = final.shots.findIndex((s) => !data.files[s.file].path.endsWith(".md"))
+      const j = Math.max(0, i)
+      tracks[j][0] = { ...tracks[j][0], view: "source", camera: "still", labels: ["source"], focus: 0 }
+    }
     const ready = final.shots.map(({ direction, ...s }, i) =>
       shot.parse({
         ...s,

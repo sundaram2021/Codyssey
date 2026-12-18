@@ -118,6 +118,9 @@ Do not ask for unseen props or narrate a fictional scene. Choose this vocabulary
   1 or 2 shows the selected path. Contrast outcomes by showing the same split twice with a different focus.
 - state displays a table. EVERY label must use name=value. For example ["size=2","front=A"].
   To animate a change, repeat the same labels in the next cut with the updated value. Focus the changed row.
+- capacity animates discrete occupied slots, with 1–3 labels such as ["active=2/2","queued=4/24"].
+  Use name=used/limit, no spaces around punctuation, name at most 16 chars and 0 <= used <= limit <= 100.
+  Use only real counts supported by the example. Repeat the same names to animate changes.
 - buffer shows array cells with computed zero-based indices and a moving read head. Labels are literal
   elements up to 12 characters each. Use the same list across cuts and advance focus on the exact cue.
 - route moves a signal through 2–6 successive components. queue is a line of pending jobs. press shows

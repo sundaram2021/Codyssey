@@ -88,8 +88,11 @@ export function captions(text: string, start: number, end: number, offset: numbe
     const a = start + (starts?.[index] ?? ((end - start) * elapsed) / length)
     index += line.split(" ").length
     elapsed += line.length + 1
-    return [offset + i + 1, time(a) + " --> " + time(start + (starts?.[index] ?? ((end - start) * elapsed) / length)), line, ""].join(
-      "\n",
-    )
+    return [
+      offset + i + 1,
+      time(a) + " --> " + time(start + (starts?.[index] ?? ((end - start) * elapsed) / length)),
+      line,
+      "",
+    ].join("\n")
   })
 }

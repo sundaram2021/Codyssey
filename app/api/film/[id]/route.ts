@@ -7,8 +7,12 @@ import { storage } from "../../../../lib/render"
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!z.uuid().safeParse(id).success) return new Response(null, { status: 404 })
-  const script = new URL(req.url).searchParams.get("format") === "script"
-  const file = storage + "/" + id + (script ? ".txt" : ".mp4")
+  const format = new URL(req.url).searchParams.get("format")
+  const script = format === "script",
+    index = format === "index",
+    vtt = format === "vtt",
+    poster = format === "poster"
+  const file = storage + "/" + id + (script ? ".txt" : index ? ".json" : vtt ? ".vtt" : poster ? ".jpg" : ".mp4")
   const info = await stat(file).catch(() => null)
   if (!info) return new Response(null, { status: 404 })
   const range = req.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/)
@@ -16,7 +20,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const end = Math.min(info.size - 1, Number(range?.[2] || info.size - 1))
   if (start > end) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + info.size } })
   const headers = new Headers({
-    "Content-Type": script ? "text/plain; charset=utf-8" : "video/mp4",
+    "Content-Type": script
+      ? "text/plain; charset=utf-8"
+      : index
+        ? "application/json"
+        : vtt
+          ? "text/vtt"
+          : poster
+            ? "image/jpeg"
+            : "video/mp4",
     "X-Content-Type-Options": "nosniff",
     ...(script ? { "Content-Disposition": 'attachment; filename="Codyssey-script.txt"' } : {}),
     "Content-Length": String(end - start + 1),

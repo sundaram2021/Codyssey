@@ -11,14 +11,21 @@ import { z } from "zod"
 export async function expire(folder: string, now = Date.now()) {
   const files = await readdir(folder).catch(() => [])
   for (const name of files) {
-    if (!/\.(mp4|txt|json)$/.test(name) || !z.uuid().safeParse(name.slice(0, name.lastIndexOf("."))).success) continue
+    if (!/\.(mp4|txt|json|vtt|jpg)$/.test(name) || !z.uuid().safeParse(name.slice(0, name.lastIndexOf("."))).success)
+      continue
     const path = folder + "/" + name
     const info = await stat(path).catch(() => null)
     if (info && now - info.mtimeMs > 86400000) await unlink(path).catch(() => {})
   }
 }
 export function targets(message: string) {
-  return [...new Set(message.match(/\b(?:[\w.-]+\/)+[\w.-]+\.(?:go|tsx?|[cm]?jsx?|py|rs|java|c|cc|cpp|h|hpp|rb|md|cs|swift|kt|sql|php|vue|proto|sh|lua|toml|ya?ml|zig|dart|svelte|scala|exs?)\b/g) ?? [])]
+  return [
+    ...new Set(
+      message.match(
+        /\b(?:[\w.-]+\/)+[\w.-]+\.(?:go|tsx?|[cm]?jsx?|py|rs|java|c|cc|cpp|h|hpp|rb|md|cs|swift|kt|sql|php|vue|proto|sh|lua|toml|ya?ml|zig|dart|svelte|scala|exs?)\b/g,
+      ) ?? [],
+    ),
+  ]
     .filter((p) => !p.includes("..") && !p.includes("github.com/") && p.length <= 150 && /^[\w]/.test(p))
     .slice(0, 12)
 }

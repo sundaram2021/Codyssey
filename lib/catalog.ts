@@ -67,7 +67,11 @@ with open("/tmp/catalog.json","w") as f:
     json.dump(dict(sha=git("rev-parse","HEAD").strip(),total=len(rows),files=out,
         history=git("log","-40","--format=%h %s","--stat")[:30000]),f)
 `
-const common = new Set("this that what when where with through from into does function code show explain about walk video minutes overview repository codebase make how and the for which works using file walkthrough".split(" "))
+const common = new Set(
+  "this that what when where with through from into does function code show explain about walk video minutes overview repository codebase make how and the for which works using file walkthrough".split(
+    " ",
+  ),
+)
 export function selection(paths: string[], topic: string) {
   const words = topic.toLowerCase().match(/[a-z][a-z0-9_]{2,60}/g) ?? []
   const terms = [...new Set(words.filter((w) => !common.has(w)))].slice(0, 16)

@@ -16,7 +16,24 @@ export const direction = z.strictObject({
 })
 export const cut = z.strictObject({
   cue: words(72),
-  view: z.enum(["terminal", "source", "layers", "parallel", "buffer", "state", "city", "press", "queue", "shelves", "ledger", "split", "route", "detail", "tape"]),
+  view: z.enum([
+    "terminal",
+    "source",
+    "layers",
+    "parallel",
+    "capacity",
+    "buffer",
+    "state",
+    "city",
+    "press",
+    "queue",
+    "shelves",
+    "ledger",
+    "split",
+    "route",
+    "detail",
+    "tape",
+  ]),
   labels: z.array(words(32)).min(1).max(6),
   focus: z.int().min(0).max(5),
   camera: z.enum(["still", "approach", "withdraw", "follow"]),
@@ -64,14 +81,25 @@ export function storyboard(lines: Passage[]) {
         issue("First cue must start narration, later cues must be distinct exact phrases in order")
       }
       for (const c of cuts) {
-        if (c.view === "state" && c.labels.some(l => !/^[^=]+=.+$/.test(l)))
+        if (
+          c.view === "capacity" &&
+          (c.labels.length > 3 ||
+            c.labels.some((l) => {
+              const match = l.match(/^[^=]{1,16}=(\d{1,3})\/(\d{1,3})$/)
+              return !match || +match[1] > +match[2] || +match[2] < 1 || +match[2] > 100
+            }))
+        )
+          issue("capacity needs up to three name=used/limit rows, 0 <= used <= limit <= 100")
+        if (c.view === "state" && c.labels.some((l) => !/^[^=]+=.+$/.test(l)))
           issue("state labels need name=value pairs")
-        if (c.view === "buffer" && c.labels.some(l => l.length>12)) issue("buffer cells hold at most twelve characters")
+        if (c.view === "buffer" && c.labels.some((l) => l.length > 12))
+          issue("buffer cells hold at most twelve characters")
         if (c.focus >= c.labels.length) issue("focus must index labels from zero")
         if (c.view === "split" && c.labels.length !== 3) issue("split needs a question and two alternatives")
         if (c.view === "tape" && (c.labels.length !== 2 || c.labels.some((v) => !/^[ -~]+$/.test(v))))
           issue("tape needs exactly two printable ASCII labels, input and separator")
-        if (c.view === "parallel" && c.labels.length < 3) issue("parallel needs a common input and at least two destinations")
+        if (c.view === "parallel" && c.labels.length < 3)
+          issue("parallel needs a common input and at least two destinations")
         if (c.view === "route" && c.labels.length < 2) issue("route needs at least two stops")
         if (c.labels.some((label) => /^(?:chapter|scene|slide|step)\s*\d|^\d+\s*\/\s*\d+/i.test(label)))
           issue("Remove presentation numbers")

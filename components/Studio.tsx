@@ -66,12 +66,7 @@ export function Studio() {
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-stone-600">No account required</span>
             {busy ? (
-              <button
-                type="button"
-                onClick={stop}
-                aria-label="Stop"
-                className="rounded-full bg-black p-3 text-white"
-              >
+              <button type="button" onClick={stop} aria-label="Stop" className="rounded-full bg-black p-3 text-white">
                 <Square size={17} />
               </button>
             ) : (
@@ -102,7 +97,7 @@ export function Studio() {
           </div>
         )}
         <p className="mt-4 text-center text-xs text-stone-500">
-          Public repositories only · Up to 90 minutes · Keep this tab open while rendering
+          Public repositories only · Up to 90 minutes · Refresh this tab to resume a render
         </p>
       </div>
     </main>

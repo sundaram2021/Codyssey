@@ -11,7 +11,13 @@ const input = z.strictObject({
 const options = z.strictObject({ ephemeral: z.literal(true), autoStopInterval: z.literal(10) })
 const command = z.strictObject({ cmd: z.string().min(1), timeout: z.literal(240) })
 const file = z.literal("/tmp/catalog.json")
-export async function collect(name: string, log: Log, paths: string[] = [], signal = new AbortController().signal, topic = "") {
+export async function collect(
+  name: string,
+  log: Log,
+  paths: string[] = [],
+  signal = new AbortController().signal,
+  topic = "",
+) {
   const { repo, prefixes } = input.parse({ repo: name, prefixes: paths })
   signal.throwIfAborted()
   if (repository("github.com/" + repo) !== repo) throw Error("Invalid repository")

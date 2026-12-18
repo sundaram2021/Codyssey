@@ -1,12 +1,79 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { event, repository, type Activity } from "../lib/contracts"
 
 type Turn = { message: string; events: Activity[] }
+const key = "codyssey.active"
+function remember(id?: string) {
+  try {
+    if (id) sessionStorage.setItem(key, id)
+    else sessionStorage.removeItem(key)
+  } catch {
+    /* Private browsing can disable storage. */
+  }
+}
 export function useStudio() {
   const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState("")
-  const abort = useRef<AbortController | null>(null)
+  const active = useRef("")
+  const stopping = useRef(false)
+  const sequence = useRef(0)
+  function update(events: Activity[]) {
+    setTurns((curr) => [...curr.slice(0, -1), { message: curr.at(-1)?.message || "Resumed walkthrough", events }])
+  }
+  async function follow(id: string) {
+    const token = ++sequence.current
+    active.current = id
+    remember(id)
+    let attempts = 0
+    while (token === sequence.current) {
+      try {
+        const url = "/api/production/" + id
+        if (stopping.current) {
+          const res = await fetch(url, { method: "DELETE" })
+          if (!res.ok && res.status !== 404) throw Error()
+          if (token !== sequence.current) return
+          update([{ state: "error", tool: "Studio", detail: "Stopped." }])
+          break
+        }
+        const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) })
+        if (token !== sequence.current) return
+        if (response.status === 404) {
+          update([{ state: "error", tool: "Studio", detail: "This render has expired or the server restarted." }])
+          break
+        }
+        if (!response.ok) throw Error()
+        const events = event.array().parse(await response.json())
+        if (token !== sequence.current) return
+        update(events)
+        attempts = 0
+        if (["ask", "error", "ready"].includes(events.at(-1)?.state || "")) break
+      } catch {
+        if (token !== sequence.current) return
+        attempts++
+        update([{ state: "started", tool: "Studio", detail: "Connection interrupted. Reconnecting…" }])
+      }
+      await new Promise((resolve) => setTimeout(resolve, Math.min(12000, 2000 * (1 + attempts))))
+    }
+    if (token !== sequence.current) return
+    remember()
+    active.current = ""
+    setBusy(false)
+  }
+  useEffect(() => {
+    let id: string | null = null
+    try {
+      id = sessionStorage.getItem(key)
+    } catch {}
+    if (id && /^[0-9a-f-]{36}$/.test(id)) {
+      setTurns([{ message: "Resumed walkthrough", events: [] }])
+      setBusy(true)
+      void follow(id)
+    }
+    return () => {
+      sequence.current++
+    }
+  }, [])
   async function send() {
     const message = draft.trim()
     if (!message || busy) return
@@ -24,51 +91,34 @@ export function useStudio() {
         : previous + "\n" + message
     ).slice(-3750)
     const input = repo && !repository(context) ? "https://github.com/" + repo + "\n" + context : context
-    const controller = new AbortController()
-    abort.current = controller
+    stopping.current = false
     setBusy(true)
     setDraft("")
     setTurns([...turns, { message, events: [] }])
-    function append(e: Activity) {
-      setTurns((curr) => {
-        const events = curr.at(-1)?.events || []
-        return [...curr.slice(0, -1), { message, events: [...events, e] }]
-      })
-    }
     try {
       const res = await fetch("/api/film", {
         method: "POST",
-        signal: controller.signal,
         body: JSON.stringify({ message: input }),
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Prefer: "respond-async" },
       })
-      if (!res.ok || !res.body)
-        throw Error(res.status < 500 ? (await res.text()).slice(0, 160) : "Server unavailable")
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
-      let buffer = ""
-      let finished = false
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const rows = (buffer + value).split("\n")
-        buffer = rows.pop() || ""
-        for (const row of rows) {
-          if (!row.trim()) continue
-          const item = event.parse(JSON.parse(row))
-          finished = ["ready", "ask", "error"].includes(item.state)
-          append(item)
-        }
-      }
-      if (!finished) throw Error("Connection interrupted. Please retry.")
+      if (!res.ok) throw Error(res.status < 500 ? (await res.text()).slice(0, 160) : "Server unavailable")
+      const { id } = await res.json()
+      if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) throw Error("Invalid render identifier")
+      await follow(id)
     } catch (e) {
-      append({
-        state: "error",
-        tool: "Studio",
-        detail: controller.signal.aborted ? "Stopped." : e instanceof Error ? e.message : "Request failed",
-      })
-    } finally {
+      update([{ state: "error", tool: "Studio", detail: e instanceof Error ? e.message : "Request failed" }])
       setBusy(false)
     }
   }
-  return { turns, busy, draft, setDraft, send, stop: () => abort.current?.abort() }
+  return {
+    turns,
+    busy,
+    draft,
+    setDraft,
+    send,
+    stop: () => {
+      stopping.current = true
+      if (active.current) void follow(active.current)
+    },
+  }
 }

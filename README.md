@@ -4,58 +4,74 @@ Turn a public GitHub repository into a narrated 1080p walkthrough. Open the stud
 
 > Walk me through https://github.com/sundaram2021/Codyssey as a new contributor. Trace one request from chat to the MP4 and show where an invalid source citation stops generation.
 
+## Watch a film
+
+Open the studio, paste a public GitHub URL and add a question. A bare repository link requests a tour. To focus on a mechanism, ask for a concrete example and a prediction. The player lets you search the transcript, seek to a sentence's passage and open its source line at the analyzed commit. The MP4 contains chapter markers and English subtitles. Your browser also gets a WebVTT track.
+
+> Explain how sending to a buffered channel works in https://github.com/golang/go. Follow the third send when the buffer holds two entries. Zoom in on src/runtime/chan.go.
+
+The app has no account, database or payment step. Operators cover the model, sandbox, CPU and storage costs. Treat anyone who has a movie link as a viewer. Submit public code only.
+
 ## Run locally
 
-Use Bun 1.4.5, Node 24, Python 3.12, FFmpeg with libx264, ffprobe and DejaVu fonts. On Windows use WSL2. In an Ubuntu shell with Bun, Node and Python available, run the following from the repository root.
+Use Bun 1.4.5, Node 24, Python 3.12 and FFmpeg with libx264. WSL2 works on Windows. From the project root in Ubuntu, install the dependencies and a local voice.
 
 ```sh
 sudo apt-get install ffmpeg fonts-dejavu-core python3-venv
 python3 -m venv ~/.codyssey-voice
 source ~/.codyssey-voice/bin/activate
-python3 -m pip install piper-tts==1.9.2
-python3 -m piper.download_voices en_US-lessac-medium
 bun install --frozen-lockfile
+python3 -m pip install kokoro-onnx==0.6.1 onnx==1.24.0
+python3 scripts/voice_setup.py
 ```
 
-Put SUBQ_API_KEY and DAYTONA_API_KEY in .env.local on the server. GitHub Actions secrets apply to workflows only. Keep both keys out of browser code and chat. For a different Piper voice set PIPER_MODEL to its .onnx path and place the matching .onnx.json next to it. Set PYTHON if the interpreter is outside your shell path.
+The setup script verifies both downloads and exposes the model's phoneme durations in a local ONNX file. Set KOKORO_VOICE to an English voice name, such as af_heart or am_michael. For a lighter install, skip the last two lines and use Piper.
+
+```sh
+python3 -m pip install 'piper-tts[alignment]==1.9.2'
+python3 -m piper_tts.download_voices en_US-lessac-medium
+```
+
+Set PIPER_MODEL to an explicit ONNX path to select Piper when both are installed. The matching .onnx.json file belongs beside it. Set PYTHON if your interpreter is outside the shell path.
+
+Put SUBQ_API_KEY and DAYTONA_API_KEY in .env.local on the server. GitHub repository secrets are available only to authorized workflows. Keep both keys out of browser code and chat.
 
 ```sh
 bun run dev -H 127.0.0.1
 ```
 
-Open [the studio](http://127.0.0.1:3000/chat). For a production build use bun run build followed by bun run start -H 127.0.0.1 in the same environment.
+Open [the studio](http://127.0.0.1:3000/chat). For production run bun run build followed by bun run start -H 127.0.0.1. Keep scripts/narrate.py, the voice files and the Python environment accessible at runtime.
 
 ## Verify
 
-- Run bun run check for strict type checking, input handling, citation checks and the 200-line limit.
-- Run bun tests/sample.ts for a five-scene local rendering test with a fixed script. The output is .films/Codyssey-sample.mp4. Use the sample revision 98b7ea7 for the matching source files.
-- Run [Check provider connections](https://github.com/sundaram2021/Codyssey/actions/workflows/providers.yml) to test both secrets individually.
-- Run [Render a live Codyssey walkthrough](https://github.com/sundaram2021/Codyssey/actions/workflows/live.yml) to generate a short walkthrough of strings.Cut from golang/go using the repository secrets. Download Go-strings-Cut-studio from the run artifacts within seven days. This consumes provider credits.
+- Run bun run check for type checking and automated tests, including a real local Git fixture.
+- Run bun tests/sample.ts for an editor-written eight-passage walkthrough of the job queue. No provider keys are needed. The renderer writes the files under .films/Codyssey-sample.*. This sample cites the two matching source files at revision 19ecf66.
+- Run bun tests/cinema.ts to exercise the original visual vocabulary with synthetic inputs and a local voice.
+- Run [Codyssey documentary](https://github.com/sundaram2021/Codyssey/actions/workflows/documentary.yml) with a short natural-language request to produce an MP4, script and source index via the same pipeline as the studio. Leave the input empty for a walkthrough of how Codyssey checks citations. The workflow uses the repository secrets, consumes credits and stores the public-source results in Actions for seven days. Its 75-minute generation timeout suits short demos.
+- Run [Check provider connections](https://github.com/sundaram2021/Codyssey/actions/workflows/providers.yml) to test each provider. The separate [Go walkthrough](https://github.com/sundaram2021/Codyssey/actions/workflows/live.yml) exercises strings.Cut with Piper.
+- Run bash tests/burst.sh after a build. It tests admission and recovery for 100 HTTP requests using a delayed stub. To stress timing with repeated clips, pass two 1080p30 H.264 and PCM Matroska segments totaling 23–67 seconds to bun tests/long-media.ts.
 
-## How it works
+## How the film is made
 
-The two App Router pages are Server Components. The studio client streams activity over a POST request. The server creates an ephemeral Daytona sandbox and reads Git objects without executing project scripts. The orchestrator runs a history investigation and one to six source investigations concurrently using SubQ Savant. The director sets a central question, opening image, recurring guide and resolution. Each act gets a time budget, an incoming state and a handoff. Writers see the film plan, previous narration and assigned source lines. Reviewers check the script before a production designer matches camera changes to spoken phrases. The designer can only return typed shot instructions.
+1. Daytona reads a shallow clone without checkout. Git's batch reader ranks paths and file bodies against keywords in the request. Explicit paths restrict selection. A crop around a late match keeps the original line numbers.
+2. SubQ Savant 1.4 assigns one historian and up to six parallel source researchers. The director receives their reports and up to three million serialized bytes of original text, with cited files first. This provides a second view across research boundaries. It plans a worked example and a question to resolve.
+3. A writer and reviewer work through each chapter with the previous ending and numbered sources. The production designer sees the exact cited lines. Its output is a constrained set of camera cues. The renderer can show a layered structure, a handoff, parallel lanes, a decision, changes in variable values, indexed cells, occupied slots, a first-delimiter scan or highlighted source. These are explanatory diagrams of static code.
+4. A single voice process records the film. Sentence lengths come from the audio, and word boundaries use phoneme timing when available. If the spoken and written word counts differ, the renderer interpolates within that sentence. A preflight counts holds and frame rounding. An overrun can use up to 14% pitch-preserving tempo adjustment. A larger overrun stops before frame encoding.
+5. The canvas draws 30 frames per second and streams them to FFmpeg. A single timeline drives cuts, synthesized cues, chapters, source links and captions. Publication follows a full decode and checks for 1080p H.264, AAC, subtitles, track agreement and the 90-minute ceiling.
 
-Piper records narration. Sharp draws source and illustrated scenes. FFmpeg mixes the voice with synthesized cues and encodes the film. Download the timed script beside the MP4 for narration, visual direction, on-screen text, sound, source locations and cuts.
+## Coverage and limitations
 
-## Current limits
-
-- Public GitHub default branches only. Up to 40 commits, 30,000 history characters, 2,000 selected files and roughly 8 million source characters. Individual excerpts stop at 40,000 characters. Unsupported formats and large blobs are skipped. The chat shows coverage.
-- Static analysis can miss runtime behavior. Line validation checks existence, not semantic accuracy. Review claims before using a video for onboarding.
-- Each passage has one to five cuts. The renderer interprets those cuts with eleven built-in views including a terminal, source excerpt, city, press, queue, shelves, ledger, branch, route, first-delimiter scanner and value close-up. Written direction guides selection. It cannot generate arbitrary scenes. Timing within a passage is estimated from narration text and recorded duration. The illustrations explain static source and do not record execution.
-- Read [orchestration](lib/orchestrator.ts), [research, writing and review](lib/prompts.ts), and [typed agent contracts](lib/crew.ts). Run `bun tests/cinema.ts` to render a short synthetic fixture exercising all visual modes without provider credentials. It requires a configured local voice.
-- The planner estimates length. A film exceeding the 90 minute limit fails before publication. Final verification checks video dimensions, caption presence, audio and video duration agreement, and full decode.
-- For a targeted walkthrough include explicit paths in the request, for example `src/strings/strings.go` and `src/internal/stringslite/strings.go`. This restricts source selection to those prefixes.
+- Public default branches only. History is limited to 40 commits and 30,000 characters. Source selection scans up to 50,000 eligible blobs or 192 MB, skipping symlinks, generated directories, unsupported file types and blobs over 1 MB. Up to 2,000 files and eight million source characters reach the research stage. The status shows the selected count and revision. No guarantee of full coverage on a large monorepo.
+- A long file contributes one window of up to 38,000 characters, plus blank lines that preserve offsets. Windows starting beyond 38,000 lines are skipped. Use a specific path and symbol to narrow a request. The system checks that a cited line is present and nonempty. Reviewing the explanation still matters. Static analysis cannot establish what happened in a running system.
+- Up to 24 acts of 16 passages. A requested duration is a target. Available evidence and speech rate affect the final runtime. Timeouts and disk space can limit long productions.
 
 ## Anonymous operation
 
-There is no login, shared access key or database. Use a single long-running Node process with local disk and a streaming reverse proxy. Keep the tab open. Restarting loses in-memory work. Multiple replicas have independent limits and separate files. Anyone with a film URL can read it. New generation requests clean up movies and scripts older than 24 hours. Monitor disk space and remove abandoned temporary directories after a crash.
+Use one long-running Node process with local disk. The studio sends a POST with Prefer set to respond-async. It stores only the active random job ID in session storage, so the same tab can refresh or reconnect while a render runs. DELETE on the production URL cancels the job. Anyone with that job URL can check or stop it. Status records expire after a day or earlier under load. Restarting loses in-memory jobs. New jobs clean up published files older than 24 hours. Remove abandoned temporary directories after a crash.
 
-Per process, two jobs can run with 24 more waiting in FIFO order. Four provider requests and one media render can run at once. Overflow gets HTTP 429 and Retry-After. Each stream has a six-hour deadline including queue time. Cancellation stops queued work and active media commands. A running Daytona request may finish before cleanup.
+The original streaming API is still available by omitting the Prefer header. Keep its connection open. Each process allows two active jobs, 24 waiting jobs, four concurrent model calls and one media encode. Overflow returns HTTP 429 and Retry-After. Jobs have six hours including queue time. Cancellation stops queued work and active media commands. A running Daytona request can finish before cleanup. Multiple replicas have independent limits and files.
 
-For public hosting set per-client rate limits, request timeouts and provider spending caps at the edge. These process limits bound parallelism. They cannot prevent a single caller from submitting jobs continually.
-
-Run `bash tests/burst.sh` after a build. The HTTP test uses a delayed local provider stub for 100 concurrent requests and checks recovery. It does not measure real GPU, provider or encoder throughput.
+For public hosting set per-client quotas, timeouts and provider spending caps at the gateway. A process limit alone cannot prevent repeated submissions.
 
 ## Walkthrough-only controls
 

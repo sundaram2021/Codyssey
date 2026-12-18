@@ -35,7 +35,7 @@ jobs:
       - name: Generate and verify the walkthrough
         run: bun tests/documentary.ts
         env:
-          FILM_REQUEST: ${{ inputs.request }}
+          FILM_REQUEST: ${{ inputs.request || 'Explain buffered channels in https://github.com/golang/go using src/runtime/chan.go. Show a worked example to a Go developer in about three minutes, two chapters. An open channel of capacity two already holds A and B. What happens when a third goroutine does a blocking send of C with no receiver? Assume it parks before the receive begins. Show how the first receive takes A and makes room for C, then predict the next value. Track the actual buffer cells, indices and queue, distinguish ready from running, and show the decisive source for both operations.' }}
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
       - uses: actions/upload-artifact@v4
@@ -45,5 +45,7 @@ jobs:
             Codyssey.mp4
             Codyssey.txt
             Codyssey.json
+            Codyssey.vtt
+            Codyssey.jpg
           if-no-files-found: error
           retention-days: 7
