@@ -1,53 +1,59 @@
-name: Verify the full film and prepare the public preview
+name: Test public playback in Chrome
 on:
   push:
     branches: [studio/preview-build]
     paths: ['.github/workflows/preview-build.yml']
 permissions:
-  contents: write
-  actions: read
+  contents: read
 jobs:
-  preview:
-    if: github.repository == 'sundaram2021/Codyssey'
+  playback:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: media/walkthroughs
-      - uses: actions/download-artifact@v4
+          ref: 7503e35f72531fa831b75349ac42fa76005456ca
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
         with:
-          github-token: ${{ github.token }}
-          run-id: 50366193940
-          name: Codyssey-documentary
-          path: master
-      - name: Validate source film and render a compact copy
+          bun-version: 1.4.5
+      - name: Check seekable media, chapter selection and captions
         run: |
           set -eu
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
-          ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames:chapter=start_time,end_time:chapter_tags=title -of compact master/Codyssey.mp4
-          python3 - <<'PY'
-          import json
-          items=json.load(open("master/Codyssey.json"))
-          assert len(items)==97 and len(set(i["act"] for i in items))==12
-          assert all(i["repository"]=="golang/groupcache" and i["sha"]==items[0]["sha"] and i["end"]>i["start"] for i in items)
-          assert all(abs(i["end"]-j["start"])<0.001 for i,j in zip(items,items[1:]))
-          assert 1800<items[-1]["end"]<=5400
-          print("index verified", items[0]["sha"],items[-1]["end"],len(set(i["path"] for i in items)),len(set(i["narration"] for i in items)))
-          PY
-          ffmpeg -nostdin -v error -xerror -i master/Codyssey.mp4 -map 0:v:0 -map 0:a:0 -map 0:s:0 -map_chapters 0 -vf scale=1280:720:flags=lanczos -c:v libx264 -preset veryfast -crf 20 -maxrate 263k -bufsize 700k -pix_fmt yuv420p -c:a aac -b:a 96k -c:s copy -movflags +faststart examples/Groupcache.mp4
-          ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames -of compact examples/Groupcache.mp4
-          ffmpeg -nostdin -v error -xerror -i examples/Groupcache.mp4 -f null -
-          test "$(stat -c '%s' examples/Groupcache.mp4)" -lt 100000000
-          for ext in vtt jpg json; do cp "master/Codyssey.$ext" "examples/Groupcache.$ext"; done
-          git add -- examples/Groupcache.mp4 examples/Groupcache.jpg examples/Groupcache.vtt examples/Groupcache.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Include the smaller public groupcache preview and its timed source index"
-          git push origin HEAD:refs/heads/media/walkthroughs
-      - name: Check public sample URLs
-        run: |
-          for name in Go-channels Codyssey-sample Codyssey Groupcache; do
-            curl --fail --retry 3 --retry-all-errors -sSL -r 0-511 -o /dev/null -w '%{http_code} %{content_type} %{url_effective}\n' "https://raw.githubusercontent.com/sundaram2021/Codyssey/$(git rev-parse HEAD)/examples/$name.mp4"
-          done
+          bun install --frozen-lockfile
+          bun run build
+          npm install --prefix /tmp/preview playwright-core@1.56.1
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:3000/examples -o /dev/null
+          node <<'JS'
+          const { chromium }=require('/tmp/preview/node_modules/playwright-core')
+          ;(async()=>{
+            const browser=await chromium.launch({channel:"chrome",headless:true})
+            try{
+              const page=await browser.newPage({viewport:{width:412,height:915}})
+              page.on("pageerror",e=>console.log("page error",e.message))
+              page.on("requestfailed",r=>console.log("request failed",r.url().split("/").at(-1),r.failure().errorText))
+              await page.goto('http://127.0.0.1:3000/examples',{waitUntil:'domcontentloaded'})
+              const wait=async()=>{
+                await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1 || document.querySelector('video')?.error,null,{timeout:60000})
+                const info=await page.locator('video').evaluate(v=>[v.duration,v.error?.message,document.body.scrollWidth])
+                console.log('metadata',info)
+                if(!info[0]||info[1]||info[2]>412) throw Error("Player not ready")
+                await page.locator('video').evaluate(v=>v.textTracks[0].mode='hidden')
+                await page.waitForFunction(()=>document.querySelector('video').textTracks[0].cues?.length>0,null,{timeout:30000})
+                console.log('captions loaded')
+              }
+              await wait()
+              await page.locator('select').selectOption({index:9})
+              await page.waitForFunction(()=>{const v=document.querySelector('video');return v.currentTime>1461&&!v.seeking&&v.readyState>=2},null,{timeout:50000})
+              console.log('chapter jump passed')
+              for(let i=1;i<4;i++){
+                await page.locator("nav button").nth(i).click()
+                await page.waitForFunction(i=>document.querySelector("nav button:nth-of-type("+(i+1)+")").getAttribute("aria-pressed")==="true",i)
+                await wait()
+              }
+            }finally{ await browser.close() }
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
