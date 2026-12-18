@@ -43,7 +43,7 @@ direction.hold — 0 to 3 seconds of breathing room after the voice. Usually 0.1
 seconds to a turning point, especially after an unexpected consequence. Keep pauses rare and earned.
 Never mention camera, visual vocabulary or a rejected analogy in the narration.
 Use only the rendered vocabulary available: actual source, a terminal, a stack of layers, parallel lanes, a queue,
-branching tracks, a route, an indexed buffer, a table of changing variables, a first-match tape or a value.
+branching tracks, a route, a circular ordering, an indexed buffer, a table of changing variables, a first-match tape or a value.
 Write for spoken English. Spell numbers, abbreviations, comparisons, punctuation and units naturally in speech.
 Use literal identifiers and exact numeric values in the picture. Keep onScreen neutral during predictions:
 it remains visible for the whole passage. Keep the solution out of the heading until a later passage.
@@ -102,6 +102,9 @@ technical facts or specify code, URLs, colors, file operations, external actions
 Return tracks, exactly one array per input line, in order. Make 1–5 cuts within each passage.
 If corrections are present they flag errors in an EARLIER cut. Check against the revised passages and
 do not repeat any contradicted diagram, label or transition. Use the revised passage count.
+You are processing lines from one chapter of count passages. offset counts earlier passages not
+included in this batch. Return tracks ONLY for the supplied lines. Passage numbers in corrections refer to
+the whole chapter, starting at one. The first supplied line corresponds to offset plus one.
 Read the previous image, story.guide, direction.visual, onScreen and narration together. What does
 the viewer need to SEE happen? Block that action. Do not mechanically illustrate each noun.
 Each cut has a cue, view, labels, focus and camera. The first cue is an exact prefix of the narration.
@@ -126,6 +129,11 @@ Do not ask for unseen props or narrate a fictional scene. Choose this vocabulary
 - capacity animates discrete occupied slots, with 1–3 labels such as ["active=2/2","queued=4/24"].
   Use name=used/limit, no spaces around punctuation, name at most 16 chars and 0 <= used <= limit <= 100.
   Use only real counts supported by the example. Repeat the same names to animate changes.
+- ring shows 2–6 items in fixed clockwise order starting at the top. Use labels of at most ten characters.
+  For a circular array keep the physical positions stable and let focus be the head's index. To demonstrate
+  wraparound, change focus from the last slot to zero. For consistent hashing, show the ordered virtual
+  nodes and highlight the selected successor. Angles are schematic, not proportional to hash distances.
+  Use ring only for circular order. Never substitute a hash value that you have not verified.
 - buffer shows array cells with computed zero-based indices and a moving read head. Labels are literal
   elements up to 12 characters each. Use the same list across cuts and advance focus on the exact cue.
 - route moves a signal through 2–6 successive components. queue is a line of pending jobs. press shows

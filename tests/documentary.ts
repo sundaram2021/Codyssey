@@ -16,8 +16,11 @@ const request =
 
 let id: string | undefined
 try {
-  await produce(request, AbortSignal.timeout(75 * 60 * 1000), (event) => {
-    console.log(event.tool, event.state)
+  await produce(request, AbortSignal.timeout(335 * 60 * 1000), (event) => {
+    const progress = event.detail.match(
+      /^(?:\d+ chapters · target [\d.]+ min|Measured \d+ seconds across \d+ passages|Encoding \d+ of \d+|Revising \d+ disputed passages|\d+ of \d+ tracked paths selected)/,
+    )
+    console.log(event.tool, event.state, progress?.[0] ?? "")
     if (event.state === "ready") id = event.url?.split("/").pop()
   })
   if (!id) throw Error("No verified film")
@@ -26,7 +29,7 @@ try {
 } catch (error) {
   console.error(
     error instanceof Error &&
-      /^(SubQ HTTP \d+|SubQ returned an invalid result|Film exceeds 90 minutes|No verified film|Video encoder stopped)$/.test(
+      /^(SubQ HTTP \d+|SubQ returned an invalid result|Unresolved factual conflict|Film exceeds 90 minutes|No verified film|Video encoder stopped)$/.test(
         error.message,
       )
       ? error.message

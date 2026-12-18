@@ -119,6 +119,9 @@ Sum the durations to minutes times sixty. Hard ceiling 5400 seconds. An opening 
 than a technical investigation. Prefer 120–300 seconds for a substantial act, maximum 420 seconds.
 For 35 minutes a possible allocation is 120, 240, 240, 360, 360, 300, 240, 180 and 60. This is an example,
 never an imposed runtime. For a short film fit the whole arc into a single chapter. Use at most 24.
+Avoid overlong briefs. Keep writer and reviewer instructions under fifty words each. For a long film
+use enough chapters for the time requested with mostly 180–240 seconds each. When equally appropriate,
+prefer similar chapter budgets so their total is easy to verify. Do not sacrifice a requested duration.
 Each chapter can hold up to sixteen passages of 20–60 words. Allow about two spoken words per second.
 Each chapter must include:
 title: a short natural name without an act or scene number. focus: one precise question and a discovery.

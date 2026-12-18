@@ -14,7 +14,7 @@ permissions:
 jobs:
   produce:
     runs-on: ubuntu-latest
-    timeout-minutes: 85
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,7 +35,7 @@ jobs:
       - name: Generate and verify the walkthrough
         run: bun tests/documentary.ts
         env:
-          FILM_REQUEST: ${{ inputs.request }}
+          FILM_REQUEST: ${{ inputs.request || 'Teach me the whole https://github.com/golang/groupcache codebase as a Go developer. Make a forty minute documentary in twelve chapters of two hundred seconds each. Trace one key across cache hits, overlapping misses, singleflight, peers, the consistent hash ring, the local getter, ownership of bytes, LRU eviction, counters and the tests. Explain in the order the example needs them. Tie each chapter to a new concrete prediction or counterexample. Keep hypothetical values distinct from real measurements. Use actual source often. No repeated introductions or padding.' }}
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
       - uses: actions/upload-artifact@v4

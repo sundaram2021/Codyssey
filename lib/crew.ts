@@ -128,7 +128,35 @@ const designInput = z.strictObject({
   opening: cut.nullable(),
   finale: z.boolean(),
   corrections,
+  offset: z.int().nonnegative(),
+  count: z.int().positive(),
 })
-export function design(input: z.infer<typeof designInput>, signal: AbortSignal) {
-  return agent(designInput, storyboard(input.lines), prompt.designPrompt)(input, signal)
+// Short batches keep one mistimed cue from invalidating an entire act.
+// All batches still pass the same global concurrency gate and full chapter audit.
+export async function design(input: Omit<z.infer<typeof designInput>, "offset" | "count">, signal: AbortSignal) {
+  const stop = new AbortController()
+  const shared = AbortSignal.any([stop.signal, signal])
+  const count = input.lines.length
+  const size = Math.ceil(count / Math.ceil(count / 5))
+  const batches = Array.from({ length: Math.ceil(count / size) }, async (_, i) => {
+    const offset = i * size
+    const lines = input.lines.slice(offset, offset + size)
+    const payload = {
+      ...input,
+      lines,
+      offset,
+      count,
+      anchors: input.anchors.slice(offset, offset + size),
+      previous: offset ? input.lines[offset - 1].direction.visual : input.previous,
+      finale: input.finale && offset + size >= count,
+    }
+    return agent(designInput, storyboard(lines), prompt.designPrompt)(payload, shared)
+  })
+  try {
+    const results = await Promise.all(batches)
+    return { tracks: results.flatMap((r) => r.tracks) }
+  } catch (error) {
+    stop.abort()
+    throw error
+  }
 }

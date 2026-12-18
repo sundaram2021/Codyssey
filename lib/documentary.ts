@@ -23,6 +23,7 @@ export const cut = z.strictObject({
     "parallel",
     "capacity",
     "buffer",
+    "ring",
     "state",
     "city",
     "press",
@@ -92,6 +93,8 @@ export function storyboard(lines: Passage[]) {
           issue("capacity needs up to three name=used/limit rows, 0 <= used <= limit <= 100")
         if (c.view === "state" && c.labels.some((l) => !/^[^=]+=.+$/.test(l)))
           issue("state labels need name=value pairs")
+        if (c.view === "ring" && (c.labels.length < 2 || c.labels.some((l) => l.length > 10)))
+          issue("ring needs 2 to 6 entries with at most ten characters each")
         if (c.view === "buffer" && c.labels.some((l) => l.length > 12))
           issue("buffer cells hold at most twelve characters")
         if (c.focus >= c.labels.length) issue("focus must index labels from zero")

@@ -172,3 +172,16 @@ test("unresolved factual disputes stop before rendering", async () => {
     restore()
   }
 })
+
+import { design } from "../lib/crew"
+test("a long storyboard partitions the exact anchors, keeps cue order and returns to the opening once",async()=>{
+  const lines=Array(11).fill(shots[0])
+  const {requests,restore}=fake([4,4,3].map((n,i)=>({tracks:Array(n).fill([{...tracks[0][0],labels:["block "+i]}])})))
+  try{
+    const out=await design({lines,act:"A",story:{...story,guide:"folio"},previous:"",opening:null,finale:true,
+      anchors:lines.map((_,i)=>({path:"main.go",code:"return "+i}))},signal)
+    expect(out.tracks.map(c=>c[0].labels[0])).toEqual([0,0,0,0,1,1,1,1,2,2,2].map(i=>"block "+i))
+    expect(requests.map(r=>[r.offset,r.finale])).toEqual([[0,false],[4,false],[8,true]])
+    expect(requests[2].anchors).toEqual([8,9,10].map(i=>({path:"main.go",code:"return "+i})))
+  }finally{restore()}
+})

@@ -78,7 +78,7 @@ test("long films count all holds and frame rounding, trim small overruns, reject
 test("the production canvas draws every new view, and invalid visual data cannot reach it",()=>{
   const paint=studio()
   const schema=storyboard([passage])
-  for(const view of ["layers","parallel","source","split","state","terminal","route","buffer","tape","detail"] as const){
+  for(const view of ["layers","ring","parallel","source","split","state","terminal","route","buffer","tape","detail"] as const){
     const labels=view==="state"?["a=1","b=2"]:view==="tape"?["a:b",":"]:["A","B","C"]
     const cut={...cuts[0],view,labels}
     const {tracks}=schema.parse({tracks:[[cut]]})

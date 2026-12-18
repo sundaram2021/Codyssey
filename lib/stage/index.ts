@@ -1,3 +1,4 @@
+import { ring } from "./ring"
 import { capacityStudy } from "./capacity"
 import { state, buffer } from "./state"
 import { createCanvas } from "@napi-rs/canvas"
@@ -29,6 +30,7 @@ export function studio() {
       if (!source && c.camera === "follow") g.translate((0.5 - p) * 32, 0)
       if (source) code(g, p, c.view === "terminal", c.labels[c.focus])
       else if (c.view === "capacity") capacityStudy(g, c, p, before)
+      else if (c.view === "ring") ring(g, c, p, before)
       else if (c.view === "state") state(g, c, p, before)
       else if (c.view === "buffer") buffer(g, c, p, before)
       else if (c.view === "layers" || c.view === "shelves" || c.view === "city")
