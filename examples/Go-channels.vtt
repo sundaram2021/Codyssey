@@ -1,0 +1,265 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.039
+Here's a small puzzle from the Go runtime. Put
+
+2
+00:00:03.039 --> 00:00:05.514
+two letters into a channel that holds exactly
+
+3
+00:00:05.514 --> 00:00:08.611
+two. Take one out. Could that channel still be
+
+4
+00:00:08.611 --> 00:00:11.361
+full, even before the waiting sender gets to run
+
+5
+00:00:11.361 --> 00:00:11.867
+again?
+
+6
+00:00:13.783 --> 00:00:16.700
+Start with both indices at zero. Send the letter
+
+7
+00:00:16.700 --> 00:00:19.887
+A, then B goes into slot one. The write index
+
+8
+00:00:19.887 --> 00:00:22.794
+wraps back to zero. The read index hasn't moved
+
+9
+00:00:22.794 --> 00:00:25.774
+at all. Both point to the same cell. The count
+
+10
+00:00:25.774 --> 00:00:27.206
+tells us the ring is full.
+
+11
+00:00:28.283 --> 00:00:31.243
+Now a third goroutine tries to send C. It's a
+
+12
+00:00:31.243 --> 00:00:34.359
+blocking send, with no receiver waiting. Follow
+
+13
+00:00:34.359 --> 00:00:37.217
+the runtime into the send function. It takes the
+
+14
+00:00:37.217 --> 00:00:39.670
+channel lock, and checks that the channel is
+
+15
+00:00:39.670 --> 00:00:40.333
+still open.
+
+16
+00:00:41.383 --> 00:00:44.216
+A waiting receiver could take a value directly.
+
+17
+00:00:44.216 --> 00:00:47.369
+There isn't one. The other shortcut requires the
+
+18
+00:00:47.369 --> 00:00:50.403
+count to be smaller than the capacity. Two is
+
+19
+00:00:50.403 --> 00:00:53.027
+equal to two. Neither shortcut works.
+
+20
+00:00:54.083 --> 00:00:56.664
+There's no third slot hidden in the buffer. The
+
+21
+00:00:56.664 --> 00:00:59.635
+runtime prepares a waiting record. One field
+
+22
+00:00:59.635 --> 00:01:02.319
+points to the value the sender wants to send.
+
+23
+00:01:02.319 --> 00:01:05.170
+Another identifies the goroutine that will have
+
+24
+00:01:05.170 --> 00:01:05.863
+to wake up.
+
+25
+00:01:06.917 --> 00:01:09.583
+That record joins the send queue. Notice the
+
+26
+00:01:09.583 --> 00:01:12.215
+distinction. The queue holds a record for a
+
+27
+00:01:12.215 --> 00:01:15.113
+blocked send. The two actual buffer cells still
+
+28
+00:01:15.113 --> 00:01:16.334
+contain A and B.
+
+29
+00:01:17.417 --> 00:01:19.664
+Let's let the sender park before anything else
+
+30
+00:01:19.664 --> 00:01:22.533
+happens. The parking operation releases the
+
+31
+00:01:22.533 --> 00:01:25.694
+channel lock. For this example, nobody closes
+
+32
+00:01:25.694 --> 00:01:28.103
+the channel and no other sender steps in.
+
+33
+00:01:29.617 --> 00:01:32.318
+Now another goroutine arrives to receive a
+
+34
+00:01:32.318 --> 00:01:35.483
+letter. It takes the lock. Since the channel is
+
+35
+00:01:35.483 --> 00:01:38.167
+open, the runtime looks for a waiting sender
+
+36
+00:01:38.167 --> 00:01:41.221
+before it tries the ordinary buffered read. It
+
+37
+00:01:41.221 --> 00:01:42.271
+finds our record.
+
+38
+00:01:43.350 --> 00:01:46.147
+Here's the catch. We found a sender with C, but
+
+39
+00:01:46.147 --> 00:01:48.881
+A and B have been waiting longer. Which letter
+
+40
+00:01:48.881 --> 00:01:51.484
+should the receiver get? The answer lives in one
+
+41
+00:01:51.484 --> 00:01:53.586
+pointer. It points to the cell at the read
+
+42
+00:01:53.586 --> 00:01:54.843
+index, zero.
+
+43
+00:01:56.450 --> 00:01:59.173
+Because the receiver wants the value, the first
+
+44
+00:01:59.173 --> 00:02:01.873
+copy moves A from slot zero into the receiver's
+
+45
+00:02:01.873 --> 00:02:04.766
+destination. Keep your eye on that slot. The
+
+46
+00:02:04.766 --> 00:02:06.569
+read index hasn't changed yet.
+
+47
+00:02:07.650 --> 00:02:10.331
+The next copy goes the other way. It takes C
+
+48
+00:02:10.331 --> 00:02:13.021
+from the waiting sender and writes it into the
+
+49
+00:02:13.021 --> 00:02:16.937
+very same slot. One value out. One value in. The
+
+50
+00:02:16.937 --> 00:02:18.462
+count never had to change.
+
+51
+00:02:19.783 --> 00:02:22.660
+Now the read index moves to one. Go sets the
+
+52
+00:02:22.660 --> 00:02:25.758
+write index equal to it. Think about why. In a
+
+53
+00:02:25.758 --> 00:02:28.558
+full ring, the oldest cell is also the one the
+
+54
+00:02:28.558 --> 00:02:30.237
+next replacement will reuse.
+
+55
+00:02:31.317 --> 00:02:34.193
+Only after the copies does the runtime make the
+
+56
+00:02:34.193 --> 00:02:36.749
+parked sender runnable. That means the scheduler
+
+57
+00:02:36.749 --> 00:02:39.299
+can run it. There's no promise that it runs
+
+58
+00:02:39.299 --> 00:02:41.949
+immediately. And our buffer is already full.
+
+59
+00:02:43.017 --> 00:02:46.739
+Freeze the picture. Slot zero holds C. Slot one
+
+60
+00:02:46.739 --> 00:02:49.469
+holds B. If you receive again, what comes out
+
+61
+00:02:49.469 --> 00:02:50.017
+next?
+
+62
+00:02:52.750 --> 00:02:55.899
+It's B. There are no more waiting senders, so
+
+63
+00:02:55.899 --> 00:02:58.833
+this time Go takes the ordinary buffer path. It
+
+64
+00:02:58.833 --> 00:03:01.967
+reads slot one and wraps the index back to zero.
+
+65
+00:03:01.967 --> 00:03:05.340
+Now there's just C. The order in memory changed.
+
+66
+00:03:05.340 --> 00:03:07.445
+The order of delivery never did.

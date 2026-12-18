@@ -1,0 +1,141 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:03.039
+Imagine pressing play on a hundred requests at
+
+2
+00:00:03.039 --> 00:00:06.205
+once. Two start work. Twenty four more get a
+
+3
+00:00:06.205 --> 00:00:08.842
+place in line. What happens to request number
+
+4
+00:00:08.842 --> 00:00:09.659
+twenty seven?
+
+5
+00:00:10.817 --> 00:00:13.539
+Inside the code for Codyssey, the jobs gate
+
+6
+00:00:13.539 --> 00:00:16.204
+takes two numbers. The first limits how many
+
+7
+00:00:16.204 --> 00:00:18.897
+jobs can run. The second limits how many can
+
+8
+00:00:18.897 --> 00:00:21.981
+wait. Look a little further along that line. The
+
+9
+00:00:21.981 --> 00:00:23.778
+encoder has a gate of its own.
+
+10
+00:00:24.950 --> 00:00:28.140
+Now follow that next request into the gate. Both
+
+11
+00:00:28.140 --> 00:00:31.053
+workers are busy. The waiting count is already
+
+12
+00:00:31.053 --> 00:00:34.257
+equal to the backlog. Equal is enough. The gate
+
+13
+00:00:34.257 --> 00:00:36.889
+throws an error before it adds another entry.
+
+14
+00:00:38.050 --> 00:00:41.102
+Go back one request. Number twenty six did get
+
+15
+00:00:41.102 --> 00:00:43.681
+in. The gate stores a small entry with two
+
+16
+00:00:43.681 --> 00:00:46.653
+functions. One wakes the caller up. The other
+
+17
+00:00:46.653 --> 00:00:48.579
+removes it if the caller cancels.
+
+18
+00:00:49.750 --> 00:00:52.815
+Suppose the first four requests are named A, B,
+
+19
+00:00:52.815 --> 00:00:56.044
+C, and D. The first two are running. Now C
+
+20
+00:00:56.044 --> 00:00:59.104
+cancels. Its entry disappears from the waiting
+
+21
+00:00:59.104 --> 00:01:00.948
+set. Who gets the next slot?
+
+22
+00:01:02.117 --> 00:01:05.396
+Here is the twist. A fails. The cleanup still
+
+23
+00:01:05.396 --> 00:01:08.336
+runs, because it lives in a finally block. The
+
+24
+00:01:08.336 --> 00:01:11.013
+gate asks for the first remaining entry. That's
+
+25
+00:01:11.013 --> 00:01:14.151
+D. It removes that entry and wakes the caller.
+
+26
+00:01:15.317 --> 00:01:18.130
+Watch the active count. It never drops to one
+
+27
+00:01:18.130 --> 00:01:21.122
+during that handoff. The slot passes directly to
+
+28
+00:01:21.122 --> 00:01:24.077
+the next caller. Only an empty waiting set lets
+
+29
+00:01:24.077 --> 00:01:25.010
+the counter fall.
+
+30
+00:01:26.183 --> 00:01:29.550
+So, back to our hundred requests. In this test,
+
+31
+00:01:29.550 --> 00:01:32.373
+all of them arrive before a single job finishes.
+
+32
+00:01:32.373 --> 00:01:34.971
+Count the two running jobs and the twenty four
+
+33
+00:01:34.971 --> 00:01:37.906
+waiting. That leaves seventy four rejections.
+
+34
+00:01:37.906 --> 00:01:40.454
+Change the arrival times, and that answer can
+
+35
+00:01:40.454 --> 00:01:41.280
+change too.
