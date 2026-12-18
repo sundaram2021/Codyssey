@@ -1,0 +1,64 @@
+@import "tailwindcss";
+:root {
+  --background: #f8f7f2;
+  --foreground: #20201e;
+  --primary: #e45121;
+  --graphite: #343431;
+  --border: #cecec5;
+  --film-line: #99998e;
+  --paper: #fffefa;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "DM Sans Variable", sans-serif;
+}
+h1,
+h2 {
+  font-family: "Instrument Serif", serif;
+  letter-spacing: -0.045em;
+  line-height: 0.97;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button,
+a {
+  transition:
+    color 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+button:active,
+a:active {
+  transform: translateY(1px);
+}
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+::selection {
+  background: #f9d3c2;
+}
+.label {
+  font:
+    11px ui-monospace,
+    monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.film-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

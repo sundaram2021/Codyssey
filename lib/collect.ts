@@ -29,20 +29,24 @@ with open('/tmp/catalog.json','w') as f:
         history=git('log','-40','--format=%h %s','--stat')[:30000]),f)
 `
 export async function collect(repo: string, log: Log) {
-  if (repository("github.com/"+repo)!==repo) throw Error("Invalid repository")
-  log("Daytona","Opening an ephemeral sandbox")
-  const client = new Daytona({apiKey:process.env.DAYTONA_API_KEY})
-  const box = await client.create({ephemeral:true,autoStopInterval:10})
+  if (repository("github.com/" + repo) !== repo) throw Error("Invalid repository")
+  log("Daytona", "Opening an ephemeral sandbox")
+  const client = new Daytona({ apiKey: process.env.DAYTONA_API_KEY })
+  const box = await client.create({ ephemeral: true, autoStopInterval: 10 })
   try {
-    log("Daytona","Sandbox ready","done")
-    log("Git","Reading "+repo+" and its recent history")
-    const cmd = "GIT_TERMINAL_PROMPT=0 git clone -q --no-checkout --depth 40 https://github.com/"+repo+
-      ".git /tmp/source && cd /tmp/source && python3 - <<'PY'\n"+scan+"\nPY"
-    const result = await box.process.executeCommand(cmd,undefined,undefined,240)
-    if (result.exitCode!==0) throw Error("Could not read this public repository")
+    log("Daytona", "Sandbox ready", "done")
+    log("Git", "Reading " + repo + " and its recent history")
+    const cmd =
+      "GIT_TERMINAL_PROMPT=0 git clone -q --no-checkout --depth 40 https://github.com/" +
+      repo +
+      ".git /tmp/source && cd /tmp/source && python3 - <<'PY'\n" +
+      scan +
+      "\nPY"
+    const result = await box.process.executeCommand(cmd, undefined, undefined, 240)
+    if (result.exitCode !== 0) throw Error("Could not read this public repository")
     const raw = await box.fs.downloadFile("/tmp/catalog.json")
     const data = snapshot.parse(JSON.parse(raw.toString("utf8")))
-    log("Git",data.files.length+" of "+data.total+" files selected · "+data.sha.slice(0,8),"done")
+    log("Git", data.files.length + " of " + data.total + " files selected · " + data.sha.slice(0, 8), "done")
     return data
   } finally {
     await client.delete(box)

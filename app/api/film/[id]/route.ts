@@ -1,0 +1,27 @@
+import { z } from "zod"
+import { stat } from "node:fs/promises"
+import { createReadStream } from "node:fs"
+import { Readable } from "node:stream"
+import { storage } from "../../../../lib/render"
+
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  if (!z.uuid().safeParse(id).success) return new Response(null, { status: 404 })
+  const file = storage + "/" + id + ".mp4"
+  const info = await stat(file).catch(() => null)
+  if (!info) return new Response(null, { status: 404 })
+  const range = req.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/)
+  const start = Number(range?.[1] || 0)
+  const end = Math.min(info.size - 1, Number(range?.[2] || info.size - 1))
+  if (start > end)
+    return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + info.size } })
+  const headers = new Headers({
+    "Content-Type": "video/mp4",
+    "Content-Length": String(end - start + 1),
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "private, no-store",
+  })
+  if (range) headers.set("Content-Range", "bytes " + start + "-" + end + "/" + info.size)
+  const body = Readable.toWeb(createReadStream(file, { start, end })) as unknown as ReadableStream
+  return new Response(body, { headers, status: range ? 206 : 200 })
+}
