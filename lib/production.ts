@@ -21,7 +21,7 @@ export async function run(message: string, signal: AbortSignal, emit: Listener) 
     )
   } catch (e) {
     const safe =
-      /^(Missing voice|Film exceeds 90 minutes|Focus too long|Insufficient disk|SubQ HTTP \d+|Source reference did not resolve|Could not read this public repository)$/
+      /^(Unresolved factual conflict|Missing voice|Film exceeds 90 minutes|Focus too long|Insufficient disk|SubQ HTTP \d+|Source reference did not resolve|Could not read this public repository)$/
     const detail =
       e instanceof PolicyError
         ? e.message

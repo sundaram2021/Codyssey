@@ -1,3 +1,4 @@
+import { corrections } from "./audit"
 import { z } from "zod"
 import { agent } from "./model"
 import { story, screenplay, storyboard, passage, cut } from "./documentary"
@@ -110,7 +111,7 @@ export function chapterScript(input: z.infer<typeof brief>) {
     }
   })
 }
-const revision = brief.extend({ draft: script })
+const revision = brief.extend({ draft: script, corrections })
 export function write(input: z.infer<typeof brief>, signal: AbortSignal) {
   return agent(brief, chapterScript(input), prompt.writerPrompt)(input, signal)
 }
@@ -126,6 +127,7 @@ const designInput = z.strictObject({
   previous: z.string().max(420),
   opening: cut.nullable(),
   finale: z.boolean(),
+  corrections,
 })
 export function design(input: z.infer<typeof designInput>, signal: AbortSignal) {
   return agent(designInput, storyboard(input.lines), prompt.designPrompt)(input, signal)

@@ -1,3 +1,4 @@
+import { audit } from "./audit"
 import { evidence } from "./evidence"
 import { cleanEvidence, checkText } from "./policy"
 import { approveChapter } from "./moderation"
@@ -114,44 +115,59 @@ export async function direct(
       sources,
     }
     log(role, "Writing chapter " + (index + 1))
-    const draft = await write(brief, signal)
+    let draft = await write(brief, signal)
     log(role, draft.shots.length + " scenes written", "done")
     const reviewer = "Reviewer " + (index + 1)
     log(reviewer, "Checking source references and safety")
-    const final = await review({ ...brief, draft }, signal)
-    validateShots(final.shots, data, ids)
-    log("Production designer", "Blocking the action and matching cuts to the voice")
-    const { tracks } = await design(
-      {
-        story: plan.story,
-        act: chapter.title,
-        lines: final.shots,
-        anchors: final.shots.map((s) => ({
-          path: data.files[s.file].path,
-          code: data.files[s.file].text.split("\n")[s.line - 1],
-        })),
-        opening: result[0]?.production?.cuts[0] ?? null,
-        finale: index === total - 1,
-        previous: result.at(-1)?.production?.direction.visual ?? "",
-      },
-      signal,
-    )
-    if (!tracks.flat().some((c) => c.view === "source" || c.view === "terminal")) {
-      // Keep the strongest available anchor on screen at least once per act.
-      const i = final.shots.findIndex((s) => !data.files[s.file].path.endsWith(".md"))
-      const j = Math.max(0, i)
-      tracks[j][0] = { ...tracks[j][0], view: "source", camera: "still", labels: ["source"], focus: 0 }
+    let corrections: Awaited<ReturnType<typeof audit>> | undefined
+    for (let round = 0; round < 3; round++) {
+      const final = await review({ ...brief, draft, corrections }, signal)
+      validateShots(final.shots, data, ids)
+      log("Production designer", "Blocking the action and matching cuts to the voice")
+      const { tracks } = await design(
+        {
+          story: plan.story,
+          act: chapter.title,
+          lines: final.shots,
+          corrections,
+          anchors: final.shots.map((s) => ({
+            path: data.files[s.file].path,
+            code: data.files[s.file].text.split("\n")[s.line - 1],
+          })),
+          opening: result[0]?.production?.cuts[0] ?? null,
+          finale: index === total - 1,
+          previous: result.at(-1)?.production?.direction.visual ?? "",
+        },
+        signal,
+      )
+      if (!tracks.flat().some((c) => c.view === "source" || c.view === "terminal")) {
+        // Keep the strongest available anchor on screen at least once per act.
+        const i = final.shots.findIndex((s) => !data.files[s.file].path.endsWith(".md"))
+        const j = Math.max(0, i)
+        tracks[j][0] = { ...tracks[j][0], view: "source", camera: "still", labels: ["source"], focus: 0 }
+      }
+      const ready = final.shots.map(({ direction, ...s }, i) =>
+        shot.parse({
+          ...s,
+          production: { story: plan.story, act: chapter.title, direction, cuts: tracks[i] },
+        }),
+      )
+      log("Production designer", tracks.flat().length + " camera cues matched", "done")
+      const checker = "Fact check " + (index + 1)
+      log(checker, "Tracing branch outcomes and on-screen values")
+      corrections = await audit({ sources, previous: brief.previous, scenes: ready }, signal)
+      if (corrections.length) {
+        if (round === 2) throw Error("Unresolved factual conflict")
+        log(checker, "Revising " + corrections.length + " disputed passages")
+        draft = final
+        continue
+      }
+      log(checker, "Reviewed " + ready.length + " passages against numbered sources", "done")
+      await approveChapter(message, ready, data, signal)
+      result.push(...ready)
+      log(reviewer, "Source ranges verified", "done")
+      break
     }
-    const ready = final.shots.map(({ direction, ...s }, i) =>
-      shot.parse({
-        ...s,
-        production: { story: plan.story, act: chapter.title, direction, cuts: tracks[i] },
-      }),
-    )
-    log("Production designer", tracks.flat().length + " camera cues matched", "done")
-    await approveChapter(message, ready, data, signal)
-    result.push(...ready)
-    log(reviewer, "Source ranges verified", "done")
   }
   return z.array(shot).min(1).max(384).parse(result)
 }

@@ -158,3 +158,13 @@ test("video, transcript and cues share the same rounded frame boundaries",()=>{
   expect(take.frames).toBe(Math.ceil((5.219+0.7+direction.hold)*30))
   expect(take.length*30).toBeCloseTo(take.frames)
 })
+
+import { excerpt } from "../lib/frame"
+test("wrapped statements preserve source characters and keep identifiers intact",()=>{
+  const code="  return { jobs: new Gate(2, 24), ai: new Gate(4, 16), media: new Gate(1, 3) }"
+  const wrap=(s:string)=>excerpt("before\n".repeat(5)+s+"\nafter".repeat(7),6).filter(r=>r.active)
+  expect(wrap(code).some(r=>r.code.includes("media"))).toBeTrue()
+  for(const text of [code,"a".repeat(264),(" ".repeat(40)+"x").repeat(6),"🔬".repeat(130)]){
+    expect(wrap(text).map(r=>r.code).join("")).toBe(text)
+  }
+})

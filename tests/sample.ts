@@ -95,5 +95,5 @@ scene(c,1,"toHaveLength(74)","Back to the hundred",
     ["Change the arrival","split",["Next arrival","Slot available","Backlog full"]],
   ])
 const id=await render(data,shots,console.log,new AbortController().signal,"sundaram2021/Codyssey")
-for(const ext of ["mp4","txt","json","vtt"])await copyFile(storage+"/"+id+"."+ext,storage+"/Codyssey-sample."+ext)
+for(const ext of ["mp4","txt","json","vtt","jpg"])await copyFile(storage+"/"+id+"."+ext,storage+"/Codyssey-sample."+ext)
 console.log(id)

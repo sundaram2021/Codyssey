@@ -26,6 +26,7 @@ const story = {
   resolution: "Two",
 }
 const tracks = [[{ cue: "The function", view: "terminal", camera: "still", labels: ["return 2"], focus: 0 }]]
+const checked = { checks: [{ file: 0, line: 1, expression: "return 2", expected: "Returns two", correction: "" }] }
 const chapter = {
   seconds: 5,
   arrival: "A call",
@@ -68,6 +69,7 @@ test("orchestrator scopes evidence and sends writer and reviewer their briefs", 
     { shots },
     { shots },
     { tracks },
+    checked,
     { decision: "allow" },
   ])
   try {
@@ -79,7 +81,7 @@ test("orchestrator scopes evidence and sends writer and reviewer their briefs", 
     expect(requests[3]).toMatchObject({ reports: [{ id: 0 }, { id: 1 }] })
     expect(requests[4]).toMatchObject({ chapter, position: 1, story, words: 10, covered: [] })
     expect(requests[6]).toMatchObject({ story, lines: shots })
-    expect(requests[7]).toMatchObject({ scenes: [{ scene: { production: { cuts: tracks[0] } } }] })
+    expect(requests[8]).toMatchObject({ scenes: [{ scene: { production: { cuts: tracks[0] } } }] })
     expect(requests[5]).toMatchObject({ chapter, draft: { shots } })
   } finally {
     restore()
@@ -114,6 +116,7 @@ test("missing visual direction and an invalid line are repaired before publicati
     { shots: [{ ...shots[0], line: 99 }] },
     { shots },
     { tracks },
+    checked,
     { decision: "allow" },
   ])
   try {
@@ -122,7 +125,49 @@ test("missing visual direction and an invalid line are repaired before publicati
     ])
     expect(requests[1]).toMatchObject(brief)
     expect(requests[4].repository).toBe("example/project")
-    expect(requests).toHaveLength(10)
+    expect(requests).toHaveLength(11)
+  } finally {
+    restore()
+  }
+})
+
+const disputed = {
+  checks: [{ ...checked.checks[0], correction: "Execution stops at return. Remove the next operation." }],
+}
+const committee = [
+  manifest,
+  { facts: [], files: [], gaps: [] },
+  { facts: ["returns two"], files: [0], gaps: [] },
+  { minutes: 5 / 60, story, chapters: [chapter] },
+  { shots },
+]
+test("the independent check sees the pictures, rejects invented evidence and rechecks corrected passages", async () => {
+  const { requests, restore } = fake([
+    ...committee,
+    { shots },
+    { tracks },
+    { checks: [{ ...checked.checks[0], expression: "return 3" }] },
+    disputed,
+    { shots },
+    { tracks },
+    checked,
+    { decision: "allow" },
+  ])
+  try {
+    await direct(data, "Explain this", () => {}, signal)
+    expect(requests[7]).toMatchObject({ scenes: [{ cuts: tracks[0] }] })
+    expect(JSON.stringify(requests[7])).not.toContain("resolution")
+    expect(requests[9]).toMatchObject({ corrections: [{ passage: 1, correction: disputed.checks[0].correction }] })
+    expect(requests[10]).toHaveProperty("corrections")
+    expect(requests).toHaveLength(13)
+  } finally {
+    restore()
+  }
+})
+test("unresolved factual disputes stop before rendering", async () => {
+  const { restore } = fake([...committee, ...Array(3).fill([{ shots }, { tracks }, disputed]).flat()])
+  try {
+    await expect(direct(data, "Explain this", () => {}, signal)).rejects.toThrow("Unresolved factual conflict")
   } finally {
     restore()
   }

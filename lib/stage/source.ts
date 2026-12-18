@@ -3,7 +3,11 @@ import { excerpt } from "../frame"
 
 export function page(text: string, line: number) {
   const rows = excerpt(text, line)
-  const start = Math.max(0, Math.min(rows.length - 8, rows.findIndex((r) => r.active) - 2))
+  const selected = rows.filter((r) => r.active)
+  const start = Math.max(
+    0,
+    Math.min(rows.length - 8, rows.findIndex((r) => r.active) - Math.min(2, 8 - selected.length)),
+  )
   const shown = rows.slice(start, start + 8)
   const first = shown.findIndex((r) => r.active)
   const last = shown.findLastIndex((r) => r.active)

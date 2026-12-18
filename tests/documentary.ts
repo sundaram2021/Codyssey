@@ -9,7 +9,7 @@ const request =
     "Walk me through https://github.com/sundaram2021/Codyssey as a developer.",
     "Make one chapter of about two minutes with eight passages. Follow a source citation from a draft to the screen.",
     "Start with a writer proposing line ninety nine in a one-line file. Can that ever appear in the video?",
-    "Work through the actual validation and retry code. Contrast a corrected second draft with repeated invalid replies.",
+    "Work through the actual validation and retry code. Compare two independent runs, one corrected on the second attempt and one with all three attempts invalid. Show where the function returns.",
     "Show the changing line and attempt as a state table, then cut to the decisive source lines.",
     "Explain what a valid line still cannot prove. Keep the language conversational. Use literal values on screen.",
   ].join(" ")
