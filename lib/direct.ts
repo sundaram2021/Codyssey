@@ -1,5 +1,5 @@
 import { audit } from "./audit"
-import { evidence } from "./evidence"
+import { reconcile } from "./evidence"
 import { cleanEvidence, checkText } from "./policy"
 import { approveChapter } from "./moderation"
 import { z } from "zod"
@@ -75,9 +75,10 @@ export async function direct(
   })
   log("Director", "Reconciling evidence and planning chapters")
   const cited = new Set(reports.flatMap((report) => report.files))
-  const originals = evidence(data, cited)
-  log("Director", "Cross-checking handoffs against " + originals.length + " source files")
-  const plan = await planFilm({ repository, message, dispatch, reports, originals }, signal)
+  const plan = await reconcile(data, cited, (originals) => {
+    log("Director", "Cross-checking handoffs against " + originals.length + " source files")
+    return planFilm({ repository, message, dispatch, reports, originals }, signal)
+  })
   if (plan.chapters.some((c) => c.files.some((file) => !cited.has(file)))) throw Error("Unreported film source")
   const total = plan.chapters.length
   const route = plan.chapters.map(({ title, arrival, departure }) => ({ title, arrival, departure }))
@@ -94,7 +95,7 @@ export async function direct(
         path: f.path,
         text: f.text
           .split("\n")
-          .map((s, n) => n + 1 + " " + s)
+          .map((s, n) => (s.trim() ? n + 1 + " " + s : ""))
           .join("\n"),
       }
     })

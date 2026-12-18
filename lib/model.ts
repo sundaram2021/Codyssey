@@ -3,6 +3,14 @@ import { z } from "zod"
 import { setTimeout as delay } from "node:timers/promises"
 import { capacity } from "./gate"
 
+export class ContextLimit extends Error {}
+export function retryDelay(value: string | null, now = Date.now()) {
+  if (!value) return 0
+  const seconds = Number(value)
+  const wait = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - now
+  return Number.isFinite(wait) ? Math.max(0, Math.min(wait, 120000)) : 0
+}
+
 const wire = z.strictObject({
   model: z.literal("subq-savant-1.4"),
   messages: z.array(z.strictObject({ role: z.enum(["system", "user"]), content: z.string().min(1) })).max(5),
@@ -39,6 +47,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
       { role: "user", content: JSON.stringify(parsed) },
     ]
     for (let attempt = 0; attempt < 3; attempt++) {
+      let backoff = 0
       const body = wire.parse({ messages, model: "subq-savant-1.4", reasoning_effort: "low", max_tokens: 32000 })
       const result = await capacity.ai
         .run(signal, async () => {
@@ -50,7 +59,12 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
             signal: AbortSignal.any([signal, AbortSignal.timeout(600000)]),
           })
           if (!res.ok) {
-            await res.body?.cancel()
+            if (res.status === 400) {
+              const failure = await res.json().catch(() => null)
+              if (failure?.error?.code === "context_length_exceeded") throw new ContextLimit("SubQ context exceeded")
+            } else await res.body?.cancel()
+            if (res.status === 413) throw new ContextLimit("SubQ request too large")
+            backoff = retryDelay(res.headers.get("retry-after"))
             if ((res.status === 429 || res.status >= 500) && attempt < 2) return null
             throw Error("SubQ HTTP " + res.status)
           }
@@ -77,7 +91,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
           throw e
         })
       if (result === null) {
-        await delay(2000 * 2 ** attempt + Math.random() * 500, undefined, { signal })
+        await delay(Math.max(backoff, 2000 * 2 ** attempt) + Math.random() * 500, undefined, { signal })
         continue
       }
       try {
