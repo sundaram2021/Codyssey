@@ -42,7 +42,7 @@ export async function produce(raw: string, signal: AbortSignal, emit: (a: Activi
   })
   await expire(storage)
   const data = await collect(repo, log, targets(message), signal)
-  const shots = await direct(data, message, log, signal)
+  const shots = await direct(data, message, log, signal, repo)
   const id = await render(data, shots, log, signal)
   emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })
 }

@@ -90,7 +90,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
         if (!(e instanceof SyntaxError || e instanceof z.ZodError)) throw e
         const fields =
           e instanceof z.ZodError
-            ? e.issues.slice(0, 5).map((i) => i.path.join(".") + " " + i.code)
+            ? e.issues.slice(0, 5).map((i) => i.path.join(".") + " " + (i.code === "custom" ? i.message : i.code))
             : ["JSON syntax"]
         console.warn("SubQ output", fields)
         messages.push({ role: "user", content: "Regenerate valid JSON. Fix " + fields.join(", ") })

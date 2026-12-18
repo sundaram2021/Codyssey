@@ -11,10 +11,7 @@ const data = {
 const signal = new AbortController().signal
 const shots = [
   {
-    diagram: {
-      kind: "trace" as const,
-      steps: ["The", "function", "returns"].map((cue) => ({ label: cue, value: "two", cue })),
-    },
+    visual: "opening" as const,
     file: 0,
     line: 1,
     title: "The return value",
@@ -28,9 +25,10 @@ const chapter = {
   writer: "Explain two",
   reviewer: "Check two",
 }
+const brief = { scope: "assigned materials", evidence: "line or commit", challenge: "verify result" }
 const assignments = [
-  { id: 0, instruction: "Identify history" },
-  { id: 1, instruction: "Trace the return value" },
+  { id: 0, instruction: "Identify history", ...brief },
+  { id: 1, instruction: "Trace the return value", ...brief },
 ]
 const manifest = { example: "Call a function", goal: "Predict its result", assignments }
 const input = z.object({ messages: z.array(z.object({ content: z.string() })) })
@@ -64,6 +62,7 @@ test("orchestrator scopes evidence and sends writer and reviewer their briefs", 
     expect(await direct(data, "Explain this", () => {}, signal)).toEqual(shots)
     expect(requests[1]).toMatchObject({ files: [], history: data.history, instruction: "Identify history" })
     expect(requests[2]).toMatchObject({ history: "", instruction: "Trace the return value" })
+    expect(requests[3]).toMatchObject({ reports: [{ id: 0 }, { id: 1 }] })
     expect(requests[4]).toMatchObject({ chapter, position: 1 })
     expect(requests[5]).toMatchObject({ chapter, draft: { shots } })
   } finally {
@@ -83,6 +82,28 @@ test("invalid model output gets a bounded retry", async () => {
   try {
     await expect(direct(data, "Explain this", () => {}, signal)).rejects.toThrow("Incomplete crew assignment")
     expect(requests).toHaveLength(2)
+  } finally {
+    restore()
+  }
+})
+
+test("missing opening and an invalid line are repaired before publication", async () => {
+  const { requests, restore } = fake([
+    manifest,
+    { facts: [], files: [], gaps: ["missing"] },
+    { facts: ["returns 2"], files: [0], gaps: [] },
+    { minutes: 1, chapters: [chapter] },
+    { shots: [{...shots[0], visual:"source"}] },
+    { shots },
+    { shots: [{...shots[0], line:99}] },
+    { shots },
+    { decision: "allow" },
+  ])
+  try {
+    expect(await direct(data, "Explain this", () => {}, signal, "example/project")).toEqual(shots)
+    expect(requests[1]).toMatchObject(brief)
+    expect(requests[4].repository).toBe("example/project")
+    expect(requests).toHaveLength(9)
   } finally {
     restore()
   }

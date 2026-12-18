@@ -31,7 +31,7 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
           signal.throwIfAborted()
           const disk = await statfs(cwd)
           if (disk.bavail * disk.bsize < 1024 ** 3) throw Error("Insufficient disk")
-          const tool = "Scene " + (i + 1) + " / " + shots.length
+          const tool = "Renderer"
           log(tool, "Piper · " + s.title)
           await media(
             { tool: "piper", args: ["-m", model, "-f", "voice.wav", "--", s.narration], cwd, timeout: 120000 },
@@ -51,14 +51,6 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
                 "-v",
                 "error",
                 "-y",
-                "-loop",
-                "1",
-                "-framerate",
-                "30",
-                "-i",
-                "frame.png",
-                "-i",
-                "voice.wav",
                 ...layers,
                 "-af",
                 "aresample=48000,adelay=250:all=1,apad",

@@ -43,6 +43,7 @@ export const diagram = z.strictObject({
     .length(3),
 })
 export const shot = z.strictObject({
+  visual: z.enum(["opening", "source", "architecture", "trace", "fork", "history"]).optional(),
   diagram: diagram.optional(),
   file: z.number().int().nonnegative(),
   line: z.number().int().positive(),

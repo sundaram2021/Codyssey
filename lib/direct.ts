@@ -33,7 +33,7 @@ export function partition(data: Snapshot) {
   ]
 }
 
-export async function direct(input: Snapshot, query: string, log: Log, parent: AbortSignal) {
+export async function direct(input: Snapshot, query: string, log: Log, parent: AbortSignal, repository = "this repository") {
   const { data, message } = z
     .strictObject({ data: snapshot, message: z.string().min(1).max(4000) })
     .parse({ data: cleanEvidence(input), message: query })
@@ -43,27 +43,29 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
   const signal = AbortSignal.any([parent, stop.signal])
   log("Orchestrator", "Assigning investigations across " + tasks.length + " workers")
   const workers = tasks.map((t, id) => ({ id, role: t.role, paths: t.files.map((f) => f.path) }))
-  const dispatch = await assign({ message, workers }, signal)
+  const dispatch = await assign({ repository, message, workers }, signal)
   const { example, goal, assignments } = dispatch
   if (assignments.length !== tasks.length || !workers.every((w) => assignments.some((a) => a.id === w.id)))
     throw Error("Incomplete crew assignment")
   log("Orchestrator", "Assigned " + tasks.length + " scoped investigations", "done")
   const reports = await Promise.all(
     tasks.map(async (t, id) => {
-      const instruction = assignments.find((a) => a.id === id)!.instruction
+      const { instruction, scope, evidence, challenge } = assignments.find((a) => a.id === id)!
       log(t.role, t.files.length ? "Reading " + t.files.length + " source files" : "Checking recent commits")
-      const report = await investigate({ ...t, instruction, message, example, goal }, signal)
+      const report = await investigate({ ...t, repository, instruction, scope, evidence, challenge, message, example, goal }, signal)
       const ids = new Set(t.files.map((f) => f.file))
       if (report.files.some((n) => !ids.has(n))) throw Error("Unknown research file")
       log(t.role, report.facts.length + " findings · " + report.gaps.length + " gaps", "done")
-      return report
+      return { ...report, id }
     }),
   ).catch((e) => {
     stop.abort()
     throw e
   })
   log("Director", "Reconciling evidence and planning chapters")
-  const plan = await planFilm({ message, dispatch, reports }, signal)
+  const plan = await planFilm({ repository, message, dispatch, reports }, signal)
+  const cited = new Set(reports.flatMap(report => report.files))
+  if (plan.chapters.some(c => c.files.some(file => !cited.has(file)))) throw Error("Unreported film source")
   const total = plan.chapters.length
   log("Director", total + " chapters · target " + plan.minutes + " min", "done")
   const result: Shot[] = []
@@ -83,6 +85,7 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
       }
     })
     const brief = {
+      repository,
       message,
       goal,
       example,

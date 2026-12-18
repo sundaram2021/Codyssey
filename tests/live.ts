@@ -19,7 +19,7 @@ async function run() {
     signal,
   )
   console.log("Pinned Go revision", data.sha)
-  const shots = await direct(data, topic, log, signal)
+  const shots = await direct(data, topic, log, signal, "golang/go")
   if (shots.length > 10) throw Error("Sample too large")
   const id = await render(data, shots, log, signal)
   const path = storage + "/" + id + ".mp4"
