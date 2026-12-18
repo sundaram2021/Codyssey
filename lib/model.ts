@@ -5,7 +5,8 @@ import { capacity } from "./gate"
 const wire = z.strictObject({
   model: z.literal("subq-savant-1.4"),
   messages: z.array(z.strictObject({ role: z.enum(["system", "user"]), content: z.string().min(1) })).max(5),
-  max_tokens: z.literal(16000),
+  reasoning_effort: z.literal("low"),
+  max_tokens: z.literal(32000),
 })
 const response = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string().max(500000) }) })).min(1),
@@ -23,7 +24,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
       { role: "user", content: JSON.stringify(parsed) },
     ]
     for (let attempt = 0; attempt < 3; attempt++) {
-      const body = wire.parse({ messages, model: "subq-savant-1.4", max_tokens: 16000 })
+      const body = wire.parse({ messages, model: "subq-savant-1.4", reasoning_effort: "low", max_tokens: 32000 })
       const result = await capacity.ai
         .run(signal, async () => {
           const res = await fetch("https://api.subq.ai/v1/chat/completions", {
@@ -37,7 +38,15 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
             if ((res.status === 429 || res.status >= 500) && attempt < 2) return null
             throw Error("SubQ HTTP " + res.status)
           }
-          return response.parse(await res.json()).choices[0].message.content
+          const decoded = response.safeParse(await res.json())
+          if (!decoded.success) {
+            console.warn(
+              "SubQ envelope",
+              decoded.error.issues.map((i) => [i.path, i.code]),
+            )
+            throw decoded.error
+          }
+          return decoded.data.choices[0].message.content
         })
         .catch((e) => {
           if (
@@ -62,6 +71,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(input: I, output
           e instanceof z.ZodError
             ? e.issues.slice(0, 5).map((i) => i.path.join(".") + " " + i.code)
             : ["JSON syntax"]
+        console.warn("SubQ output", fields)
         messages.push({ role: "user", content: "Regenerate valid JSON. Fix " + fields.join(", ") })
       }
     }

@@ -1,3 +1,4 @@
+import { z } from "zod"
 import { collect } from "../lib/collect"
 import { direct } from "../lib/direct"
 import { render, storage, duration } from "../lib/render"
@@ -13,6 +14,7 @@ async function run() {
     ["src/strings/strings.go", "src/internal/stringslite/strings.go"],
     signal,
   )
+  console.log("Pinned Go revision", data.sha)
   const shots = await direct(
     data,
     "Make one 90 second chapter, 6 scenes and about 180 words. Teach Go strings.Cut using a concrete example host:port:extra split on colon. Show the public wrapper, internal helper, first-match index, slicing, absent delimiter and the empty separator case. End on a prediction: distinguish an empty suffix from a missing delimiter using the boolean. Cite precise Go lines and say punctuation naturally.",
@@ -26,6 +28,7 @@ async function run() {
   await copyFile(path, "Go-strings-Cut.mp4")
 }
 run().catch((e) => {
+  if (e instanceof z.ZodError) console.error(e.issues.map((i) => [i.path, i.code]))
   console.error(
     e instanceof Error &&
       /^(SubQ HTTP \d+|Source reference did not resolve|Sample too large|SubQ returned an invalid result)$/.test(
