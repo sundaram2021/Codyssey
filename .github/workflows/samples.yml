@@ -1,0 +1,54 @@
+name: Watch the edited walkthroughs
+on:
+  workflow_dispatch:
+  push:
+    branches: [studio/samples]
+    paths: ['.github/workflows/samples.yml']
+permissions:
+  contents: read
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KOKORO_VOICE: af_heart
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install renderer and verified voice
+        run: |
+          bun install --frozen-lockfile
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install kokoro-onnx==0.6.1 onnx==1.24.0
+          python scripts/voice_setup.py
+      - name: Render the edited Go walkthrough
+        run: |
+          bun tests/channel.ts
+          mkdir films
+          cp .films/Go-channels.* films/
+          ffprobe -v error -show_entries stream=codec_name,duration,nb_frames -of compact films/Go-channels.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Go-channels
+          path: films/Go-channels.*
+          if-no-files-found: error
+          retention-days: 90
+      - name: Render the scripted queue walkthrough
+        run: |
+          bun tests/sample.ts
+          cp .films/Codyssey-sample.* films/
+          ffprobe -v error -show_entries stream=codec_name,duration,nb_frames -of compact films/Codyssey-sample.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Codyssey-queue
+          path: films/Codyssey-sample.*
+          if-no-files-found: error
+          retention-days: 90
