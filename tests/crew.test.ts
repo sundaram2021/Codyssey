@@ -9,7 +9,18 @@ const data = {
   history: "123 add function",
 }
 const signal = new AbortController().signal
-const shots = [{ file: 0, line: 1, title: "The return value", narration: "The function returns two." }]
+const shots = [
+  {
+    diagram: {
+      kind: "trace" as const,
+      steps: ["The", "function", "returns"].map((cue) => ({ label: cue, value: "two", cue })),
+    },
+    file: 0,
+    line: 1,
+    title: "The return value",
+    narration: "The function returns two.",
+  },
+]
 const chapter = {
   title: "Follow a call",
   focus: "Return value",
@@ -47,6 +58,7 @@ test("orchestrator scopes evidence and sends writer and reviewer their briefs", 
     { minutes: 1, chapters: [chapter] },
     { shots },
     { shots },
+    { decision: "allow" },
   ])
   try {
     expect(await direct(data, "Explain this", () => {}, signal)).toEqual(shots)

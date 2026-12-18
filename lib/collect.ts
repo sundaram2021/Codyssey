@@ -1,3 +1,4 @@
+import { cleanEvidence } from "./policy"
 import { z } from "zod"
 import { Daytona, Sandbox } from "@daytonaio/sdk"
 import { repository, snapshot, type Log } from "./contracts"
@@ -52,7 +53,7 @@ export async function collect(name: string, log: Log, paths: string[] = [], sign
     log("Daytona", "Sandbox ready", "done")
     log("Git", "Reading " + repo + " and its recent history")
     const cmd =
-      "GIT_TERMINAL_PROMPT=0 git clone -q --no-checkout --depth 40 https://github.com/" +
+      "GIT_TERMINAL_PROMPT=0 git -c http.followRedirects=false clone -q --no-checkout --depth 40 https://github.com/" +
       repo +
       ".git /tmp/source && cd /tmp/source && python3 - " +
       prefixes.join(" ") +
@@ -70,7 +71,7 @@ export async function collect(name: string, log: Log, paths: string[] = [], sign
     z.instanceof(Buffer).parse(raw)
     const data = snapshot.parse(JSON.parse(raw.toString("utf8")))
     log("Git", data.files.length + " of " + data.total + " files selected · " + data.sha.slice(0, 8), "done")
-    return data
+    return cleanEvidence(data)
   } finally {
     z.void().parse(await client.delete(z.instanceof(Sandbox).parse(box)))
   }

@@ -1,3 +1,5 @@
+import { cleanEvidence, checkText } from "./policy"
+import { approveChapter } from "./moderation"
 import { z } from "zod"
 import { shot, snapshot, type Log, type Snapshot, type Shot } from "./contracts"
 import { assign, investigate, planFilm, write, review } from "./crew"
@@ -34,7 +36,8 @@ export function partition(data: Snapshot) {
 export async function direct(input: Snapshot, query: string, log: Log, parent: AbortSignal) {
   const { data, message } = z
     .strictObject({ data: snapshot, message: z.string().min(1).max(4000) })
-    .parse({ data: input, message: query })
+    .parse({ data: cleanEvidence(input), message: query })
+  checkText(message)
   const tasks = partition(data)
   const stop = new AbortController()
   const signal = AbortSignal.any([parent, stop.signal])
@@ -44,11 +47,11 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
   const { example, goal, assignments } = dispatch
   if (assignments.length !== tasks.length || !workers.every((w) => assignments.some((a) => a.id === w.id)))
     throw Error("Incomplete crew assignment")
-  log("Orchestrator", goal, "done")
+  log("Orchestrator", "Assigned " + tasks.length + " scoped investigations", "done")
   const reports = await Promise.all(
     tasks.map(async (t, id) => {
       const instruction = assignments.find((a) => a.id === id)!.instruction
-      log(t.role, instruction)
+      log(t.role, t.files.length ? "Reading " + t.files.length + " source files" : "Checking recent commits")
       const report = await investigate({ ...t, instruction, message, example, goal }, signal)
       const ids = new Set(t.files.map((f) => f.file))
       if (report.files.some((n) => !ids.has(n))) throw Error("Unknown research file")
@@ -91,13 +94,15 @@ export async function direct(input: Snapshot, query: string, log: Log, parent: A
       words: Math.max(1, Math.round((plan.minutes * 120) / total)),
       sources,
     }
-    log(role, chapter.title)
+    log(role, "Writing chapter " + (index + 1))
     const draft = await write(brief, signal)
     log(role, draft.shots.length + " scenes written", "done")
     const reviewer = "Reviewer " + (index + 1)
-    log(reviewer, "Checking sources · " + chapter.title)
+    log(reviewer, "Checking source references and safety")
     const final = await review({ ...brief, draft }, signal)
-    result.push(...validateShots(final.shots, data, ids))
+    validateShots(final.shots, data, ids)
+    await approveChapter(message, final.shots, data, signal)
+    result.push(...final.shots)
     log(reviewer, "Source ranges verified", "done")
   }
   return z.array(shot).min(1).max(384).parse(result)

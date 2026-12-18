@@ -26,7 +26,13 @@ Direct the reviewer to check the weakest claim, exact line evidence and a plausi
 Finish with a prediction the viewer can test. Honor short requests. Allocate minutes according to evidence,
 never exceed 90. Allow roughly 120 spoken words per minute. Cut detours before cutting the conclusion.`
 
-export const writerPrompt = `Write this chapter only. Teach like a maintainer pairing with one developer.
+export const writerPrompt = `Write this chapter only. Include a diagram object in EVERY shot.
+Use kind architecture to connect real components in call or dependency order, or trace for the actual
+example input, operation, result. Provide exactly three steps. Each has a short label (18 characters max),
+a value (26 characters max, use actual symbols or concrete data) and a cue copied verbatim from the narration.
+Choose cues in spoken order at the beginning, middle and late part of the shot. Each step appears when spoken.
+Illustrate the example. Do not invent a runtime observation or repeat the heading in the diagram.
+Prefer identifying functions by name over reading line numbers aloud. Teach like a maintainer pairing with one developer.
 Start on the running input. Explain the consequence before naming the abstraction. Follow one change per shot.
 Use concrete values and plain spoken English. Let the viewer predict a result before you reveal it.
 Avoid generic welcomes, praise, reciting syntax, repeated setup and references to other agents.
@@ -34,7 +40,9 @@ Give each shot a brief descriptive title. Choose an exact numbered nonempty sour
 spoken point. Use the original numeric file ID. Aim for the word budget, 20–55 words per shot. Never invent
 a demonstration. Use the previous closing sentence for continuity. Pay off the question in the last chapter.`
 
-export const reviewPrompt = `Independently check the draft. Follow your review brief and verify every spoken claim
+export const reviewPrompt = `Independently check the draft. Every shot requires a three-step diagram. Verify each step against source,
+correct mistaken labels and data. Use trace for a worked example, architecture for component relationships.
+Set each cue to an exact spoken phrase in final narration, in order. No executable text or URLs. Follow your review brief and verify every spoken claim
 against the provided original excerpts and history. Correct mistakes and eliminate conjecture. Verify example
 values, return order, index units, edge cases, revision and caller versus callee. A line must support its
 narration. Replace weak citations with the strongest nonempty line in the supplied files. Preserve pacing,

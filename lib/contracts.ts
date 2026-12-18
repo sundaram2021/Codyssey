@@ -30,7 +30,20 @@ export const snapshot = z.strictObject({
     .max(2000),
 })
 export type Snapshot = z.infer<typeof snapshot>
+export const diagram = z.strictObject({
+  kind: z.enum(["architecture", "trace"]),
+  steps: z
+    .array(
+      z.strictObject({
+        label: z.string().trim().min(1).max(18),
+        value: z.string().trim().min(1).max(26),
+        cue: z.string().trim().min(1).max(60),
+      }),
+    )
+    .length(3),
+})
 export const shot = z.strictObject({
+  diagram: diagram.optional(),
   file: z.number().int().nonnegative(),
   line: z.number().int().positive(),
   title: z.string().trim().min(1).max(54),

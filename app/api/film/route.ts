@@ -1,3 +1,4 @@
+import { PolicyError } from "../../../lib/policy"
 import { request, event, type Activity } from "../../../lib/contracts"
 import { capacity, Overloaded } from "../../../lib/gate"
 import { produce } from "../../../lib/jobs"
@@ -75,13 +76,16 @@ export async function POST(req: Request) {
         .catch((e) => {
           const safe =
             /^(Missing voice|Film exceeds 90 minutes|Focus too long|Insufficient disk|SubQ HTTP \d+|Source reference did not resolve|Could not read this public repository)$/
-          const detail = signal.aborted
-            ? "Job stopped or timed out."
-            : e instanceof Overloaded
-              ? "Studio at capacity."
-              : e instanceof Error && safe.test(e.message)
-                ? e.message
-                : "Generation failed. Check the last activity and retry."
+          const detail =
+            e instanceof PolicyError
+              ? e.message
+              : signal.aborted
+                ? "Job stopped or timed out."
+                : e instanceof Overloaded
+                  ? "Studio at capacity."
+                  : e instanceof Error && safe.test(e.message)
+                    ? e.message
+                    : "Generation failed. Check the last activity and retry."
           emit({ tool: "Studio", state: "error", detail })
         })
         .finally(() => {

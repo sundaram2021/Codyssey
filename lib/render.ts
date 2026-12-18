@@ -3,7 +3,8 @@ import { resolve } from "node:path"
 import { randomUUID } from "node:crypto"
 import { z } from "zod"
 import { MAX_SECONDS, shot, snapshot, type Shot, type Log, type Snapshot } from "./contracts"
-import { frame } from "./frame"
+import { motion } from "./motion"
+import { cleanEvidence, checkOutput } from "./policy"
 import { captions, duration, media, verify } from "./media"
 import { capacity } from "./gate"
 export { duration } from "./media"
@@ -15,7 +16,8 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
     async () => {
       const { data, shots } = z
         .strictObject({ data: snapshot, shots: z.array(shot).min(1).max(384) })
-        .parse({ data: input, shots: script })
+        .parse({ data: cleanEvidence(input), shots: script })
+      checkOutput(shots)
       await mkdir(storage, { recursive: true })
       const cwd = await mkdtemp(storage + "/render-")
       const id = z.uuid().parse(randomUUID())
@@ -38,9 +40,8 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
           const speech = await duration(cwd + "/voice.wav", signal)
           const length = Math.ceil((speech + 0.7) * 30) / 30
           if (seconds + length > MAX_SECONDS - 1) throw Error("Film exceeds 90 minutes")
-          await writeFile(cwd + "/frame.png", await frame(data, s, i, shots.length))
+          const layers = await motion(cwd, data, s, i, shots.length, speech, length)
           log(tool, "FFmpeg · " + data.files[s.file].path + "#L" + s.line)
-          const filter = "fade=in:d=0.22,fade=out:st=" + (length - 0.3) + ":d=0.3,format=yuv420p"
           await media(
             {
               tool: "ffmpeg",
@@ -58,8 +59,7 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
                 "frame.png",
                 "-i",
                 "voice.wav",
-                "-vf",
-                filter,
+                ...layers,
                 "-af",
                 "aresample=48000,adelay=250:all=1,apad",
                 "-t",

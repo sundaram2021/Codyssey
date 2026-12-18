@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { agent } from "./model"
-import { shot } from "./contracts"
+import { shot, diagram } from "./contracts"
 import * as prompt from "./prompts"
 
 const text = z.string().trim().min(1).max(1500)
@@ -23,7 +23,7 @@ const chapter = z.strictObject({
   reviewer: text,
 })
 const plan = z.strictObject({ minutes: z.number().positive().max(90), chapters: z.array(chapter).min(1).max(24) })
-const script = z.strictObject({ shots: z.array(shot).min(1).max(16) })
+const script = z.strictObject({ shots: z.array(shot.extend({ diagram })).min(1).max(16) })
 const brief = z.strictObject({
   message,
   goal: text,

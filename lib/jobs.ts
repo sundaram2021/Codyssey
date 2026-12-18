@@ -2,8 +2,9 @@ import { access, readdir, stat, unlink } from "node:fs/promises"
 import { collect } from "./collect"
 import { direct } from "./direct"
 import { render, storage } from "./render"
-import { clarify } from "./model"
-import { repository, type Activity, type Log } from "./contracts"
+import { scope } from "./policy"
+import { approveRequest } from "./moderation"
+import { type Activity, type Log } from "./contracts"
 import { z } from "zod"
 
 export async function expire(folder: string, now = Date.now()) {
@@ -20,14 +21,19 @@ export function targets(message: string) {
     .filter((p) => !p.includes("..") && !p.includes("github.com/") && p.length <= 150 && /^[\w]/.test(p))
     .slice(0, 12)
 }
-export async function produce(message: string, signal: AbortSignal, emit: (a: Activity) => void) {
-  const repo = message.split("\n").reverse().map(repository).find(Boolean)
+export async function produce(raw: string, signal: AbortSignal, emit: (a: Activity) => void) {
+  const { repo, message } = scope(raw)
   const log: Log = (tool, detail, state = "started") => emit({ tool, detail, state })
-  if (!repo) {
-    const reply = process.env.SUBQ_API_KEY
-      ? await clarify({ message }, signal)
-      : { reply: "Which public GitHub repository should I use? Send its link and I’ll keep your instructions." }
-    return log("Codyssey", reply.reply, "ask")
+  if (!repo)
+    return log(
+      "Codyssey",
+      "Which public GitHub repository should I use? Send one github.com/owner/repo link and the topic for your video.",
+      "ask",
+    )
+  if (process.env.SUBQ_API_KEY) {
+    log("Scope", "Checking the walkthrough request")
+    await approveRequest(message, signal)
+    log("Scope", "Public code walkthrough", "done")
   }
   if (!process.env.SUBQ_API_KEY || !process.env.DAYTONA_API_KEY)
     return log("Setup", "Add SUBQ_API_KEY and DAYTONA_API_KEY to the Next.js server environment.", "error")

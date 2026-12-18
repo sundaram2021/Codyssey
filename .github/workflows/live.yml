@@ -9,7 +9,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +34,6 @@ jobs:
       - run: ffmpeg -v error -xerror -i Go-strings-Cut.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:
-          name: Go-strings-Cut
+          name: Go-strings-Cut-studio
           path: Go-strings-Cut.mp4
           retention-days: 7
