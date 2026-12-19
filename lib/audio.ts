@@ -17,7 +17,9 @@ export async function score(cwd: string, s: Shot, speech: number, length: number
       samples[at + j] += level * env * (Math.sin(w) + 0.32 * Math.sin(2.002 * w) + 0.16 * Math.sin(3.01 * w))
     }
   }
-  const root = [73.416, 55, 65.406, 49][index % 4]
+  const question = s.narration.includes("?")
+  const root = question ? 73.416 : index ? 65.406 : 55
+  const reveal = times.length > 1 ? times.at(-1)! : 0
   if (sound === "keys") {
     for (const at of times) {
       note(at, 428, 0.072, 0.048, 0.001)
@@ -26,12 +28,13 @@ export async function score(cwd: string, s: Shot, speech: number, length: number
   } else if (sound === "piano") {
     note(0.02, root * 2, 5, 0.042)
     note(0.93, root * 3, 4, 0.027)
-    note(2.08, root * 4, 5, 0.022)
+    note(2.08, root * (question ? 4.5 : 4), 5, 0.022)
   } else if (sound === "pulse") {
-    for (let i = 0.1; i < speech; i += 1.6) note(i, root, 0.85, 0.037, 0.055)
+    for (let i = 0.1; i < (question ? speech * 0.68 : speech); i += question ? 1.18 : 1.8)
+      note(i, root, 0.85, 0.037, 0.055)
   } else if (sound === "bell") {
-    note(0.04, root * 6, 2.4, 0.028)
-    note(0.05, root * 9, 1.6, 0.014)
+    note(reveal + 0.04, root * 6, 2.4, 0.028)
+    note(reveal + 0.05, root * 9, 1.6, 0.014)
   }
   const buf = Buffer.alloc(44 + samples.length * 2)
   buf.write("RIFF", 0)

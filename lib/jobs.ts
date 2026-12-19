@@ -1,3 +1,4 @@
+import { requestedLength } from "./voice"
 import { voiceModel } from "./voice"
 import { access, readdir, stat, unlink } from "node:fs/promises"
 import { collect } from "./collect"
@@ -56,6 +57,6 @@ export async function produce(
   await expire(storage)
   const data = await collect(repo, log, focus ? [] : targets(message), signal, message, focus)
   const shots = await direct(data, message, log, signal, repo, onApproved)
-  const id = await render(data, shots, log, signal, repo)
+  const id = await render(data, shots, log, signal, repo, requestedLength(message))
   emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })
 }

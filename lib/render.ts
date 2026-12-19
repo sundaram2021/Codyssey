@@ -14,7 +14,14 @@ import { capacity } from "./gate"
 export { duration } from "./media"
 export const storage = resolve(".films")
 
-export async function render(input: Snapshot, script: Shot[], log: Log, signal: AbortSignal, repository?: string) {
+export async function render(
+  input: Snapshot,
+  script: Shot[],
+  log: Log,
+  signal: AbortSignal,
+  repository?: string,
+  target?: number,
+) {
   return capacity.media.run(
     signal,
     async () => {
@@ -32,8 +39,8 @@ export async function render(input: Snapshot, script: Shot[], log: Log, signal: 
       let seconds = 0
       try {
         log("Renderer", "Recording narration and measuring speech")
-        const takes = await record(cwd, shots, signal)
-        const encode = encoder(cwd, data, shots, signal)
+        const takes = await record(cwd, shots, signal, target)
+        const encode = encoder(cwd, data, shots, signal, takes)
         const secondsPlanned = Math.round(takes.reduce((sum, t) => sum + t.length, 0))
         log("Voice", "Measured " + secondsPlanned + " seconds across " + shots.length + " passages", "done")
         for (const [i, s] of shots.entries()) {

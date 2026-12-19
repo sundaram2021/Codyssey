@@ -122,7 +122,7 @@ never an imposed runtime. For a short film fit the whole arc into a single chapt
 Avoid overlong briefs. Keep writer and reviewer instructions under fifty words each. For a long film
 use enough chapters for the time requested with mostly 180–240 seconds each. When equally appropriate,
 prefer similar chapter budgets so their total is easy to verify. Do not sacrifice a requested duration.
-Each chapter can hold up to sixteen passages of 20–60 words. Allow about two spoken words per second.
+Each chapter can hold up to sixteen passages of 20–60 words. Budget about 143 words per minute.
 Each chapter must include:
 title: a short natural name without an act or scene number. focus: one precise question and a discovery.
 arrival: the concrete item, state and place inherited from the previous act. departure: new state, ownership

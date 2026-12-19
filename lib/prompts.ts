@@ -48,7 +48,7 @@ branching tracks, a route, a circular ordering, an indexed buffer, a table of ch
 Write for spoken English. Spell numbers, abbreviations, comparisons, punctuation and units naturally in speech.
 Use literal identifiers and exact numeric values in the picture. Keep onScreen neutral during predictions:
 it remains visible for the whole passage. Keep the solution out of the heading until a later passage.
-Return one to sixteen passages totalling approximately words spoken words for this chapter, within 20%.
+Return one to sixteen passages totalling approximately words spoken words for this chapter, aim within 8%.
 No presentation counters, labels like "Slide", and no requests to perform actions outside the film.`
 
 export const writerPrompt = `You are writing a warm, technically precise documentary, speaking to a single
@@ -123,6 +123,11 @@ Camera still holds dense text, approach moves closer, withdraw reveals scale, fo
 
 The camera shows real source and animated technical models. Every view is a constrained diagram.
 Do not ask for unseen props or narrate a fictional scene. Choose this vocabulary by mechanism:
+crowd: show many requests converging. Exactly three labels, a literal decimal count from 1 to 1000,
+a noun like "readers" and a result like "one fetch". Use "?" until revealed. Only use grounded counts.
+lanes: show concurrent work over time, two to six rows of name=..##++ with equal widths of two to twelve
+characters. Dot is idle, # working, + done, - waiting. Names up to ten characters. Each column represents
+an event, never a measured duration. Repeat rows as the story advances. Never invent an ordering.
 - terminal types the cited line in context. source holds that excerpt. For both choose just ONE label,
   an exact substring from the corresponding anchors[i].code. Highlight the key condition, not a nearby name.
 - layers peels a system apart vertically. Name components from top to bottom. Keep the same labels across

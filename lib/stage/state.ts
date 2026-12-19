@@ -1,3 +1,4 @@
+import { tint } from "./palette"
 import type { Cut } from "../documentary"
 import { amber, bead, ease, ice, label, path, slate, snow, soft, type Pen } from "./paint"
 
@@ -43,7 +44,7 @@ export function buffer(g: Pen, c: Cut, p: number, previous?: Cut) {
   const x = center(prior + (c.focus - prior) * ease(p * 2))
   for (const [j, key] of c.labels.entries()) {
     const live = j === c.focus
-    g.fillStyle = live ? "#194058" : "#162f43"
+    g.fillStyle = tint(g, live ? "#194058" : "#162f43")
     g.fillRect(center(j) - dx / 2 + 4, 436, dx - 8, 171)
     path(
       g,

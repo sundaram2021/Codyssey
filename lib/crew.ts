@@ -100,7 +100,7 @@ export function chapterScript(input: z.infer<typeof brief>) {
     if (shots.some((s) => /^(scene|slide|chapter|step)\s*\d|^\d+\s*\/\s*\d+/i.test(s.title)))
       ctx.addIssue({ code: "custom", path: ["shots"], message: "Remove presentation counters" })
     const count = shots.reduce((n, s) => n + s.narration.split(/\s+/).length, 0)
-    if (Math.abs(count - input.words) > Math.max(15, input.words * 0.28))
+    if (Math.abs(count - input.words) > Math.max(15, input.words * (input.teaching ? 0.14 : 0.28)))
       ctx.addIssue({ code: "custom", path: ["shots"], message: "Adjust total spoken words to " + input.words })
     for (const [i, shot] of shots.entries()) {
       const source = input.sources.find((f) => f.file === shot.file)

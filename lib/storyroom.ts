@@ -103,10 +103,10 @@ export async function critique(
 
 export const teachingPrompt = `
 Use teaching as a film-wide plan, subject to the actual source. Stay within this chapter's part of it.
-Make the first fifteen seconds worth hearing with eyes closed. Give a listener something to predict before
+In the opening chapter, make the first fifteen seconds worth hearing with eyes closed. Give a listener something to predict before
 explaining it. Leave a beat after a real question. Avoid a string of rhetorical questions. A little dry
 humour is welcome if the situation earns it. Carry a concrete value through the handoffs. Change one
 thing and let the outcome surprise us. Explain why. Defer implementation names until the listener needs
 a name for what they understand. Put spellings, file paths and syntax on screen. No list of identifiers.
 Keep a stable name and screen position for each recurring value. Titles and persistent notes must not
-spoil the next discovery. End with the opening situation, a boundary and a useful prediction.`
+spoil the next discovery. Only in the finale, return to the opening with a boundary and a useful prediction.`

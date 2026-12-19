@@ -19,9 +19,9 @@ if model.is_dir():
     voice = Kokoro.from_session(session, str(model / "voices-v1.0.bin"))
     name = os.getenv("KOKORO_VOICE", "am_michael")
 
-    def speak(text):
+    def speak(text, speed):
         audio, rate, phones = voice.create_timed(
-            text, name, speed=0.98, lang="en-gb" if name.startswith("b") else "en-us",
+            text, name, speed=speed, lang="en-gb" if name.startswith("b") else "en-us",
             sentence_pause=0.18, clause_pause=0.055)
         return audio, rate, [p.end for p in phones if p.phoneme == " "]
 else:
@@ -30,11 +30,13 @@ else:
 
     voice = PiperVoice.load(model, include_alignments=find_spec("onnx") is not None)
 
-    def speak(text):
+    from piper_tts.config import SynthesisConfig
+
+    def speak(text, speed):
         chunks, spaces = [], []
         rate = voice.config.sample_rate
         offset = 0
-        for chunk in voice.synthesize(text, include_alignments=True):
+        for chunk in voice.synthesize(text, syn_config=SynthesisConfig(length_scale=1 / speed), include_alignments=True):
             cursor = offset
             if offset:
                 spaces.append(offset / rate)
@@ -47,25 +49,57 @@ else:
         return np.concatenate(chunks), rate, spaces
 
 
+# Expand speech only. Source, quoted cues, captions and their word indexes stay intact.
+PRONOUNCE = {
+    "groupcache": "group cash", "singleflight": "single flight",
+    "Groupcache": "Group cash", "GroupCache": "Group cash",
+    "GitHub": "Git Hub", "goroutine": "go routine", "goroutines": "go routines",
+    "API": "A P I", "APIs": "A P I's", "HTTP": "H T T P", "HTTPS": "H T T P S",
+    "LRU": "L R U", "RPC": "R P C", "CLI": "C L I", "URL": "U R L",
+    "JSON": "Jason", "UTF-8": "U T F eight", "Kubernetes": "koo ber net ees",
+    "WaitGroup": "wait group", "mutex": "mew tex", "TTL": "T T L",
+}
+TOKEN = re.compile(r"(?<![\w-])(" + "|".join(map(re.escape, PRONOUNCE)) + r")(?![\w-])")
+
+
+def delivery(sentence, count):
+    if sentence.endswith("?"):
+        return 0.94, 0.48
+    if count <= 4:
+        return 0.92, 0.28
+    if TOKEN.search(sentence) or re.search(r"\d", sentence):
+        return 0.96, 0.19
+    return (1.035 if count > 14 else 1.0), 0.13
+
+
 # Measure sentence lengths even when normalization changes the number of words.
 # Between matching word boundaries prefer the model's phoneme clock.
 def record(index, text):
     starts, offset = [], 0
     with wave.open(f"{index}.wav", "wb") as out:
+        gap = 0
         for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", text.strip()):
             words = sentence.split()
-            audio, rate, spaces = speak(sentence)
+            spoken = [TOKEN.sub(lambda m: PRONOUNCE[m[0]], w) for w in words]
+            speed, following = delivery(sentence, len(words))
+            audio, rate, spaces = speak(" ".join(spoken), speed)
             if offset == 0:
                 out.setparams((1, 2, rate, 0, "NONE", ""))
             else:
-                pause = int(rate * 0.15)
+                pause = int(rate * gap)
                 out.writeframes(bytes(2 * pause))
                 offset += pause
-            count = len(words)
+            gap = following
+            counts = [len(w.split()) for w in spoken]
+            count = sum(counts)
             if len(spaces) == count - 1:
-                starts.extend(offset / rate + t for t in [0, *spaces])
+                clock = [0, *spaces]
+                pos = 0
+                for size in counts:
+                    starts.append(offset / rate + clock[pos])
+                    pos += size
             else:
-                weights = [max(2, len(w)) for w in words]
+                weights = [max(2, len(w)) for w in spoken]
                 pos = 0
                 for weight in weights:
                     starts.append((offset + len(audio) * pos / sum(weights)) / rate)

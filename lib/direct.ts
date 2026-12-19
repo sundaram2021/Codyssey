@@ -1,4 +1,5 @@
-import { strategize, critique, score } from "./storyroom"
+import { editChapter } from "./editor"
+import { strategize } from "./storyroom"
 import { closeup } from "./edit"
 import { audit } from "./audit"
 import { reconcile } from "./evidence"
@@ -6,7 +7,7 @@ import { cleanEvidence, checkText } from "./policy"
 import { approveChapter } from "./moderation"
 import { z } from "zod"
 import { shot, snapshot, type Log, type Snapshot, type Shot } from "./contracts"
-import { assign, investigate, planFilm, write, review, design } from "./crew"
+import { assign, investigate, planFilm, write, design } from "./crew"
 export function validateShots(shots: Shot[], data: Snapshot, allowed?: Set<number>) {
   for (const s of shots) {
     if (allowed && !allowed.has(s.file)) throw Error("Unassigned source")
@@ -85,6 +86,7 @@ export async function direct(
   const total = plan.chapters.length
   const route = plan.chapters.map(({ title, arrival, departure }) => ({ title, arrival, departure }))
   log("Director", total + " chapters · target " + plan.minutes + " min", "done")
+  // Very short answers skip the extra model calls.
   const teach = plan.minutes >= 0.5
   if (teach) log("Teaching strategist", "Choosing the prediction and the counterexample")
   const teaching = teach ? await strategize({ story: plan.story, route, goal, example, message }, signal) : undefined
@@ -119,7 +121,7 @@ export async function direct(
       total,
       history: data.history,
       previous: result.at(-1)?.narration ?? "",
-      words: Math.max(1, Math.round(chapter.seconds * 2)),
+      words: Math.max(1, Math.round(chapter.seconds * (teach ? 2.38 : 2))),
       sources,
     }
     log(role, "Writing chapter " + (index + 1))
@@ -129,17 +131,7 @@ export async function direct(
     log(reviewer, "Checking source references and safety")
     let corrections: Awaited<ReturnType<typeof audit>> | undefined
     for (let round = 0; round < 3; round++) {
-      let final = await review({ ...brief, draft, corrections }, signal)
-      if (teaching) {
-        log("Audience", "Listening without visuals and reviewing the picture separately")
-        const notes = await critique(final.shots, brief, signal, log)
-        if (!round && (score(notes) < 85 || notes.ear.clarity < 8)) {
-          log("Story editor", "Rewriting unclear or predictable passages")
-          final = await review({ ...brief, draft: final, feedback: notes }, signal)
-          await critique(final.shots, brief, signal, log)
-          log("Story editor", "Completed one revision", "done")
-        }
-      }
+      const final = await editChapter({ ...brief, draft, corrections }, signal, log, round === 0)
       validateShots(final.shots, data, ids)
       log("Production designer", "Blocking the action and matching cuts to the voice")
       const { tracks } = await design(

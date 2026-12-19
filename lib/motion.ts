@@ -1,3 +1,5 @@
+import { cutLighting } from "./stage/palette"
+import { createCanvas } from "@napi-rs/canvas"
 import { writeFile } from "node:fs/promises"
 import { spawn } from "node:child_process"
 import { pipeline } from "node:stream/promises"
@@ -24,14 +26,18 @@ export function timings(s: Shot, speech: number, starts?: number[]) {
 
 // One canvas per job, a bounded stream per passage. No lossy JPEG intermediates
 // or frame interpolation across cuts. FFmpeg never receives model filter text.
-export function encoder(cwd: string, data: Snapshot, shots: Shot[], signal: AbortSignal) {
+export function encoder(cwd: string, data: Snapshot, shots: Shot[], signal: AbortSignal, takes: Recording[]) {
   const paint = studio()
+  const clocks = shots.map((s, i) => timings(s, takes[i].speech, takes[i].starts))
+  const light = cutLighting(shots, takes, clocks)
+  const last = createCanvas(1920, 1080)
+  const previous = last.getContext("2d")
   return async (index: number, take: Recording) => {
-    const { speech, length, starts, frames, speed } = take
+    const { speech, length, frames, speed } = take
     const s = shots[index],
       cuts = cutsFor(s),
-      times = timings(s, speech, starts)
-    const draw = paint(data, s, cuts, shots[index - 1]?.production?.cuts.at(-1))
+      times = clocks[index]
+    const draw = paint(data, s, cuts, shots[index - 1]?.production?.cuts.at(-1), light[index])
     if (!index) await writeFile(cwd + "/poster.jpg", draw(0, 0.82).toBuffer("image/jpeg", 89))
     await score(cwd, s, speech, length, index, times)
     const intro = index === 0 ? "fade=in:d=0.3," : ""
@@ -42,7 +48,7 @@ export function encoder(cwd: string, data: Snapshot, shots: Shot[], signal: Abor
       end +
       "format=yuv420p[film];" +
       "[1:a]aresample=48000," +
-      (speed > 1 ? "atempo=" + speed + "," : "") +
+      (speed !== 1 ? "atempo=" + speed + "," : "") +
       "adelay=250:all=1,apad[vo];" +
       "[2:a]aresample=48000[bed];[vo][bed]amix=inputs=2:duration=shortest:normalize=0[mix]"
     const args = [
@@ -106,7 +112,16 @@ export function encoder(cwd: string, data: Snapshot, shots: Shot[], signal: Abor
         const start = stage ? times[stage] : 0
         const span = (times[stage + 1] ?? length) - start
         // canvas.data() aliases the backing store. Copy before drawing the next frame.
-        yield Buffer.from(draw(stage, (t - start) / Math.max(0.001, span)).data())
+        const pic = draw(stage, (t - start) / Math.max(0.001, span))
+        if (index && light[index][0] !== light[index - 1].at(-1) && i < 8) {
+          const ctx = pic.getContext("2d")
+          ctx.save()
+          ctx.globalAlpha = 1 - (i + 1) / 8
+          ctx.drawImage(last, 0, 0)
+          ctx.restore()
+        }
+        if (i === frames - 1 && light[index].at(-1) !== light[index + 1]?.[0]) previous.drawImage(pic, 0, 0)
+        yield Buffer.from(pic.data())
       }
     }
     try {

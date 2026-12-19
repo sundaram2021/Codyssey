@@ -20,6 +20,8 @@ export const cut = z.strictObject({
     "terminal",
     "source",
     "layers",
+    "crowd",
+    "lanes",
     "parallel",
     "capacity",
     "buffer",
@@ -91,6 +93,16 @@ export function storyboard(lines: Passage[]) {
             }))
         )
           issue("capacity needs up to three name=used/limit rows, 0 <= used <= limit <= 100")
+        if (c.view === "crowd" && (c.labels.length !== 3 || !/^(?:[1-9]\d{0,2}|1000)$/.test(c.labels[0])))
+          issue("crowd needs an integer 1 to 1000, input name and result")
+        if (
+          c.view === "lanes" &&
+          (c.labels.length < 2 ||
+            c.labels.some(
+              (l) => !/^.{1,10}=[.#+-]{2,12}$/.test(l) || l.split("=")[1].length !== c.labels[0].split("=")[1]?.length,
+            ))
+        )
+          issue("lanes needs equal length activity strips name=..##++")
         if (c.view === "state" && c.labels.some((l) => !/^[^=]+=.+$/.test(l)))
           issue("state labels need name=value pairs")
         if (c.view === "ring" && (c.labels.length < 2 || c.labels.some((l) => l.length > 10)))

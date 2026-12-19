@@ -15,6 +15,22 @@ Open [the example player](http://127.0.0.1:3000/examples) on a running studio, o
 | [The channel that stayed full](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Go-channels.mp4) | 3:09 | Edited Go walkthrough, with source pinned to eed1ae9 |
 | [The twenty-seventh request](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Codyssey-sample.mp4) | 1:42 | Scripted queue walkthrough |
 
+## Reproduce the five-minute Groupcache comparison
+
+Run the following from a configured studio with Kokoro installed. This is an edited screenplay and camera plan for testing the production pipeline. The numbered source comes from the same revision as the long film. The script checks all four file hashes before rendering. It needs no provider credentials.
+
+```bash
+git clone https://github.com/golang/groupcache.git ../groupcache-pilot
+git -C ../groupcache-pilot checkout --detach 2c02b8208cf8c02a3e358cb1d9b60950647543fc
+KOKORO_VOICE=af_heart bun examples/launch.ts ../groupcache-pilot
+```
+
+Open `.films/Groupcache-Pilot.mp4`. For the corresponding material in the original, jump to 05:08 and 07:36. The new story follows an imagined product launch. The thousand shoppers illustrate a particular call ordering. They are not a recorded load test.
+
+To try the agents independently, paste this into the studio.
+
+> Give me a five-minute walkthrough of https://github.com/golang/groupcache. A thousand people want the same product photo. How many fetches happen? Follow one process with no remote peer. Explain the second lookup and show what changes if a fetch fails.
+
 ## Make a film
 
 Open the studio, paste a public GitHub URL and add a question. A bare repository link requests a tour. To focus on a mechanism, ask for a concrete example and a prediction. The player lets you search the transcript, seek to a sentence's passage and open its source line at the analyzed commit. The MP4 contains chapter markers and English subtitles. Your browser also gets a WebVTT track. Open the standalone player to copy a link at the current timestamp. Anyone with that link can watch the film for about a day.
@@ -86,10 +102,11 @@ Open [the studio](http://127.0.0.1:3000/chat). For production run bun run build 
 
 1. Daytona reads a shallow clone without checkout. Git's batch reader ranks paths and file bodies against keywords in the request. Explicit paths and file or directory links restrict selection. A crop around a late match keeps the original line numbers.
 2. SubQ Savant 1.4 assigns one historian and up to six parallel source researchers. The director receives their reports and up to ten million serialized bytes of original text, with cited files first. A context or payload size rejection triggers a smaller three-million-byte evidence pass while retaining the reports. These are byte budgets. Token counts depend on source content. This provides a second view across research boundaries. It plans a worked example and a question to resolve.
-3. A writer and reviewer work through each chapter with the previous ending and numbered sources. The production designer sees the exact cited lines. It works on up to five passages per batch. The editor removes tightly clustered camera changes and can replace an unusable camera track with a close-up of its cited line before the next review. The renderer can show a layered structure, a handoff, parallel lanes, a decision, changes in variable values, indexed cells, a circular ordering, occupied slots, a first-delimiter scan or highlighted source. These are explanatory diagrams of static code.
-4. A separate checker sees the words and actual cut labels alongside numbered source. Each check must supply a literal expression found on a cited line. The editor and designer get up to two correction rounds before an unresolved factual conflict stops production. A separate safety decision follows. The check is model-based and can miss mistakes.
-5. A single voice process records the film. Sentence lengths come from the audio, and word boundaries use phoneme timing when available. If the spoken and written word counts differ, the renderer interpolates within that sentence. A preflight counts holds and frame rounding. An overrun can use up to 14% pitch-preserving tempo adjustment. A larger overrun stops before frame encoding.
-6. The canvas draws 30 frames per second and streams them to FFmpeg. A single timeline drives cuts, synthesized cues, chapters, source links and captions. Publication follows a full decode and checks for 1080p H.264, AAC, subtitles, track agreement and the 90-minute ceiling.
+3. For films of at least 30 seconds the teaching strategist chooses the prediction, experiment and callback. A simulated listener sees only the previous spoken ending and the new narration, while a second reviewer assesses the proposed pictures. The editorial estimate weights curiosity 20%, clarity 25%, continuity 15%, visual teaching 15%, delivery 15% and originality 10%. Below 85/100 or 8/10 clarity the editor gets one rewrite. It must preserve both scores to replace the first reading. These are estimates from the model, not viewer ratings. Corrections from the independent factual check take priority.
+4. A writer and reviewer work through each chapter with the previous ending and numbered sources. The production designer sees the exact cited lines. It works on up to five passages per batch. The editor removes tightly clustered camera changes and can replace an unusable camera track with a close-up of its cited line before the next review. The renderer can show a layered structure, a handoff, parallel lanes, a decision, changes in variable values, indexed cells, a circular ordering, occupied slots, a first-delimiter scan or highlighted source. These are explanatory diagrams of static code.
+5. A separate checker sees the words and actual cut labels alongside numbered source. Each check must supply a literal expression found on a cited line. The editor and designer get up to two correction rounds before an unresolved factual conflict stops production. A separate safety decision follows. The check is model-based and can miss mistakes.
+6. A single voice process records the film. Sentence lengths come from the audio, and word boundaries use phoneme timing when available. If the spoken and written word counts differ, the renderer interpolates within that sentence. A preflight counts holds and frame rounding. An overrun can use up to 14% pitch-preserving tempo adjustment. A larger overrun stops before frame encoding. Explicit minute targets use cumulative frame rounding when the measured speech fits at 0.89–1.14 times normal speed. Otherwise the film keeps its natural pace within the 90-minute ceiling. The voice expands common technical terms without changing captions. The camera aims for 30% warm paper diagrams by measured runtime, keeping code on dark backgrounds. The actual mix depends on available diagrams.
+7. The canvas draws 30 frames per second and streams them to FFmpeg. A single timeline drives cuts, synthesized cues, chapters, source links and captions. Publication follows a full decode and checks for 1080p H.264, AAC, subtitles, track agreement and the 90-minute ceiling.
 
 ## Coverage and limitations
 

@@ -1,3 +1,5 @@
+import { illuminate } from "./palette"
+import { crowd, lanes } from "./work"
 import { ring } from "./ring"
 import { capacityStudy } from "./capacity"
 import { state, buffer } from "./state"
@@ -12,23 +14,28 @@ import { page } from "./source"
 export function studio() {
   const canvas = createCanvas(1920, 1080)
   const g = canvas.getContext("2d")
-  const bed = background()
-  return function passage(data: Snapshot, s: Shot, cuts: Cut[], previous?: Cut) {
+  const bed = background(),
+    paper = background(true)
+  return function passage(data: Snapshot, s: Shot, cuts: Cut[], previous?: Cut, lighting: boolean | boolean[] = false) {
     const { path: filename, text } = data.files[s.file]
     const code = page(text, s.line)
     const note = s.production?.direction.onScreen
     return function frame(k: number, fraction: number) {
       const c = cuts[k]
+      const light = Array.isArray(lighting) ? lighting[k] : lighting
       const before = k ? cuts[k - 1] : previous
       const same = before?.view === c.view && before.labels.join("\n") === c.labels.join("\n")
       const p = ease(fraction)
       const zoom = 1 + 0.09 * (c.camera === "approach" ? p : c.camera === "withdraw" ? 1 - p : 0)
       const source = c.view === "source" || c.view === "terminal"
-      g.drawImage(bed, 0, 0)
+      illuminate(g, light && !source)
+      g.drawImage(light && !source ? paper : bed, 0, 0)
       g.save()
       g.lineJoin = "round"
       if (!source && c.camera === "follow") g.translate((0.5 - p) * 32, 0)
       if (source) code(g, p, c.view === "terminal", c.labels[c.focus])
+      else if (c.view === "crowd") crowd(g, c, p, before)
+      else if (c.view === "lanes") lanes(g, c, p, before)
       else if (c.view === "capacity") capacityStudy(g, c, p, before)
       else if (c.view === "ring") ring(g, c, p, before)
       else if (c.view === "state") state(g, c, p, before)
