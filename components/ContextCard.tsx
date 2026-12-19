@@ -8,10 +8,7 @@ export function ContextCard({ value: v }: { value: Insights }) {
     ["Tracked paths", fmt(v.tracked)],
     ["Eligible in scope", fmt(v.eligible)],
     ["Selected source", fmt(v.selected) + " files"],
-    [
-      "Paths outside selection",
-      v.tracked !== undefined && v.selected !== undefined ? fmt(v.tracked - v.selected) : "—",
-    ],
+    ["Paths outside selection", v.tracked !== undefined && v.selected !== undefined ? fmt(v.tracked - v.selected) : "—"],
     ["Selected source size", v.bytes === undefined ? "—" : (v.bytes / 1e6).toFixed(2) + " MB"],
     ["Files in shared map", fmt(v.supplied)],
     ["Map input tokens", fmt(v.mapTokens)],
@@ -41,10 +38,7 @@ export function ContextCard({ value: v }: { value: Insights }) {
         <div className="text-xs text-stone-600">{v.largest ? pct + "% of 4M" : "Waiting for usage"}</div>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e7e4db]">
-        <div
-          style={{ width: Math.min(100, percent) + "%" }}
-          className="h-full rounded-full bg-[#c34720] transition-all"
-        />
+        <div style={{ width: Math.min(100, percent) + "%" }} className="h-full rounded-full bg-[#c34720] transition-all" />
       </div>
       {v.peakRole && (
         <p className="mt-2 text-xs text-stone-600">
@@ -64,9 +58,36 @@ export function ContextCard({ value: v }: { value: Insights }) {
             </div>
           ))}
         </dl>
+        {v.repository && v.refs?.length ? (
+          <div className="my-4">
+            <p className="mb-2 text-sm font-medium">Source matches</p>
+            <div className="flex max-h-48 flex-col gap-2 overflow-auto">
+              {v.refs.map(({ path, line }, i) => (
+                <a
+                  key={i}
+                  className="break-all text-xs text-[#933611] underline underline-offset-2"
+                  target="_blank"
+                  rel="noreferrer"
+                  href={
+                    "https://github.com/" +
+                    v.repository +
+                    "/blob/" +
+                    v.sha +
+                    "/" +
+                    path.split("/").map(encodeURIComponent).join("/") +
+                    "#L" +
+                    line
+                  }
+                >
+                  {path}#L{line}
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <p className="text-xs leading-relaxed text-stone-600">
-          SubQ reports prompt tokens including instructions and summaries. Selection depends on scope, file type and
-          size. A matching expression verifies the quoted text only. A dash means no reading is available.
+          SubQ reports prompt tokens including instructions and summaries. Selection depends on scope, file type and size. A
+          matching expression verifies the quoted text only. A dash means no reading is available.
         </p>
       </details>
     </section>

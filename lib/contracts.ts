@@ -16,6 +16,11 @@ export const insightsSchema = z.strictObject({
     .string()
     .regex(/^[a-f0-9]{40}$/)
     .optional(),
+  repository: z.string().max(144).optional(),
+  refs: z
+    .array(z.strictObject({ path: z.string().max(4096), line: z.int().positive() }))
+    .max(16)
+    .optional(),
   tracked: count.optional(),
   eligible: count.optional(),
   selected: count.optional(),

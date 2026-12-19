@@ -10,8 +10,8 @@ export const location = z
       .string()
       .max(150)
       .regex(/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*(\/[a-zA-Z0-9_.-]+)*$/),
-    start: z.int().positive().max(38000).optional(),
-    end: z.int().positive().max(38000).optional(),
+    start: z.int().positive().max(1000000).optional(),
+    end: z.int().positive().max(1000000).optional(),
   })
   .refine(({ path, ref, kind, start, end }) => {
     if (path.includes("..") || ref.includes("..") || path.split("/").includes(".")) return false

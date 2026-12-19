@@ -64,6 +64,9 @@ export async function compare(data: Snapshot, signal: AbortSignal) {
         matches.length,
         verified.length,
       )
+      if (name === "retrieval128" && (!calls.length || calls.some((c) => c.input > 128000))) {
+        throw new Error("Check the retrieval prompt budget")
+      }
       return map
     } catch (error) {
       writeFileSync("study/" + name + ".json", JSON.stringify({ ...report, failed: true }))
@@ -79,11 +82,11 @@ export async function compare(data: Snapshot, signal: AbortSignal) {
     }
   }
   if (process.env.RETRIEVAL_ONLY === "1") {
-    await run("retrieval128", () => ask(retrieve(all, question, 300000)))
+    await run("retrieval128", () => ask(retrieve(all, question)))
     return
   }
   const long = run("shared", () => mapRepository(data, question, () => {}, signal))
-  const small = run("retrieval", () => ask(retrieve(all, question)))
+  const small = run("retrieval128", () => ask(retrieve(all, question)))
   const split = run("partitions", async () => {
     const sections = partition(data).filter((s) => s.files.length)
     const responses = await Promise.all(sections.map(async (group) => ask(group.files)))
@@ -110,6 +113,9 @@ export async function compare(data: Snapshot, signal: AbortSignal) {
       ),
     }
   })
-  const [outcome] = await Promise.allSettled([long, small, split])
+  const outcomes = await Promise.allSettled([long, small, split])
+  const failed = outcomes.find((o) => o.status === "rejected")
+  if (failed) throw failed.reason
+  const [outcome] = outcomes
   return outcome.status === "fulfilled" ? outcome.value : undefined
 }

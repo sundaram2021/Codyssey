@@ -47,7 +47,13 @@ export async function mapRepository(data: Snapshot, message: string, log: Log, s
     log("Repository map", "Reading " + sources.length + " files together across package boundaries")
     const result = await section("Repository map", sources.length, () => discover({ sources, message }, signal))
     const verified = grounded(result, sources)
-    recordMap(sources.length, verified.length, result.steps.length, Buffer.byteLength(JSON.stringify(sources)))
+    recordMap(
+      sources.length,
+      verified.length,
+      result.steps.length,
+      Buffer.byteLength(JSON.stringify(sources)),
+      verified.map(({ path, line }) => ({ path, line })),
+    )
     log("Repository map", verified.length + " of " + result.steps.length + " source expressions matched", "done")
     return { sources, result }
   })

@@ -8,10 +8,11 @@ const scope = new AsyncLocalStorage<{ role: string; files: number }>()
 export function section<T>(role: string, files: number, work: () => Promise<T>) {
   return scope.run({ role, files }, work)
 }
-export function recordSources(data: Snapshot) {
+export function recordSources(data: Snapshot, repo?: string) {
   const state = current.getStore()
   if (!state) return
   Object.assign(state.stats, {
+    repository: repo,
     sha: data.sha,
     tracked: data.total,
     eligible: data.eligible,
@@ -22,11 +23,11 @@ export function recordSources(data: Snapshot) {
   state.update()
 }
 
-export function recordMap(supplied: number, matched: number, proposed: number, bytes: number) {
+export function recordMap(supplied: number, matched: number, proposed: number, bytes: number, refs?: Insights["refs"]) {
   const state = current.getStore()
   if (!state) return
   state.sampleBytes = bytes
-  Object.assign(state.stats, { supplied, matched, proposed })
+  Object.assign(state.stats, { supplied, matched, proposed, refs })
   state.update()
 }
 
@@ -63,10 +64,7 @@ export function observe<T>(emit: (a: Activity) => void, work: () => Promise<T>) 
 
 // Estimate source capacity only. Never display this approximation as measured usage.
 // Reserve room for reports, system instructions, 32K output and repairs.
-export function sourceBudget(
-  sampleBytes = current.getStore()?.sampleBytes,
-  tokens = current.getStore()?.stats.mapTokens,
-) {
-  const bytesPerToken = sampleBytes && tokens ? sampleBytes / tokens : 2.7
+export function sourceBudget(sampleBytes = current.getStore()?.sampleBytes, tokens = current.getStore()?.stats.mapTokens) {
+  const bytesPerToken = sampleBytes && tokens ? sampleBytes / tokens : 2.75
   return Math.min(10_000_000, Math.floor((4_000_000 - 350_000) * bytesPerToken))
 }

@@ -1,0 +1,269 @@
+{
+  "name": "partitions",
+  "question": "Why can a Deployment with 10 replicas and maxSurge 2 show 13 Pods during a rolling update? Follow the scale decision, reconcile loop, Pod filtering, terminating status and tests. Give a possible ordering and the limits of the claim.",
+  "sha": "1218fe6f204864a91b1ab0f6bf2bc542d9365518",
+  "tracked": 32120,
+  "eligible": 670,
+  "selected": 636,
+  "calls": [
+    {
+      "input": 546416,
+      "output": 3067,
+      "cached": 0,
+      "elapsedMs": 38888,
+      "attempt": 1
+    },
+    {
+      "input": 629227,
+      "output": 6174,
+      "cached": 0,
+      "elapsedMs": 97338,
+      "attempt": 1
+    },
+    {
+      "input": 527972,
+      "output": 1664,
+      "cached": 0,
+      "elapsedMs": 44501,
+      "attempt": 1
+    },
+    {
+      "input": 572327,
+      "output": 4220,
+      "cached": 0,
+      "elapsedMs": 62077,
+      "attempt": 1
+    },
+    {
+      "input": 463570,
+      "output": 1038,
+      "cached": 0,
+      "elapsedMs": 25181,
+      "attempt": 1
+    },
+    {
+      "input": 547196,
+      "output": 1977,
+      "cached": 546304,
+      "elapsedMs": 17057,
+      "attempt": 2
+    },
+    {
+      "input": 630304,
+      "output": 1208,
+      "cached": 629120,
+      "elapsedMs": 16046,
+      "attempt": 2
+    },
+    {
+      "input": 508259,
+      "output": 13984,
+      "cached": 0,
+      "elapsedMs": 206162,
+      "attempt": 1
+    },
+    {
+      "input": 18786,
+      "output": 5756,
+      "cached": 0,
+      "elapsedMs": 48048,
+      "attempt": 1
+    }
+  ],
+  "rubric": [
+    [
+      "rollout ordering",
+      "deployment/rolling.go",
+      31,
+      79
+    ],
+    [
+      "surge arithmetic",
+      "deployment/util/deployment_util.go",
+      820,
+      843
+    ],
+    [
+      "desired count",
+      "deployment/util/deployment_util.go",
+      674,
+      683
+    ],
+    [
+      "active pod filter",
+      "controller_utils.go",
+      1018,
+      1032
+    ],
+    [
+      "deletion predicate",
+      "controller_utils.go",
+      1102,
+      1113
+    ],
+    [
+      "replica reconciliation",
+      "replicaset/replica_set.go",
+      678,
+      780
+    ],
+    [
+      "controller handoff",
+      "replicaset/replica_set.go",
+      859,
+      893
+    ],
+    [
+      "replica status",
+      "replicaset/replica_set_utils.go",
+      96,
+      155
+    ],
+    [
+      "deployment status",
+      "deployment/sync.go",
+      506,
+      568
+    ],
+    [
+      "rollout test",
+      "deployment/rolling_test.go",
+      38,
+      480
+    ]
+  ],
+  "seconds": 254.221,
+  "supplied": 18,
+  "bytes": 27844,
+  "answer": "10+2=12 is the spec-derived rollout ceiling, not a hard cap on Pod objects. A possible ordering: old RS spec 10 and new RS spec 2 (total 12); one old Pod gets a deletionTimestamp and is no longer active; the old RS sees active=9 versus spec=10 and creates a replacement, so it owns 11 objects (10 active + 1 terminating); plus 2 new = 13 in a raw Pod list. RS status.replicas counts active Pods only, with terminatingReplicas separate. This is transient and not guaranteed; no supplied test proves 10/2 yields 13.",
+  "gaps": [
+    "No supplied excerpt shows the definition of currentPodCount or an actual 10-replica/maxSurge-2 Deployment reaching 13 Pod objects; that ordering is inferred.",
+    "The supplied tests assert raw Pod counts of 4 and 7 but are not tied to the 10-replica/maxSurge-2 scenario.",
+    "TerminatingReplicas is feature-gated; when a ReplicaSet has not reported it, the helper can return nil and status omits the separate terminating count.",
+    "Readiness, maxUnavailable, deletion grace, and informer cache lag can change whether a terminating Pod and its replacement overlap."
+  ],
+  "proposed": 16,
+  "verified": [
+    {
+      "file": 4,
+      "expression": "maxTotalPods := *(deployment.Spec.Replicas) + int32(maxSurge)",
+      "effect": "With 10 replicas and absolute maxSurge 2, this spec-derived value is 12; it is not a count of Pod objects.",
+      "line": 830,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "totalReplicas += *(rs.Spec.Replicas)",
+      "effect": "This helper sums ReplicaSet spec replicas, so it does not include a terminating Pod object that still exists.",
+      "line": 678,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 0,
+      "expression": "allPodsCount := deploymentutil.GetReplicaCountForReplicaSets(allRSs)",
+      "effect": "Rolling-update scale-down math uses the ReplicaSet spec sum, not the live Pod list.",
+      "line": 87,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 6,
+      "expression": "allowedSize = *(deployment.Spec.Replicas) + deploymentutil.MaxSurge(*deployment)",
+      "effect": "Proportional scaling uses the same 12-replica spec budget.",
+      "line": 351,
+      "path": "pkg/controller/deployment/sync.go"
+    },
+    {
+      "file": 6,
+      "expression": "deploymentReplicasToAdd := allowedSize - allRSsReplicas",
+      "effect": "The delta is against ReplicaSet spec sizes; terminating Pod objects are not subtracted here.",
+      "line": 357,
+      "path": "pkg/controller/deployment/sync.go"
+    },
+    {
+      "file": 41,
+      "expression": "allActivePods := controller.FilterActivePods(logger, allRSPods)",
+      "effect": "The ReplicaSet reconcile separates active Pods from all owned Pods before scaling.",
+      "line": 859,
+      "path": "pkg/controller/replicaset/replica_set.go"
+    },
+    {
+      "file": 41,
+      "expression": "allTerminatingPods := controller.FilterTerminatingPods(allRSPods)",
+      "effect": "Terminating Pods form a separate set and are not in the active set used for the scale decision.",
+      "line": 867,
+      "path": "pkg/controller/replicaset/replica_set.go"
+    },
+    {
+      "file": 26,
+      "expression": "p.DeletionTimestamp == nil",
+      "effect": "This is the active-Pod predicate: a Pod with a deletion timestamp is not active, though it remains a Pod object.",
+      "line": 1105,
+      "path": "pkg/controller/controller_utils.go"
+    },
+    {
+      "file": 26,
+      "expression": "func IsPodTerminating(p *v1.Pod) bool {",
+      "effect": "Terminating is defined by a separate predicate rather than being folded into active status.",
+      "line": 1108,
+      "path": "pkg/controller/controller_utils.go"
+    },
+    {
+      "file": 41,
+      "expression": "diff := len(activePods) - int(*(rs.Spec.Replicas))",
+      "effect": "If one of 10 spec replicas is terminating, active is 9, diff is -1, and the ReplicaSet can create a replacement while the terminating Pod remains.",
+      "line": 684,
+      "path": "pkg/controller/replicaset/replica_set.go"
+    },
+    {
+      "file": 54,
+      "expression": "newStatus.Replicas = int32(len(activePods))",
+      "effect": "ReplicaSet status.replicas records active Pods only, so it need not equal the raw Pod-object count.",
+      "line": 138,
+      "path": "pkg/controller/replicaset/replica_set_utils.go"
+    },
+    {
+      "file": 54,
+      "expression": "terminatingReplicasCount = ptr.To(int32(len(terminatingPods)))",
+      "effect": "Terminating Pods are reported in a separate status field.",
+      "line": 121,
+      "path": "pkg/controller/replicaset/replica_set_utils.go"
+    },
+    {
+      "file": 11,
+      "expression": "TerminatingReplicas *int32",
+      "effect": "The API models terminating replicas as a distinct pointer field from Replicas.",
+      "line": 613,
+      "path": "pkg/apis/apps/types.go"
+    },
+    {
+      "file": 6,
+      "expression": "status.TerminatingReplicas = deploymentutil.GetTerminatingReplicaCountForReplicaSets(allRSs)",
+      "effect": "Deployment status also records terminating replicas separately when the feature provides them.",
+      "line": 527,
+      "path": "pkg/controller/deployment/sync.go"
+    },
+    {
+      "file": 4,
+      "expression": "case rs.Status.TerminatingReplicas == nil:",
+      "effect": "If a ReplicaSet has not reported the field, the separate terminating count can be absent even though terminating Pod objects exist.",
+      "line": 727,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 31,
+      "expression": "return len(pods.Items) == 4, nil",
+      "effect": "An integration test asserts a raw Pod-list length of 4, supporting the distinction between Pod-object count and replica/spec count; it does not exercise 10 replicas with maxSurge 2.",
+      "line": 607,
+      "path": "test/integration/replicaset/replicaset_test.go"
+    }
+  ],
+  "matches": [
+    "surge arithmetic",
+    "desired count",
+    "deletion predicate",
+    "replica reconciliation",
+    "controller handoff",
+    "replica status",
+    "deployment status"
+  ]
+}

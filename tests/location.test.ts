@@ -11,6 +11,7 @@ test("accept default-branch file, folder and line-range links as data only", () 
   const result = scope("Explain " + base + "/blob/master/src/runtime/chan.go#L42-L91 for a new Go developer")
   expect(result.repo).toBe("golang/go")
   expect(result.focus).toMatchObject({ ref: "master", kind: "blob", path: "src/runtime/chan.go", start: 42, end: 91 })
+  expect(scope(base + "/blob/main/a#L38001").focus?.start).toBe(38001)
   expect(result.message).toContain("42 through 91")
   expect(result.message).not.toContain("github.com")
   expect(scope(base + "/tree/master/src/runtime/").focus?.path).toBe("src/runtime")
@@ -24,7 +25,7 @@ test("accept default-branch file, folder and line-range links as data only", () 
     "blob/main/file.ts;rm",
     "blob/-bad/main.ts",
     "tree/main/a%20b",
-    "blob/main/a#L38001",
+    "blob/main/a#L1000001",
   ]) {
     expect(() => scope(base + "/" + path)).toThrow(PolicyError)
   }

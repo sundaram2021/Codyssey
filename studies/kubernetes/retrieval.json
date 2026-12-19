@@ -1,0 +1,195 @@
+{
+  "name": "retrieval",
+  "question": "Why can a Deployment with 10 replicas and maxSurge 2 show 13 Pods during a rolling update? Follow the scale decision, reconcile loop, Pod filtering, terminating status and tests. Give a possible ordering and the limits of the claim.",
+  "sha": "1218fe6f204864a91b1ab0f6bf2bc542d9365518",
+  "tracked": 32120,
+  "eligible": 670,
+  "selected": 636,
+  "calls": [
+    {
+      "input": 131451,
+      "output": 5202,
+      "cached": 0,
+      "elapsedMs": 54912,
+      "attempt": 1
+    }
+  ],
+  "rubric": [
+    [
+      "rollout ordering",
+      "deployment/rolling.go",
+      31,
+      79
+    ],
+    [
+      "surge arithmetic",
+      "deployment/util/deployment_util.go",
+      820,
+      843
+    ],
+    [
+      "desired count",
+      "deployment/util/deployment_util.go",
+      674,
+      683
+    ],
+    [
+      "active pod filter",
+      "controller_utils.go",
+      1018,
+      1032
+    ],
+    [
+      "deletion predicate",
+      "controller_utils.go",
+      1102,
+      1113
+    ],
+    [
+      "replica reconciliation",
+      "replicaset/replica_set.go",
+      678,
+      780
+    ],
+    [
+      "controller handoff",
+      "replicaset/replica_set.go",
+      859,
+      893
+    ],
+    [
+      "replica status",
+      "replicaset/replica_set_utils.go",
+      96,
+      155
+    ],
+    [
+      "deployment status",
+      "deployment/sync.go",
+      506,
+      568
+    ],
+    [
+      "rollout test",
+      "deployment/rolling_test.go",
+      38,
+      480
+    ]
+  ],
+  "seconds": 55.137,
+  "supplied": 28,
+  "bytes": 402694,
+  "answer": "Worked example: spec.replicas=10, maxSurge=2. Surge resolves to 2, so maxTotalPods=12 and the new ReplicaSet is only increased while currentPodCount<12; the unit test with old=5, surge=2 expects new=7 (total 12). A 13th Pod can appear when surge is 3 (rolling.go's comment computes allPodsCount=13) or when a Pod is terminating: the object still exists, but status.replicas counts only non-terminating pods. Limitation: no supplied code or test shows 13 with maxSurge=2.",
+  "gaps": [
+    "No deployment-controller code that filters terminating Pods when counting rollout replicas is supplied; only API field documentation and a generic controller_utils test are available.",
+    "The only supplied '13' is a rolling.go comment example using maxSurge 3; no test asserts 13 Pods for a 10-replica, maxSurge-2 Deployment.",
+    "The supplied test asserts a 12-Pod total for maxSurge 2 (old 5 plus new 7); the 13-Pod ordering is inferred, not executed or tested.",
+    "ReplicaSet status excludes Pods in Succeeded or Failed phases; that phase detail appears only in API comments, not in controller code here."
+  ],
+  "proposed": 16,
+  "verified": [
+    {
+      "file": 4,
+      "expression": "surge, err := intstrutil.GetScaledValueFromIntOrPercent(intstrutil.ValueOrDefault(maxSurge, intstrutil.FromInt32(0)), int(desired), true)",
+      "effect": "Resolves a numeric or percentage maxSurge; the final true rounds percentages up, so surge is an integer budget on top of desired replicas.",
+      "line": 887,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "maxTotalPods := *(deployment.Spec.Replicas) + int32(maxSurge)",
+      "effect": "Turns the budget into an absolute cap: for 10 replicas and surge 2 the cap is 12; with surge 3 it is 13.",
+      "line": 830,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "currentPodCount := GetReplicaCountForReplicaSets(allRSs)",
+      "effect": "Counts the replicas declared by every active ReplicaSet, old and new, which is what the cap is compared against.",
+      "line": 829,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "if currentPodCount >= maxTotalPods {",
+      "effect": "Once the total reaches the cap, NewRSNewReplicas returns the new ReplicaSet's current size, so no further surge Pods are created.",
+      "line": 831,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "scaleUpCount := maxTotalPods - currentPodCount",
+      "effect": "When below the cap, the headroom is exactly the difference; 10 desired plus 3 surge with 10 current yields 3.",
+      "line": 836,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 0,
+      "expression": "newReplicasCount, err := deploymentutil.NewRSNewReplicas(deployment, allRSs, newRS)",
+      "effect": "The reconcile loop for the new ReplicaSet consumes that decision, then calls scaleReplicaSet with the resulting count.",
+      "line": 72,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 1,
+      "expression": "maxSurge:            intstr.FromInt32(2),",
+      "effect": "Test fixture fixes the surge at 2, the same value as the question, so its expected totals are the relevant counterexample.",
+      "line": 304,
+      "path": "pkg/controller/deployment/rolling_test.go"
+    },
+    {
+      "file": 1,
+      "expression": "expectedNewReplicas: 7,",
+      "effect": "With oldReplicas 5 and surge 2, the new ReplicaSet is expected to grow to 7, giving 12 total Pods, not 13.",
+      "line": 316,
+      "path": "pkg/controller/deployment/rolling_test.go"
+    },
+    {
+      "file": 0,
+      "expression": "allPodsCount := deploymentutil.GetReplicaCountForReplicaSets(allRSs)",
+      "effect": "Scale-down math takes the same total as input, so surge Pods both block further scale-up and feed the scale-down decision.",
+      "line": 87,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "minAvailable := *(deployment.Spec.Replicas) - maxUnavailable",
+      "effect": "Availability floor; with 10 replicas and maxUnavailable 2 it is 8, independent of how many surge Pods exist.",
+      "line": 121,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "maxScaledDown := allPodsCount - minAvailable - newRSUnavailablePodCount",
+      "effect": "Old ReplicaSets are only scaled down when this is positive; with allPodsCount 13, minAvailable 8 and 5 unavailable new Pods it is 0.",
+      "line": 123,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "// * allPodsCount is 13. minAvailable is 8. newRSPodsUnavailable is 5.",
+      "effect": "This is the only supplied place where 13 appears; it is a documented example, and the following comment line attributes it to maxSurge 3.",
+      "line": 110,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "// * 3 maxSurge (absolute number, not percent)",
+      "effect": "Resolves the conflict with the question: the 13-pod example uses surge 3, not 2, so 13 is not evidence that surge 2 can reach 13 non-terminating Pods.",
+      "line": 105,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 92,
+      "expression": "terminatingList := FilterTerminatingPods(podPointers)",
+      "effect": "The test separates terminating Pods from the active list and asserts two of them, confirming terminating Pods are tracked distinctly rather than counted as active.",
+      "line": 491,
+      "path": "pkg/controller/controller_utils_test.go"
+    }
+  ],
+  "matches": [
+    "rollout ordering",
+    "surge arithmetic",
+    "rollout test"
+  ]
+}

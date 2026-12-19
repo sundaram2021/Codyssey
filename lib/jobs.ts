@@ -58,7 +58,7 @@ export async function produce(
     })
     await expire(storage)
     const data = await collect(repo, log, focus ? [] : targets(message), signal, message, focus)
-    recordSources(data)
+    recordSources(data,repo)
     const shots = await direct(data, message, log, signal, repo, onApproved)
     const id = await render(data, shots, log, signal, repo, requestedLength(message))
     emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })

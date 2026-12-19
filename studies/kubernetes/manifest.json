@@ -1,0 +1,3194 @@
+{
+  "roots": [
+    "pkg/controller",
+    "pkg/apis/apps",
+    "test/integration/deployment",
+    "test/integration/replicaset",
+    "staging/src/k8s.io/api/apps"
+  ],
+  "sha": "1218fe6f204864a91b1ab0f6bf2bc542d9365518",
+  "tracked": 32120,
+  "eligible": 670,
+  "files": [
+    {
+      "file": 0,
+      "path": "pkg/controller/deployment/rolling.go",
+      "bytes": 10178
+    },
+    {
+      "file": 1,
+      "path": "pkg/controller/deployment/rolling_test.go",
+      "bytes": 21371
+    },
+    {
+      "file": 2,
+      "path": "pkg/controller/podautoscaler/replica_calculator_test.go",
+      "bytes": 106892
+    },
+    {
+      "file": 3,
+      "path": "pkg/controller/podautoscaler/horizontal.go",
+      "bytes": 74661
+    },
+    {
+      "file": 4,
+      "path": "pkg/controller/deployment/util/deployment_util.go",
+      "bytes": 42029
+    },
+    {
+      "file": 5,
+      "path": "pkg/controller/podautoscaler/horizontal_test.go",
+      "bytes": 276346
+    },
+    {
+      "file": 6,
+      "path": "pkg/controller/deployment/sync.go",
+      "bytes": 27098
+    },
+    {
+      "file": 7,
+      "path": "pkg/controller/deployment/deployment_controller.go",
+      "bytes": 25488
+    },
+    {
+      "file": 8,
+      "path": "pkg/controller/deployment/util/deployment_util_test.go",
+      "bytes": 46525
+    },
+    {
+      "file": 9,
+      "path": "test/integration/deployment/deployment_test.go",
+      "bytes": 74868
+    },
+    {
+      "file": 10,
+      "path": "pkg/controller/deployment/progress.go",
+      "bytes": 9615
+    },
+    {
+      "file": 11,
+      "path": "pkg/apis/apps/types.go",
+      "bytes": 41829
+    },
+    {
+      "file": 12,
+      "path": "staging/src/k8s.io/api/apps/v1/generated.proto",
+      "bytes": 41962
+    },
+    {
+      "file": 13,
+      "path": "staging/src/k8s.io/api/apps/v1/types.go",
+      "bytes": 58003
+    },
+    {
+      "file": 14,
+      "path": "staging/src/k8s.io/api/apps/v1/types_swagger_doc_generated.go",
+      "bytes": 37310
+    },
+    {
+      "file": 15,
+      "path": "staging/src/k8s.io/api/apps/v1beta1/generated.proto",
+      "bytes": 29977
+    },
+    {
+      "file": 16,
+      "path": "staging/src/k8s.io/api/apps/v1beta1/types.go",
+      "bytes": 41620
+    },
+    {
+      "file": 17,
+      "path": "staging/src/k8s.io/api/apps/v1beta1/types_swagger_doc_generated.go",
+      "bytes": 26780
+    },
+    {
+      "file": 18,
+      "path": "staging/src/k8s.io/api/apps/v1beta2/generated.proto",
+      "bytes": 44279
+    },
+    {
+      "file": 19,
+      "path": "staging/src/k8s.io/api/apps/v1beta2/types.go",
+      "bytes": 60616
+    },
+    {
+      "file": 20,
+      "path": "staging/src/k8s.io/api/apps/v1beta2/types_swagger_doc_generated.go",
+      "bytes": 39408
+    },
+    {
+      "file": 21,
+      "path": "pkg/controller/deployment/deployment_controller_test.go",
+      "bytes": 32145
+    },
+    {
+      "file": 22,
+      "path": "test/integration/deployment/deployment_scheduling_test.go",
+      "bytes": 20649
+    },
+    {
+      "file": 23,
+      "path": "test/integration/deployment/util.go",
+      "bytes": 22083
+    },
+    {
+      "file": 24,
+      "path": "pkg/controller/daemon/update.go",
+      "bytes": 25659
+    },
+    {
+      "file": 25,
+      "path": "pkg/controller/volume/attachdetach/reconciler/reconciler.go",
+      "bytes": 21665
+    },
+    {
+      "file": 26,
+      "path": "pkg/controller/controller_utils.go",
+      "bytes": 57204
+    },
+    {
+      "file": 27,
+      "path": "pkg/controller/disruption/disruption.go",
+      "bytes": 38613
+    },
+    {
+      "file": 28,
+      "path": "pkg/controller/nodelifecycle/node_lifecycle_controller.go",
+      "bytes": 55680
+    },
+    {
+      "file": 29,
+      "path": "pkg/controller/podautoscaler/hpa_selector_store_test.go",
+      "bytes": 9522
+    },
+    {
+      "file": 30,
+      "path": "pkg/controller/deployment/sync_test.go",
+      "bytes": 29851
+    },
+    {
+      "file": 31,
+      "path": "test/integration/replicaset/replicaset_test.go",
+      "bytes": 41544
+    },
+    {
+      "file": 32,
+      "path": "pkg/apis/apps/v1/defaults_test.go",
+      "bytes": 29336
+    },
+    {
+      "file": 33,
+      "path": "pkg/apis/apps/v1beta1/defaults_test.go",
+      "bytes": 18581
+    },
+    {
+      "file": 34,
+      "path": "pkg/apis/apps/v1beta2/defaults_test.go",
+      "bytes": 24680
+    },
+    {
+      "file": 35,
+      "path": "pkg/apis/apps/validation/validation_test.go",
+      "bytes": 152866
+    },
+    {
+      "file": 36,
+      "path": "pkg/controller/podautoscaler/hpa_selector_store.go",
+      "bytes": 6237
+    },
+    {
+      "file": 37,
+      "path": "pkg/controller/podautoscaler/monitor/metrics.go",
+      "bytes": 4820
+    },
+    {
+      "file": 38,
+      "path": "pkg/controller/podautoscaler/replica_calculator.go",
+      "bytes": 26610
+    },
+    {
+      "file": 39,
+      "path": "pkg/controller/deployment/recreate.go",
+      "bytes": 4212
+    },
+    {
+      "file": 40,
+      "path": "pkg/controller/deployment/rollback.go",
+      "bytes": 6827
+    },
+    {
+      "file": 41,
+      "path": "pkg/controller/replicaset/replica_set.go",
+      "bytes": 40775
+    },
+    {
+      "file": 42,
+      "path": "pkg/controller/replicaset/replica_set_scheduling_manager.go",
+      "bytes": 13598
+    },
+    {
+      "file": 43,
+      "path": "pkg/apis/apps/validation/validation.go",
+      "bytes": 56719
+    },
+    {
+      "file": 44,
+      "path": "pkg/controller/daemon/daemon_controller.go",
+      "bytes": 59159
+    },
+    {
+      "file": 45,
+      "path": "pkg/controller/statefulset/stateful_set_control.go",
+      "bytes": 41986
+    },
+    {
+      "file": 46,
+      "path": "pkg/controller/deployment/recreate_test.go",
+      "bytes": 12495
+    },
+    {
+      "file": 47,
+      "path": "pkg/controller/replicaset/replica_set_scheduling_manager_test.go",
+      "bytes": 36870
+    },
+    {
+      "file": 48,
+      "path": "pkg/controller/replicaset/replica_set_test.go",
+      "bytes": 74786
+    },
+    {
+      "file": 49,
+      "path": "pkg/controller/disruption/disruption_test.go",
+      "bytes": 55733
+    },
+    {
+      "file": 50,
+      "path": "pkg/controller/statefulset/stateful_set_control_test.go",
+      "bytes": 167782
+    },
+    {
+      "file": 51,
+      "path": "pkg/controller/podautoscaler/config/types.go",
+      "bytes": 2132
+    },
+    {
+      "file": 52,
+      "path": "pkg/controller/podautoscaler/monitor/monitor.go",
+      "bytes": 3196
+    },
+    {
+      "file": 53,
+      "path": "pkg/controller/deployment/deployment_scheduling_manager.go",
+      "bytes": 9206
+    },
+    {
+      "file": 54,
+      "path": "pkg/controller/replicaset/replica_set_utils.go",
+      "bytes": 8454
+    },
+    {
+      "file": 55,
+      "path": "pkg/controller/scheduling/podgroupprotection/podgroup_protection_controller.go",
+      "bytes": 19499
+    },
+    {
+      "file": 56,
+      "path": "pkg/controller/statefulset/stateful_pod_control.go",
+      "bytes": 16791
+    },
+    {
+      "file": 57,
+      "path": "pkg/apis/apps/fuzzer/fuzzer.go",
+      "bytes": 6750
+    },
+    {
+      "file": 58,
+      "path": "pkg/apis/apps/v1/defaults.go",
+      "bytes": 5387
+    },
+    {
+      "file": 59,
+      "path": "pkg/apis/apps/v1beta1/defaults.go",
+      "bytes": 4760
+    },
+    {
+      "file": 60,
+      "path": "pkg/apis/apps/v1beta2/defaults.go",
+      "bytes": 5512
+    },
+    {
+      "file": 61,
+      "path": "pkg/controller/controller_ref_manager.go",
+      "bytes": 22001
+    },
+    {
+      "file": 62,
+      "path": "pkg/controller/daemon/util/daemonset_util.go",
+      "bytes": 9472
+    },
+    {
+      "file": 63,
+      "path": "pkg/controller/endpointslice/endpointslice_controller.go",
+      "bytes": 25789
+    },
+    {
+      "file": 64,
+      "path": "pkg/controller/job/job_controller.go",
+      "bytes": 90593
+    },
+    {
+      "file": 65,
+      "path": "pkg/controller/volume/persistentvolume/pv_controller.go",
+      "bytes": 92085
+    },
+    {
+      "file": 66,
+      "path": "staging/src/k8s.io/api/apps/v1/generated.pb.go",
+      "bytes": 192209
+    },
+    {
+      "file": 67,
+      "path": "staging/src/k8s.io/api/apps/v1beta1/generated.pb.go",
+      "bytes": 149291
+    },
+    {
+      "file": 68,
+      "path": "staging/src/k8s.io/api/apps/v1beta2/generated.pb.go",
+      "bytes": 207633
+    },
+    {
+      "file": 69,
+      "path": "pkg/controller/daemon/update_test.go",
+      "bytes": 37087
+    },
+    {
+      "file": 70,
+      "path": "pkg/controller/deployment/deployment_scheduling_manager_test.go",
+      "bytes": 21090
+    },
+    {
+      "file": 71,
+      "path": "pkg/controller/volume/attachdetach/reconciler/reconciler_test.go",
+      "bytes": 78389
+    },
+    {
+      "file": 72,
+      "path": "pkg/apis/apps/v1beta2/conversion_test.go",
+      "bytes": 23196
+    },
+    {
+      "file": 73,
+      "path": "pkg/controller/daemon/daemon_controller_test.go",
+      "bytes": 115821
+    },
+    {
+      "file": 74,
+      "path": "pkg/controller/endpointslice/endpointslice_controller_test.go",
+      "bytes": 72373
+    },
+    {
+      "file": 75,
+      "path": "pkg/controller/podautoscaler/doc.go",
+      "bytes": 694
+    },
+    {
+      "file": 76,
+      "path": "pkg/controller/podgc/gc_controller.go",
+      "bytes": 13856
+    },
+    {
+      "file": 77,
+      "path": "pkg/apis/apps/v1beta1/zz_generated.conversion.go",
+      "bytes": 54677
+    },
+    {
+      "file": 78,
+      "path": "pkg/apis/apps/v1beta2/zz_generated.conversion.go",
+      "bytes": 75679
+    },
+    {
+      "file": 79,
+      "path": "pkg/controller/cronjob/cronjob_controllerv2.go",
+      "bytes": 30573
+    },
+    {
+      "file": 80,
+      "path": "pkg/controller/devicetainteviction/device_taint_eviction.go",
+      "bytes": 58615
+    },
+    {
+      "file": 81,
+      "path": "pkg/controller/evictionrequest/evictionrequest_controller.go",
+      "bytes": 49854
+    },
+    {
+      "file": 82,
+      "path": "pkg/controller/namespace/deletion/namespaced_resources_deleter.go",
+      "bytes": 27548
+    },
+    {
+      "file": 83,
+      "path": "pkg/controller/statefulset/metrics/metrics.go",
+      "bytes": 3538
+    },
+    {
+      "file": 84,
+      "path": "pkg/controller/statefulset/stateful_set_utils.go",
+      "bytes": 30232
+    },
+    {
+      "file": 85,
+      "path": "pkg/controller/volume/attachdetach/attach_detach_controller.go",
+      "bytes": 33813
+    },
+    {
+      "file": 86,
+      "path": "staging/src/k8s.io/api/apps/v1beta1/zz_generated.deepcopy.go",
+      "bytes": 20538
+    },
+    {
+      "file": 87,
+      "path": "staging/src/k8s.io/api/apps/v1beta2/zz_generated.deepcopy.go",
+      "bytes": 27930
+    },
+    {
+      "file": 88,
+      "path": "pkg/controller/podautoscaler/metrics/client_test.go",
+      "bytes": 16393
+    },
+    {
+      "file": 89,
+      "path": "pkg/controller/replicaset/replica_set_utils_test.go",
+      "bytes": 11669
+    },
+    {
+      "file": 90,
+      "path": "pkg/controller/statefulset/stateful_pod_control_test.go",
+      "bytes": 41560
+    },
+    {
+      "file": 91,
+      "path": "pkg/apis/apps/v1/conversion_test.go",
+      "bytes": 20555
+    },
+    {
+      "file": 92,
+      "path": "pkg/controller/controller_utils_test.go",
+      "bytes": 60248
+    },
+    {
+      "file": 93,
+      "path": "pkg/controller/nodelifecycle/node_lifecycle_controller_test.go",
+      "bytes": 145017
+    },
+    {
+      "file": 94,
+      "path": "pkg/controller/statefulset/stateful_set_utils_test.go",
+      "bytes": 58990
+    },
+    {
+      "file": 95,
+      "path": "pkg/controller/volume/persistentvolume/framework_test.go",
+      "bytes": 40824
+    },
+    {
+      "file": 96,
+      "path": "pkg/controller/podautoscaler/config/v1alpha1/conversion.go",
+      "bytes": 2037
+    },
+    {
+      "file": 97,
+      "path": "pkg/controller/podautoscaler/config/v1alpha1/defaults.go",
+      "bytes": 2431
+    },
+    {
+      "file": 98,
+      "path": "pkg/controller/podautoscaler/config/v1alpha1/doc.go",
+      "bytes": 780
+    },
+    {
+      "file": 99,
+      "path": "pkg/controller/podautoscaler/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 5297
+    },
+    {
+      "file": 100,
+      "path": "pkg/controller/podautoscaler/config/zz_generated.deepcopy.go",
+      "bytes": 1620
+    },
+    {
+      "file": 101,
+      "path": "pkg/controller/podautoscaler/metrics/client.go",
+      "bytes": 7867
+    },
+    {
+      "file": 102,
+      "path": "pkg/controller/podautoscaler/metrics/interfaces.go",
+      "bytes": 2590
+    },
+    {
+      "file": 103,
+      "path": "pkg/controller/podautoscaler/metrics/utilization.go",
+      "bytes": 3492
+    },
+    {
+      "file": 104,
+      "path": "pkg/controller/podautoscaler/rate_limiters.go",
+      "bytes": 1842
+    },
+    {
+      "file": 105,
+      "path": "pkg/controller/certificates/podcertssigner/podcertssigner.go",
+      "bytes": 21358
+    },
+    {
+      "file": 106,
+      "path": "pkg/controller/replicaset/metrics/metrics.go",
+      "bytes": 1888
+    },
+    {
+      "file": 107,
+      "path": "pkg/apis/apps/v1/zz_generated.conversion.go",
+      "bytes": 67819
+    },
+    {
+      "file": 108,
+      "path": "pkg/apis/apps/v1/zz_generated.validations.go",
+      "bytes": 32056
+    },
+    {
+      "file": 109,
+      "path": "pkg/apis/apps/v1beta1/zz_generated.validations.go",
+      "bytes": 27291
+    },
+    {
+      "file": 110,
+      "path": "pkg/apis/apps/v1beta2/zz_generated.validations.go",
+      "bytes": 35375
+    },
+    {
+      "file": 111,
+      "path": "pkg/apis/apps/zz_generated.deepcopy.go",
+      "bytes": 27021
+    },
+    {
+      "file": 112,
+      "path": "pkg/controller/endpoint/endpoints_controller.go",
+      "bytes": 29829
+    },
+    {
+      "file": 113,
+      "path": "pkg/controller/replication/conversion.go",
+      "bytes": 13414
+    },
+    {
+      "file": 114,
+      "path": "pkg/controller/resourcequota/resource_quota_controller.go",
+      "bytes": 21837
+    },
+    {
+      "file": 115,
+      "path": "pkg/controller/servicecidrs/servicecidrs_controller.go",
+      "bytes": 19615
+    },
+    {
+      "file": 116,
+      "path": "pkg/controller/statefulset/stateful_set.go",
+      "bytes": 23026
+    },
+    {
+      "file": 117,
+      "path": "pkg/controller/volume/attachdetach/cache/actual_state_of_world.go",
+      "bytes": 29328
+    },
+    {
+      "file": 118,
+      "path": "pkg/controller/volume/persistentvolume/pv_controller_base.go",
+      "bytes": 27608
+    },
+    {
+      "file": 119,
+      "path": "pkg/controller/volume/pvcprotection/pvc_protection_controller.go",
+      "bytes": 21634
+    },
+    {
+      "file": 120,
+      "path": "staging/src/k8s.io/api/apps/v1/zz_generated.deepcopy.go",
+      "bytes": 26157
+    },
+    {
+      "file": 121,
+      "path": "pkg/controller/podautoscaler/metrics/utilization_test.go",
+      "bytes": 7000
+    },
+    {
+      "file": 122,
+      "path": "pkg/controller/certificates/podcertssigner/podcertssigner_test.go",
+      "bytes": 30442
+    },
+    {
+      "file": 123,
+      "path": "pkg/controller/deployment/progress_test.go",
+      "bytes": 13605
+    },
+    {
+      "file": 124,
+      "path": "pkg/controller/endpointslicemirroring/reconciler_test.go",
+      "bytes": 45746
+    },
+    {
+      "file": 125,
+      "path": "pkg/controller/scheduling/podgroupprotection/podgroup_protection_controller_test.go",
+      "bytes": 36004
+    },
+    {
+      "file": 126,
+      "path": "test/integration/replicaset/replicaset_scheduling_test.go",
+      "bytes": 4024
+    },
+    {
+      "file": 127,
+      "path": "pkg/controller/devicetainteviction/device_taint_eviction_test.go",
+      "bytes": 120691
+    },
+    {
+      "file": 128,
+      "path": "pkg/controller/garbagecollector/garbagecollector_test.go",
+      "bytes": 125456
+    },
+    {
+      "file": 129,
+      "path": "pkg/controller/job/job_controller_test.go",
+      "bytes": 293049
+    },
+    {
+      "file": 130,
+      "path": "pkg/controller/job/job_scheduling_manager_test.go",
+      "bytes": 72496
+    },
+    {
+      "file": 131,
+      "path": "pkg/controller/resourcequota/resource_quota_controller_test.go",
+      "bytes": 43712
+    },
+    {
+      "file": 132,
+      "path": "pkg/controller/statefulset/stateful_set_test.go",
+      "bytes": 36485
+    },
+    {
+      "file": 133,
+      "path": "pkg/controller/tainteviction/taint_eviction_test.go",
+      "bytes": 33035
+    },
+    {
+      "file": 134,
+      "path": "pkg/controller/volume/persistentvolume/provision_test.go",
+      "bytes": 36028
+    },
+    {
+      "file": 135,
+      "path": "pkg/controller/endpointslicemirroring/reconciler.go",
+      "bytes": 14101
+    },
+    {
+      "file": 136,
+      "path": "pkg/controller/podgc/config/types.go",
+      "bytes": 963
+    },
+    {
+      "file": 137,
+      "path": "pkg/apis/apps/v1/zz_generated.defaults.go",
+      "bytes": 49498
+    },
+    {
+      "file": 138,
+      "path": "pkg/apis/apps/v1beta2/zz_generated.defaults.go",
+      "bytes": 48705
+    },
+    {
+      "file": 139,
+      "path": "pkg/controller/endpointslicemirroring/endpointslicemirroring_controller.go",
+      "bytes": 20910
+    },
+    {
+      "file": 140,
+      "path": "pkg/controller/imperativeevictionresponder/imperative_eviction_responder_controller.go",
+      "bytes": 20031
+    },
+    {
+      "file": 141,
+      "path": "pkg/controller/job/indexed_job_utils.go",
+      "bytes": 17400
+    },
+    {
+      "file": 142,
+      "path": "pkg/controller/job/job_scheduling_manager.go",
+      "bytes": 29539
+    },
+    {
+      "file": 143,
+      "path": "pkg/controller/nodeipam/ipam/range_allocator.go",
+      "bytes": 16202
+    },
+    {
+      "file": 144,
+      "path": "pkg/controller/resourceclaim/controller.go",
+      "bytes": 75083
+    },
+    {
+      "file": 145,
+      "path": "pkg/controller/tainteviction/taint_eviction.go",
+      "bytes": 20160
+    },
+    {
+      "file": 146,
+      "path": "pkg/controller/testutil/test_utils.go",
+      "bytes": 16246
+    },
+    {
+      "file": 147,
+      "path": "pkg/controller/volume/ephemeral/controller.go",
+      "bytes": 9890
+    },
+    {
+      "file": 148,
+      "path": "staging/src/k8s.io/api/apps/v1beta2/zz_generated.model_name.go",
+      "bytes": 6756
+    },
+    {
+      "file": 149,
+      "path": "pkg/controller/deployment/util/hash_test.go",
+      "bytes": 4082
+    },
+    {
+      "file": 150,
+      "path": "pkg/controller/job/pod_failure_policy_test.go",
+      "bytes": 27051
+    },
+    {
+      "file": 151,
+      "path": "pkg/controller/podgc/gc_controller_test.go",
+      "bytes": 27589
+    },
+    {
+      "file": 152,
+      "path": "pkg/controller/daemon/benchmark_test.go",
+      "bytes": 4150
+    },
+    {
+      "file": 153,
+      "path": "pkg/controller/endpoint/endpoints_controller_test.go",
+      "bytes": 108373
+    },
+    {
+      "file": 154,
+      "path": "pkg/controller/evictionrequest/evictionrequest_controller_test.go",
+      "bytes": 29908
+    },
+    {
+      "file": 155,
+      "path": "pkg/controller/namespace/deletion/namespaced_resources_deleter_test.go",
+      "bytes": 16170
+    },
+    {
+      "file": 156,
+      "path": "pkg/controller/resourceclaim/controller_test.go",
+      "bytes": 95174
+    },
+    {
+      "file": 157,
+      "path": "pkg/controller/storageversionmigrator/resourceversion_test.go",
+      "bytes": 17576
+    },
+    {
+      "file": 158,
+      "path": "pkg/controller/util/selectors/bimultimap_test.go",
+      "bytes": 17228
+    },
+    {
+      "file": 159,
+      "path": "pkg/controller/volume/attachdetach/attach_detach_controller_test.go",
+      "bytes": 27790
+    },
+    {
+      "file": 160,
+      "path": "pkg/controller/volume/persistentvolume/binder_test.go",
+      "bytes": 71499
+    },
+    {
+      "file": 161,
+      "path": "pkg/controller/volume/persistentvolume/pv_controller_test.go",
+      "bytes": 45452
+    },
+    {
+      "file": 162,
+      "path": "pkg/controller/volume/persistentvolume/recycle_test.go",
+      "bytes": 14542
+    },
+    {
+      "file": 163,
+      "path": "pkg/controller/volume/pvcprotection/pvc_protection_controller_test.go",
+      "bytes": 33123
+    },
+    {
+      "file": 164,
+      "path": "pkg/controller/podautoscaler/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 165,
+      "path": "pkg/controller/podautoscaler/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 166,
+      "path": "pkg/controller/job/pod_failure_policy.go",
+      "bytes": 5724
+    },
+    {
+      "file": 167,
+      "path": "pkg/controller/podgc/doc.go",
+      "bytes": 1140
+    },
+    {
+      "file": 168,
+      "path": "pkg/controller/podgc/metrics/metrics.go",
+      "bytes": 2354
+    },
+    {
+      "file": 169,
+      "path": "pkg/controller/volume/attachdetach/statusupdater/node_status_updater.go",
+      "bytes": 4942
+    },
+    {
+      "file": 170,
+      "path": "pkg/apis/apps/v1beta1/zz_generated.defaults.go",
+      "bytes": 25141
+    },
+    {
+      "file": 171,
+      "path": "pkg/apis/apps/v1beta2/conversion.go",
+      "bytes": 8522
+    },
+    {
+      "file": 172,
+      "path": "pkg/controller/apis/config/types.go",
+      "bytes": 9985
+    },
+    {
+      "file": 173,
+      "path": "pkg/controller/apis/config/v1alpha1/defaults.go",
+      "bytes": 10682
+    },
+    {
+      "file": 174,
+      "path": "pkg/controller/apis/config/v1alpha1/doc.go",
+      "bytes": 3277
+    },
+    {
+      "file": 175,
+      "path": "pkg/controller/apis/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 26754
+    },
+    {
+      "file": 176,
+      "path": "pkg/controller/bootstrap/bootstrapsigner.go",
+      "bytes": 9677
+    },
+    {
+      "file": 177,
+      "path": "pkg/controller/devicetainteviction/metrics/metrics.go",
+      "bytes": 2852
+    },
+    {
+      "file": 178,
+      "path": "pkg/controller/endpoint/config/types.go",
+      "bytes": 1411
+    },
+    {
+      "file": 179,
+      "path": "pkg/controller/endpointslice/config/types.go",
+      "bytes": 1690
+    },
+    {
+      "file": 180,
+      "path": "pkg/controller/evictionrequest/evictionrequest_utils.go",
+      "bytes": 13541
+    },
+    {
+      "file": 181,
+      "path": "pkg/controller/garbagecollector/garbagecollector.go",
+      "bytes": 32471
+    },
+    {
+      "file": 182,
+      "path": "pkg/controller/job/backoff_utils.go",
+      "bytes": 8327
+    },
+    {
+      "file": 183,
+      "path": "pkg/controller/job/metrics/metrics.go",
+      "bytes": 10594
+    },
+    {
+      "file": 184,
+      "path": "pkg/controller/nodeipam/ipam/sync/sync.go",
+      "bytes": 12875
+    },
+    {
+      "file": 185,
+      "path": "pkg/controller/nodelifecycle/scheduler/rate_limited_queue.go",
+      "bytes": 8390
+    },
+    {
+      "file": 186,
+      "path": "pkg/controller/replication/replication_controller.go",
+      "bytes": 3218
+    },
+    {
+      "file": 187,
+      "path": "pkg/controller/serviceaccount/legacy_serviceaccount_token_cleaner.go",
+      "bytes": 10185
+    },
+    {
+      "file": 188,
+      "path": "pkg/controller/ttl/ttl_controller.go",
+      "bytes": 9193
+    },
+    {
+      "file": 189,
+      "path": "pkg/controller/util/node/controller_utils.go",
+      "bytes": 10894
+    },
+    {
+      "file": 190,
+      "path": "pkg/controller/volume/attachdetach/populator/desired_state_of_world_populator.go",
+      "bytes": 7880
+    },
+    {
+      "file": 191,
+      "path": "pkg/controller/volume/attachdetach/testing/testvolumespec.go",
+      "bytes": 11583
+    },
+    {
+      "file": 192,
+      "path": "pkg/controller/volume/expand/expand_controller.go",
+      "bytes": 16042
+    },
+    {
+      "file": 193,
+      "path": "pkg/controller/volume/selinuxwarning/cache/volumecache.go",
+      "bytes": 11041
+    },
+    {
+      "file": 194,
+      "path": "pkg/controller/volume/selinuxwarning/selinux_warning_controller.go",
+      "bytes": 19914
+    },
+    {
+      "file": 195,
+      "path": "staging/src/k8s.io/api/apps/v1/zz_generated.model_name.go",
+      "bytes": 6117
+    },
+    {
+      "file": 196,
+      "path": "staging/src/k8s.io/api/apps/v1beta1/zz_generated.model_name.go",
+      "bytes": 5018
+    },
+    {
+      "file": 197,
+      "path": "pkg/controller/statefulset/stateful_set_status_updater_test.go",
+      "bytes": 6285
+    },
+    {
+      "file": 198,
+      "path": "pkg/controller/cronjob/cronjob_controllerv2_test.go",
+      "bytes": 76576
+    },
+    {
+      "file": 199,
+      "path": "pkg/controller/daemon/util/daemonset_util_test.go",
+      "bytes": 14872
+    },
+    {
+      "file": 200,
+      "path": "pkg/controller/history/controller_history_test.go",
+      "bytes": 53129
+    },
+    {
+      "file": 201,
+      "path": "pkg/controller/job/backoff_utils_test.go",
+      "bytes": 16870
+    },
+    {
+      "file": 202,
+      "path": "pkg/controller/resourcepoolstatusrequest/controller_test.go",
+      "bytes": 66110
+    },
+    {
+      "file": 203,
+      "path": "pkg/controller/validatingadmissionpolicystatus/controller_test.go",
+      "bytes": 8477
+    },
+    {
+      "file": 204,
+      "path": "pkg/controller/volume/attachdetach/util/util_test.go",
+      "bytes": 10576
+    },
+    {
+      "file": 205,
+      "path": "pkg/controller/volume/persistentvolume/delete_test.go",
+      "bytes": 15877
+    },
+    {
+      "file": 206,
+      "path": "pkg/controller/volume/selinuxwarning/cache/volumecache_test.go",
+      "bytes": 30188
+    },
+    {
+      "file": 207,
+      "path": "pkg/controller/certificates/podcertssigner/config/types.go",
+      "bytes": 942
+    },
+    {
+      "file": 208,
+      "path": "pkg/controller/certificates/podcertssigner/config/v1alpha1/conversion.go",
+      "bytes": 1767
+    },
+    {
+      "file": 209,
+      "path": "pkg/controller/certificates/podcertssigner/config/v1alpha1/defaults.go",
+      "bytes": 868
+    },
+    {
+      "file": 210,
+      "path": "pkg/controller/certificates/podcertssigner/config/v1alpha1/doc.go",
+      "bytes": 789
+    },
+    {
+      "file": 211,
+      "path": "pkg/controller/certificates/podcertssigner/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4603
+    },
+    {
+      "file": 212,
+      "path": "pkg/controller/deployment/config/types.go",
+      "bytes": 949
+    },
+    {
+      "file": 213,
+      "path": "pkg/controller/deployment/config/v1alpha1/conversion.go",
+      "bytes": 2190
+    },
+    {
+      "file": 214,
+      "path": "pkg/controller/deployment/config/v1alpha1/defaults.go",
+      "bytes": 1608
+    },
+    {
+      "file": 215,
+      "path": "pkg/controller/deployment/config/v1alpha1/doc.go",
+      "bytes": 777
+    },
+    {
+      "file": 216,
+      "path": "pkg/controller/deployment/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4438
+    },
+    {
+      "file": 217,
+      "path": "pkg/controller/deployment/config/zz_generated.deepcopy.go",
+      "bytes": 1266
+    },
+    {
+      "file": 218,
+      "path": "pkg/controller/endpointslicemirroring/reconciler_helpers.go",
+      "bytes": 4829
+    },
+    {
+      "file": 219,
+      "path": "pkg/controller/podgc/config/v1alpha1/conversion.go",
+      "bytes": 2063
+    },
+    {
+      "file": 220,
+      "path": "pkg/controller/podgc/config/v1alpha1/defaults.go",
+      "bytes": 1590
+    },
+    {
+      "file": 221,
+      "path": "pkg/controller/podgc/config/v1alpha1/doc.go",
+      "bytes": 772
+    },
+    {
+      "file": 222,
+      "path": "pkg/controller/podgc/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4329
+    },
+    {
+      "file": 223,
+      "path": "pkg/controller/podgc/config/zz_generated.deepcopy.go",
+      "bytes": 1236
+    },
+    {
+      "file": 224,
+      "path": "pkg/controller/replicaset/config/types.go",
+      "bytes": 936
+    },
+    {
+      "file": 225,
+      "path": "pkg/controller/replicaset/config/v1alpha1/conversion.go",
+      "bytes": 2153
+    },
+    {
+      "file": 226,
+      "path": "pkg/controller/replicaset/config/v1alpha1/defaults.go",
+      "bytes": 1592
+    },
+    {
+      "file": 227,
+      "path": "pkg/controller/replicaset/config/v1alpha1/doc.go",
+      "bytes": 777
+    },
+    {
+      "file": 228,
+      "path": "pkg/controller/replicaset/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4406
+    },
+    {
+      "file": 229,
+      "path": "pkg/controller/replicaset/config/zz_generated.deepcopy.go",
+      "bytes": 1266
+    },
+    {
+      "file": 230,
+      "path": "pkg/controller/replicaset/doc.go",
+      "bytes": 674
+    },
+    {
+      "file": 231,
+      "path": "pkg/controller/statefulset/stateful_set_status_updater.go",
+      "bytes": 3462
+    },
+    {
+      "file": 232,
+      "path": "pkg/controller/volume/attachdetach/statusupdater/fake_node_status_updater.go",
+      "bytes": 1245
+    },
+    {
+      "file": 233,
+      "path": "pkg/apis/apps/register.go",
+      "bytes": 2057
+    },
+    {
+      "file": 234,
+      "path": "pkg/controller/apis/config/zz_generated.deepcopy.go",
+      "bytes": 4129
+    },
+    {
+      "file": 235,
+      "path": "pkg/controller/bootstrap/tokencleaner.go",
+      "bytes": 6683
+    },
+    {
+      "file": 236,
+      "path": "pkg/controller/certificates/clustertrustbundlepublisher/publisher.go",
+      "bytes": 13886
+    },
+    {
+      "file": 237,
+      "path": "pkg/controller/certificates/signer/signer.go",
+      "bytes": 10827
+    },
+    {
+      "file": 238,
+      "path": "pkg/controller/evictionrequest/eviction_utils.go",
+      "bytes": 7858
+    },
+    {
+      "file": 239,
+      "path": "pkg/controller/garbagecollector/graph_builder.go",
+      "bytes": 38410
+    },
+    {
+      "file": 240,
+      "path": "pkg/controller/namespace/namespace_controller.go",
+      "bytes": 8616
+    },
+    {
+      "file": 241,
+      "path": "pkg/controller/nodelifecycle/config/types.go",
+      "bytes": 2212
+    },
+    {
+      "file": 242,
+      "path": "pkg/controller/resourcequota/resource_quota_monitor.go",
+      "bytes": 12442
+    },
+    {
+      "file": 243,
+      "path": "pkg/controller/tainteviction/timed_workers.go",
+      "bytes": 8305
+    },
+    {
+      "file": 244,
+      "path": "pkg/controller/validatingadmissionpolicystatus/controller.go",
+      "bytes": 5630
+    },
+    {
+      "file": 245,
+      "path": "pkg/controller/volume/persistentvolume/testing/testing.go",
+      "bytes": 20623
+    },
+    {
+      "file": 246,
+      "path": "staging/src/k8s.io/api/apps/v1beta2/register.go",
+      "bytes": 1905
+    },
+    {
+      "file": 247,
+      "path": "staging/src/k8s.io/api/apps/v1beta2/zz_generated.prerelease-lifecycle.go",
+      "bytes": 17971
+    },
+    {
+      "file": 248,
+      "path": "pkg/controller/endpointslicemirroring/reconciler_helpers_test.go",
+      "bytes": 7204
+    },
+    {
+      "file": 249,
+      "path": "pkg/controller/volume/attachdetach/statusupdater/node_status_updater_test.go",
+      "bytes": 8624
+    },
+    {
+      "file": 250,
+      "path": "test/integration/deployment/main_test.go",
+      "bytes": 722
+    },
+    {
+      "file": 251,
+      "path": "test/integration/replicaset/main_test.go",
+      "bytes": 722
+    },
+    {
+      "file": 252,
+      "path": "pkg/controller/certificates/signer/signer_test.go",
+      "bytes": 24736
+    },
+    {
+      "file": 253,
+      "path": "pkg/controller/controller_ref_manager_test.go",
+      "bytes": 10866
+    },
+    {
+      "file": 254,
+      "path": "pkg/controller/evictionrequest/evictionrequest_utils_test.go",
+      "bytes": 46288
+    },
+    {
+      "file": 255,
+      "path": "pkg/controller/imperativeevictionresponder/imperative_eviction_responder_controller_test.go",
+      "bytes": 10529
+    },
+    {
+      "file": 256,
+      "path": "pkg/controller/job/tracking_utils_test.go",
+      "bytes": 8710
+    },
+    {
+      "file": 257,
+      "path": "pkg/controller/nodeipam/ipam/sync/sync_test.go",
+      "bytes": 7892
+    },
+    {
+      "file": 258,
+      "path": "pkg/controller/serviceaccount/legacy_serviceaccount_token_cleaner_test.go",
+      "bytes": 19136
+    },
+    {
+      "file": 259,
+      "path": "pkg/controller/volume/attachdetach/cache/actual_state_of_world_test.go",
+      "bytes": 66164
+    },
+    {
+      "file": 260,
+      "path": "pkg/controller/volume/attachdetach/populator/desired_state_of_world_populator_test.go",
+      "bytes": 7362
+    },
+    {
+      "file": 261,
+      "path": "pkg/controller/volume/ephemeral/controller_test.go",
+      "bytes": 8638
+    },
+    {
+      "file": 262,
+      "path": "pkg/controller/volume/pvprotection/pv_protection_controller_test.go",
+      "bytes": 7705
+    },
+    {
+      "file": 263,
+      "path": "pkg/controller/volume/selinuxwarning/selinux_warning_controller_test.go",
+      "bytes": 26683
+    },
+    {
+      "file": 264,
+      "path": "pkg/controller/volume/vacprotection/vac_protection_controller_test.go",
+      "bytes": 12926
+    },
+    {
+      "file": 265,
+      "path": "pkg/controller/certificates/podcertssigner/config/doc.go",
+      "bytes": 611
+    },
+    {
+      "file": 266,
+      "path": "pkg/controller/certificates/podcertssigner/config/v1alpha1/register.go",
+      "bytes": 1108
+    },
+    {
+      "file": 267,
+      "path": "pkg/controller/certificates/podcertssigner/config/zz_generated.deepcopy.go",
+      "bytes": 1266
+    },
+    {
+      "file": 268,
+      "path": "pkg/controller/deployment/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 269,
+      "path": "pkg/controller/deployment/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 270,
+      "path": "pkg/controller/podgc/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 271,
+      "path": "pkg/controller/podgc/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 272,
+      "path": "pkg/controller/replicaset/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 273,
+      "path": "pkg/controller/replicaset/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 274,
+      "path": "pkg/apis/apps/v1beta1/conversion.go",
+      "bytes": 4396
+    },
+    {
+      "file": 275,
+      "path": "pkg/controller/certificates/cleaner/cleaner.go",
+      "bytes": 9029
+    },
+    {
+      "file": 276,
+      "path": "pkg/controller/certificates/rootcacertpublisher/publisher.go",
+      "bytes": 7178
+    },
+    {
+      "file": 277,
+      "path": "pkg/controller/devicetainteviction/config/v1alpha1/defaults.go",
+      "bytes": 2105
+    },
+    {
+      "file": 278,
+      "path": "pkg/controller/devicetainteviction/doc.go",
+      "bytes": 775
+    },
+    {
+      "file": 279,
+      "path": "pkg/controller/disruption/config/types.go",
+      "bytes": 953
+    },
+    {
+      "file": 280,
+      "path": "pkg/controller/endpointslicemirroring/config/types.go",
+      "bytes": 1746
+    },
+    {
+      "file": 281,
+      "path": "pkg/controller/evictionrequest/doc.go",
+      "bytes": 734
+    },
+    {
+      "file": 282,
+      "path": "pkg/controller/evictionrequest/target_info.go",
+      "bytes": 7416
+    },
+    {
+      "file": 283,
+      "path": "pkg/controller/garbagecollector/dump.go",
+      "bytes": 9788
+    },
+    {
+      "file": 284,
+      "path": "pkg/controller/garbagecollector/graph.go",
+      "bytes": 7774
+    },
+    {
+      "file": 285,
+      "path": "pkg/controller/garbagecollector/operations.go",
+      "bytes": 6023
+    },
+    {
+      "file": 286,
+      "path": "pkg/controller/history/controller_history.go",
+      "bytes": 21355
+    },
+    {
+      "file": 287,
+      "path": "pkg/controller/imperativeevictionresponder/config/types.go",
+      "bytes": 1163
+    },
+    {
+      "file": 288,
+      "path": "pkg/controller/imperativeevictionresponder/doc.go",
+      "bytes": 831
+    },
+    {
+      "file": 289,
+      "path": "pkg/controller/imperativeevictionresponder/metrics/metrics.go",
+      "bytes": 1648
+    },
+    {
+      "file": 290,
+      "path": "pkg/controller/imperativeevictionresponder/utils.go",
+      "bytes": 4539
+    },
+    {
+      "file": 291,
+      "path": "pkg/controller/job/tracking_utils.go",
+      "bytes": 4392
+    },
+    {
+      "file": 292,
+      "path": "pkg/controller/nodeipam/ipam/cidr_allocator.go",
+      "bytes": 5439
+    },
+    {
+      "file": 293,
+      "path": "pkg/controller/nodeipam/ipam/cidrset/cidr_set.go",
+      "bytes": 9620
+    },
+    {
+      "file": 294,
+      "path": "pkg/controller/nodeipam/ipam/timeout.go",
+      "bytes": 1788
+    },
+    {
+      "file": 295,
+      "path": "pkg/controller/nodeipam/node_ipam_controller.go",
+      "bytes": 5558
+    },
+    {
+      "file": 296,
+      "path": "pkg/controller/resourcepoolstatusrequest/controller.go",
+      "bytes": 32535
+    },
+    {
+      "file": 297,
+      "path": "pkg/controller/resourcepoolstatusrequest/views.go",
+      "bytes": 18267
+    },
+    {
+      "file": 298,
+      "path": "pkg/controller/serviceaccount/serviceaccounts_controller.go",
+      "bytes": 8085
+    },
+    {
+      "file": 299,
+      "path": "pkg/controller/serviceaccount/tokengetter.go",
+      "bytes": 4639
+    },
+    {
+      "file": 300,
+      "path": "pkg/controller/serviceaccount/tokens_controller.go",
+      "bytes": 20779
+    },
+    {
+      "file": 301,
+      "path": "pkg/controller/storageversiongc/gc_controller.go",
+      "bytes": 10596
+    },
+    {
+      "file": 302,
+      "path": "pkg/controller/storageversionmigrator/migrationrunner.go",
+      "bytes": 14441
+    },
+    {
+      "file": 303,
+      "path": "pkg/controller/storageversionmigrator/storageversionmigrator.go",
+      "bytes": 17282
+    },
+    {
+      "file": 304,
+      "path": "pkg/controller/storageversionmigrator/util.go",
+      "bytes": 2005
+    },
+    {
+      "file": 305,
+      "path": "pkg/controller/tainteviction/doc.go",
+      "bytes": 723
+    },
+    {
+      "file": 306,
+      "path": "pkg/controller/tainteviction/metrics/metrics.go",
+      "bytes": 2029
+    },
+    {
+      "file": 307,
+      "path": "pkg/controller/ttlafterfinished/ttlafterfinished_controller.go",
+      "bytes": 10890
+    },
+    {
+      "file": 308,
+      "path": "pkg/controller/util/selectors/bimultimap.go",
+      "bytes": 9798
+    },
+    {
+      "file": 309,
+      "path": "pkg/controller/volume/attachdetach/cache/desired_state_of_world.go",
+      "bytes": 13837
+    },
+    {
+      "file": 310,
+      "path": "pkg/controller/volume/attachdetach/config/types.go",
+      "bytes": 1467
+    },
+    {
+      "file": 311,
+      "path": "pkg/controller/volume/attachdetach/config/v1alpha1/defaults.go",
+      "bytes": 1742
+    },
+    {
+      "file": 312,
+      "path": "pkg/controller/volume/attachdetach/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4771
+    },
+    {
+      "file": 313,
+      "path": "pkg/controller/volume/attachdetach/config/zz_generated.deepcopy.go",
+      "bytes": 1338
+    },
+    {
+      "file": 314,
+      "path": "pkg/controller/volume/attachdetach/metrics/metrics.go",
+      "bytes": 7740
+    },
+    {
+      "file": 315,
+      "path": "pkg/controller/volume/attachdetach/testing/plugin.go",
+      "bytes": 8522
+    },
+    {
+      "file": 316,
+      "path": "pkg/controller/volume/attachdetach/util/util.go",
+      "bytes": 13977
+    },
+    {
+      "file": 317,
+      "path": "pkg/controller/volume/events/event.go",
+      "bytes": 1319
+    },
+    {
+      "file": 318,
+      "path": "pkg/controller/volume/persistentvolume/metrics/metrics.go",
+      "bytes": 11924
+    },
+    {
+      "file": 319,
+      "path": "pkg/controller/volume/persistentvolume/volume_host.go",
+      "bytes": 4227
+    },
+    {
+      "file": 320,
+      "path": "pkg/controller/volume/pvprotection/pv_protection_controller.go",
+      "bytes": 6822
+    },
+    {
+      "file": 321,
+      "path": "pkg/controller/volume/selinuxwarning/cache/conflict.go",
+      "bytes": 2112
+    },
+    {
+      "file": 322,
+      "path": "pkg/controller/volume/selinuxwarning/metrics.go",
+      "bytes": 2104
+    },
+    {
+      "file": 323,
+      "path": "pkg/controller/volume/selinuxwarning/translator/selinux_translator.go",
+      "bytes": 4079
+    },
+    {
+      "file": 324,
+      "path": "pkg/controller/volume/selinuxwarning/volumehost.go",
+      "bytes": 3991
+    },
+    {
+      "file": 325,
+      "path": "pkg/controller/volume/vacprotection/vac_protection_controller.go",
+      "bytes": 14599
+    },
+    {
+      "file": 326,
+      "path": "staging/src/k8s.io/api/apps/v1/register.go",
+      "bytes": 1883
+    },
+    {
+      "file": 327,
+      "path": "staging/src/k8s.io/api/apps/v1/zz_generated.prerelease-lifecycle.go",
+      "bytes": 4090
+    },
+    {
+      "file": 328,
+      "path": "staging/src/k8s.io/api/apps/v1beta1/register.go",
+      "bytes": 1856
+    },
+    {
+      "file": 329,
+      "path": "staging/src/k8s.io/api/apps/v1beta1/zz_generated.prerelease-lifecycle.go",
+      "bytes": 13334
+    },
+    {
+      "file": 330,
+      "path": "pkg/controller/certificates/rootcacertpublisher/publisher_test.go",
+      "bytes": 8149
+    },
+    {
+      "file": 331,
+      "path": "pkg/controller/cronjob/utils_test.go",
+      "bytes": 23117
+    },
+    {
+      "file": 332,
+      "path": "pkg/controller/endpointslicemirroring/endpointslicemirroring_controller_test.go",
+      "bytes": 14242
+    },
+    {
+      "file": 333,
+      "path": "pkg/controller/endpointslicemirroring/utils_test.go",
+      "bytes": 7737
+    },
+    {
+      "file": 334,
+      "path": "pkg/controller/evictionrequest/eviction_utils_test.go",
+      "bytes": 27455
+    },
+    {
+      "file": 335,
+      "path": "pkg/controller/evictionrequest/target_info_test.go",
+      "bytes": 16091
+    },
+    {
+      "file": 336,
+      "path": "pkg/controller/imperativeevictionresponder/utils_test.go",
+      "bytes": 14966
+    },
+    {
+      "file": 337,
+      "path": "pkg/controller/job/indexed_job_utils_test.go",
+      "bytes": 26528
+    },
+    {
+      "file": 338,
+      "path": "pkg/controller/namespace/deletion/status_condition_utils_test.go",
+      "bytes": 7917
+    },
+    {
+      "file": 339,
+      "path": "pkg/controller/nodeipam/ipam/cidrset/cidr_set_test.go",
+      "bytes": 30211
+    },
+    {
+      "file": 340,
+      "path": "pkg/controller/nodeipam/ipam/range_allocator_test.go",
+      "bytes": 29051
+    },
+    {
+      "file": 341,
+      "path": "pkg/controller/nodeipam/ipam/test/utils.go",
+      "bytes": 2005
+    },
+    {
+      "file": 342,
+      "path": "pkg/controller/serviceaccount/tokens_controller_test.go",
+      "bytes": 21544
+    },
+    {
+      "file": 343,
+      "path": "pkg/controller/servicecidrs/servicecidrs_controller_test.go",
+      "bytes": 33814
+    },
+    {
+      "file": 344,
+      "path": "pkg/controller/storageversiongc/gc_controller_test.go",
+      "bytes": 13261
+    },
+    {
+      "file": 345,
+      "path": "pkg/controller/storageversionmigrator/storageversionmigrator_test.go",
+      "bytes": 22272
+    },
+    {
+      "file": 346,
+      "path": "pkg/controller/ttlafterfinished/ttlafterfinished_controller_test.go",
+      "bytes": 5398
+    },
+    {
+      "file": 347,
+      "path": "pkg/controller/volume/attachdetach/cache/desired_state_of_world_test.go",
+      "bytes": 36779
+    },
+    {
+      "file": 348,
+      "path": "pkg/controller/volume/attachdetach/metrics/metrics_test.go",
+      "bytes": 6126
+    },
+    {
+      "file": 349,
+      "path": "pkg/controller/volume/persistentvolume/index.go",
+      "bytes": 6561
+    },
+    {
+      "file": 350,
+      "path": "pkg/apis/apps/v1/conversion.go",
+      "bytes": 6335
+    },
+    {
+      "file": 351,
+      "path": "pkg/controller/bootstrap/util.go",
+      "bytes": 2212
+    },
+    {
+      "file": 352,
+      "path": "pkg/controller/certificates/approver/sarapprove.go",
+      "bytes": 5423
+    },
+    {
+      "file": 353,
+      "path": "pkg/controller/certificates/authority/policies.go",
+      "bytes": 5884
+    },
+    {
+      "file": 354,
+      "path": "pkg/controller/certificates/certificate_controller.go",
+      "bytes": 6732
+    },
+    {
+      "file": 355,
+      "path": "pkg/controller/certificates/cleaner/pcrcleaner.go",
+      "bytes": 3449
+    },
+    {
+      "file": 356,
+      "path": "pkg/controller/certificates/signer/testdata/README.md",
+      "bytes": 217
+    },
+    {
+      "file": 357,
+      "path": "pkg/controller/clusterroleaggregation/clusterroleaggregation_controller.go",
+      "bytes": 7444
+    },
+    {
+      "file": 358,
+      "path": "pkg/controller/cronjob/injection.go",
+      "bytes": 4893
+    },
+    {
+      "file": 359,
+      "path": "pkg/controller/cronjob/utils.go",
+      "bytes": 10804
+    },
+    {
+      "file": 360,
+      "path": "pkg/controller/devicetainteviction/config/types.go",
+      "bytes": 1005
+    },
+    {
+      "file": 361,
+      "path": "pkg/controller/endpoint/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4516
+    },
+    {
+      "file": 362,
+      "path": "pkg/controller/endpoint/config/zz_generated.deepcopy.go",
+      "bytes": 1318
+    },
+    {
+      "file": 363,
+      "path": "pkg/controller/endpointslice/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4753
+    },
+    {
+      "file": 364,
+      "path": "pkg/controller/endpointslice/config/zz_generated.deepcopy.go",
+      "bytes": 1348
+    },
+    {
+      "file": 365,
+      "path": "pkg/controller/endpointslicemirroring/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 5054
+    },
+    {
+      "file": 366,
+      "path": "pkg/controller/endpointslicemirroring/config/zz_generated.deepcopy.go",
+      "bytes": 1420
+    },
+    {
+      "file": 367,
+      "path": "pkg/controller/endpointslicemirroring/events.go",
+      "bytes": 1301
+    },
+    {
+      "file": 368,
+      "path": "pkg/controller/endpointslicemirroring/metrics/cache.go",
+      "bytes": 5300
+    },
+    {
+      "file": 369,
+      "path": "pkg/controller/endpointslicemirroring/metrics/metrics.go",
+      "bytes": 5336
+    },
+    {
+      "file": 370,
+      "path": "pkg/controller/job/success_policy.go",
+      "bytes": 3155
+    },
+    {
+      "file": 371,
+      "path": "pkg/controller/namespace/config/types.go",
+      "bytes": 1041
+    },
+    {
+      "file": 372,
+      "path": "pkg/controller/namespace/deletion/status_condition_utils.go",
+      "bytes": 8270
+    },
+    {
+      "file": 373,
+      "path": "pkg/controller/nodeipam/config/types.go",
+      "bytes": 1615
+    },
+    {
+      "file": 374,
+      "path": "pkg/controller/nodeipam/ipam/cidrset/metrics.go",
+      "bytes": 2764
+    },
+    {
+      "file": 375,
+      "path": "pkg/controller/nodeipam/ipam/doc.go",
+      "bytes": 1392
+    },
+    {
+      "file": 376,
+      "path": "pkg/controller/nodelifecycle/config/v1alpha1/defaults.go",
+      "bytes": 2435
+    },
+    {
+      "file": 377,
+      "path": "pkg/controller/nodelifecycle/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 5232
+    },
+    {
+      "file": 378,
+      "path": "pkg/controller/nodelifecycle/metrics.go",
+      "bytes": 3414
+    },
+    {
+      "file": 379,
+      "path": "pkg/controller/replication/replication_controller_utils.go",
+      "bytes": 2351
+    },
+    {
+      "file": 380,
+      "path": "pkg/controller/resourceclaim/config/types.go",
+      "bytes": 986
+    },
+    {
+      "file": 381,
+      "path": "pkg/controller/resourceclaim/metrics/metrics.go",
+      "bytes": 2225
+    },
+    {
+      "file": 382,
+      "path": "pkg/controller/resourcepoolstatusrequest/metrics/metrics.go",
+      "bytes": 2900
+    },
+    {
+      "file": 383,
+      "path": "pkg/controller/serviceaccount/config/types.go",
+      "bytes": 1461
+    },
+    {
+      "file": 384,
+      "path": "pkg/controller/storageversionmigrator/resourceversion.go",
+      "bytes": 12252
+    },
+    {
+      "file": 385,
+      "path": "pkg/controller/util/protectionutil/utils.go",
+      "bytes": 1125
+    },
+    {
+      "file": 386,
+      "path": "pkg/controller/util/protectionutil/wrappers.go",
+      "bytes": 6933
+    },
+    {
+      "file": 387,
+      "path": "pkg/controller/volume/common/common.go",
+      "bytes": 2227
+    },
+    {
+      "file": 388,
+      "path": "pkg/controller/volume/persistentvolume/config/types.go",
+      "bytes": 3894
+    },
+    {
+      "file": 389,
+      "path": "pkg/controller/volume/persistentvolume/options/options.go",
+      "bytes": 5764
+    },
+    {
+      "file": 390,
+      "path": "pkg/controller/bootstrap/bootstrapsigner_test.go",
+      "bytes": 4839
+    },
+    {
+      "file": 391,
+      "path": "pkg/controller/certificates/approver/sarapprove_test.go",
+      "bytes": 7923
+    },
+    {
+      "file": 392,
+      "path": "pkg/controller/certificates/authority/authority_test.go",
+      "bytes": 8313
+    },
+    {
+      "file": 393,
+      "path": "pkg/controller/certificates/certificate_controller_test.go",
+      "bytes": 2598
+    },
+    {
+      "file": 394,
+      "path": "pkg/controller/certificates/cleaner/cleaner_test.go",
+      "bytes": 8169
+    },
+    {
+      "file": 395,
+      "path": "pkg/controller/certificates/cleaner/pcrcleaner_test.go",
+      "bytes": 6655
+    },
+    {
+      "file": 396,
+      "path": "pkg/controller/certificates/clustertrustbundlepublisher/publisher_test.go",
+      "bytes": 11822
+    },
+    {
+      "file": 397,
+      "path": "pkg/controller/devicetainteviction/mockqueue_test.go",
+      "bytes": 7152
+    },
+    {
+      "file": 398,
+      "path": "pkg/controller/endpoint/endpoints_tracker_test.go",
+      "bytes": 1644
+    },
+    {
+      "file": 399,
+      "path": "pkg/controller/endpointslicemirroring/metrics/cache_test.go",
+      "bytes": 2655
+    },
+    {
+      "file": 400,
+      "path": "pkg/controller/nodeipam/ipam/timeout_test.go",
+      "bytes": 1429
+    },
+    {
+      "file": 401,
+      "path": "pkg/controller/resourcepoolstatusrequest/sync_observability_test.go",
+      "bytes": 14357
+    },
+    {
+      "file": 402,
+      "path": "pkg/controller/resourcepoolstatusrequest/views_test.go",
+      "bytes": 28924
+    },
+    {
+      "file": 403,
+      "path": "pkg/controller/serviceaccount/serviceaccounts_controller_test.go",
+      "bytes": 8083
+    },
+    {
+      "file": 404,
+      "path": "pkg/controller/statefulset/stateful_set_compatibility_test.go",
+      "bytes": 4537
+    },
+    {
+      "file": 405,
+      "path": "pkg/controller/storageversionmigrator/migrationrunner_test.go",
+      "bytes": 15698
+    },
+    {
+      "file": 406,
+      "path": "pkg/controller/tainteviction/timed_workers_test.go",
+      "bytes": 5091
+    },
+    {
+      "file": 407,
+      "path": "pkg/controller/ttl/ttl_controller_test.go",
+      "bytes": 7300
+    },
+    {
+      "file": 408,
+      "path": "pkg/controller/util/protectionutil/utils_test.go",
+      "bytes": 5970
+    },
+    {
+      "file": 409,
+      "path": "pkg/controller/volume/expand/expand_controller_test.go",
+      "bytes": 8012
+    },
+    {
+      "file": 410,
+      "path": "pkg/controller/volume/persistentvolume/index_test.go",
+      "bytes": 47897
+    },
+    {
+      "file": 411,
+      "path": "pkg/apis/apps/doc.go",
+      "bytes": 614
+    },
+    {
+      "file": 412,
+      "path": "pkg/apis/apps/install/install.go",
+      "bytes": 1473
+    },
+    {
+      "file": 413,
+      "path": "pkg/apis/apps/v1/doc.go",
+      "bytes": 868
+    },
+    {
+      "file": 414,
+      "path": "pkg/apis/apps/v1/register.go",
+      "bytes": 1495
+    },
+    {
+      "file": 415,
+      "path": "pkg/apis/apps/v1beta1/doc.go",
+      "bytes": 950
+    },
+    {
+      "file": 416,
+      "path": "pkg/apis/apps/v1beta1/register.go",
+      "bytes": 1540
+    },
+    {
+      "file": 417,
+      "path": "pkg/apis/apps/v1beta2/doc.go",
+      "bytes": 950
+    },
+    {
+      "file": 418,
+      "path": "pkg/apis/apps/v1beta2/register.go",
+      "bytes": 1540
+    },
+    {
+      "file": 419,
+      "path": "pkg/controller/apis/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 420,
+      "path": "pkg/controller/apis/config/fuzzer/fuzzer.go",
+      "bytes": 2016
+    },
+    {
+      "file": 421,
+      "path": "pkg/controller/apis/config/register.go",
+      "bytes": 1457
+    },
+    {
+      "file": 422,
+      "path": "pkg/controller/apis/config/scheme/scheme.go",
+      "bytes": 1423
+    },
+    {
+      "file": 423,
+      "path": "pkg/controller/apis/config/v1alpha1/register.go",
+      "bytes": 1642
+    },
+    {
+      "file": 424,
+      "path": "pkg/controller/apis/config/v1alpha1/zz_generated.defaults.go",
+      "bytes": 1633
+    },
+    {
+      "file": 425,
+      "path": "pkg/controller/bootstrap/doc.go",
+      "bytes": 776
+    },
+    {
+      "file": 426,
+      "path": "pkg/controller/certificates/authority/authority.go",
+      "bytes": 2515
+    },
+    {
+      "file": 427,
+      "path": "pkg/controller/certificates/certificate_controller_utils.go",
+      "bytes": 1730
+    },
+    {
+      "file": 428,
+      "path": "pkg/controller/certificates/clustertrustbundlepublisher/metrics.go",
+      "bytes": 2137
+    },
+    {
+      "file": 429,
+      "path": "pkg/controller/certificates/rootcacertpublisher/metrics.go",
+      "bytes": 2037
+    },
+    {
+      "file": 430,
+      "path": "pkg/controller/certificates/signer/ca_provider.go",
+      "bytes": 2873
+    },
+    {
+      "file": 431,
+      "path": "pkg/controller/certificates/signer/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 432,
+      "path": "pkg/controller/certificates/signer/config/types.go",
+      "bytes": 2496
+    },
+    {
+      "file": 433,
+      "path": "pkg/controller/certificates/signer/config/v1alpha1/conversion.go",
+      "bytes": 2199
+    },
+    {
+      "file": 434,
+      "path": "pkg/controller/certificates/signer/config/v1alpha1/defaults.go",
+      "bytes": 1734
+    },
+    {
+      "file": 435,
+      "path": "pkg/controller/certificates/signer/config/v1alpha1/doc.go",
+      "bytes": 786
+    },
+    {
+      "file": 436,
+      "path": "pkg/controller/certificates/signer/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 437,
+      "path": "pkg/controller/certificates/signer/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 8401
+    },
+    {
+      "file": 438,
+      "path": "pkg/controller/certificates/signer/config/zz_generated.deepcopy.go",
+      "bytes": 2150
+    },
+    {
+      "file": 439,
+      "path": "pkg/controller/cronjob/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 440,
+      "path": "pkg/controller/cronjob/config/types.go",
+      "bytes": 934
+    },
+    {
+      "file": 441,
+      "path": "pkg/controller/cronjob/config/v1alpha1/conversion.go",
+      "bytes": 2099
+    },
+    {
+      "file": 442,
+      "path": "pkg/controller/cronjob/config/v1alpha1/defaults.go",
+      "bytes": 1590
+    },
+    {
+      "file": 443,
+      "path": "pkg/controller/cronjob/config/v1alpha1/doc.go",
+      "bytes": 774
+    },
+    {
+      "file": 444,
+      "path": "pkg/controller/cronjob/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 445,
+      "path": "pkg/controller/cronjob/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4363
+    },
+    {
+      "file": 446,
+      "path": "pkg/controller/cronjob/config/zz_generated.deepcopy.go",
+      "bytes": 1248
+    },
+    {
+      "file": 447,
+      "path": "pkg/controller/cronjob/doc.go",
+      "bytes": 651
+    },
+    {
+      "file": 448,
+      "path": "pkg/controller/cronjob/metrics/metrics.go",
+      "bytes": 1331
+    },
+    {
+      "file": 449,
+      "path": "pkg/controller/daemon/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 450,
+      "path": "pkg/controller/daemon/config/types.go",
+      "bytes": 941
+    },
+    {
+      "file": 451,
+      "path": "pkg/controller/daemon/config/v1alpha1/conversion.go",
+      "bytes": 2157
+    },
+    {
+      "file": 452,
+      "path": "pkg/controller/daemon/config/v1alpha1/defaults.go",
+      "bytes": 1602
+    },
+    {
+      "file": 453,
+      "path": "pkg/controller/daemon/config/v1alpha1/doc.go",
+      "bytes": 773
+    },
+    {
+      "file": 454,
+      "path": "pkg/controller/daemon/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 455,
+      "path": "pkg/controller/daemon/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4410
+    },
+    {
+      "file": 456,
+      "path": "pkg/controller/daemon/config/zz_generated.deepcopy.go",
+      "bytes": 1260
+    },
+    {
+      "file": 457,
+      "path": "pkg/controller/daemon/doc.go",
+      "bytes": 662
+    },
+    {
+      "file": 458,
+      "path": "pkg/controller/daemon/metrics/metrics.go",
+      "bytes": 1308
+    },
+    {
+      "file": 459,
+      "path": "pkg/controller/devicetainteviction/config/doc.go",
+      "bytes": 611
+    },
+    {
+      "file": 460,
+      "path": "pkg/controller/devicetainteviction/config/v1alpha1/conversion.go",
+      "bytes": 2310
+    },
+    {
+      "file": 461,
+      "path": "pkg/controller/devicetainteviction/config/v1alpha1/doc.go",
+      "bytes": 781
+    },
+    {
+      "file": 462,
+      "path": "pkg/controller/devicetainteviction/config/v1alpha1/register.go",
+      "bytes": 1108
+    },
+    {
+      "file": 463,
+      "path": "pkg/controller/devicetainteviction/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4587
+    },
+    {
+      "file": 464,
+      "path": "pkg/controller/devicetainteviction/config/zz_generated.deepcopy.go",
+      "bytes": 1320
+    },
+    {
+      "file": 465,
+      "path": "pkg/controller/devicetainteviction/nopqueue.go",
+      "bytes": 1965
+    },
+    {
+      "file": 466,
+      "path": "pkg/controller/devicetainteviction/uid_cache.go",
+      "bytes": 1122
+    },
+    {
+      "file": 467,
+      "path": "pkg/controller/disruption/config/doc.go",
+      "bytes": 611
+    },
+    {
+      "file": 468,
+      "path": "pkg/controller/disruption/config/v1alpha1/conversion.go",
+      "bytes": 2185
+    },
+    {
+      "file": 469,
+      "path": "pkg/controller/disruption/config/v1alpha1/defaults.go",
+      "bytes": 1603
+    },
+    {
+      "file": 470,
+      "path": "pkg/controller/disruption/config/v1alpha1/doc.go",
+      "bytes": 772
+    },
+    {
+      "file": 471,
+      "path": "pkg/controller/disruption/config/v1alpha1/register.go",
+      "bytes": 1108
+    },
+    {
+      "file": 472,
+      "path": "pkg/controller/disruption/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4438
+    },
+    {
+      "file": 473,
+      "path": "pkg/controller/disruption/config/zz_generated.deepcopy.go",
+      "bytes": 1266
+    },
+    {
+      "file": 474,
+      "path": "pkg/controller/doc.go",
+      "bytes": 680
+    },
+    {
+      "file": 475,
+      "path": "pkg/controller/endpoint/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 476,
+      "path": "pkg/controller/endpoint/config/v1alpha1/conversion.go",
+      "bytes": 2148
+    },
+    {
+      "file": 477,
+      "path": "pkg/controller/endpoint/config/v1alpha1/defaults.go",
+      "bytes": 1596
+    },
+    {
+      "file": 478,
+      "path": "pkg/controller/endpoint/config/v1alpha1/doc.go",
+      "bytes": 775
+    },
+    {
+      "file": 479,
+      "path": "pkg/controller/endpoint/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 480,
+      "path": "pkg/controller/endpoint/doc.go",
+      "bytes": 692
+    },
+    {
+      "file": 481,
+      "path": "pkg/controller/endpoint/endpoints_tracker.go",
+      "bytes": 2048
+    },
+    {
+      "file": 482,
+      "path": "pkg/controller/endpointslice/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 483,
+      "path": "pkg/controller/endpointslice/config/v1alpha1/conversion.go",
+      "bytes": 2248
+    },
+    {
+      "file": 484,
+      "path": "pkg/controller/endpointslice/config/v1alpha1/defaults.go",
+      "bytes": 1706
+    },
+    {
+      "file": 485,
+      "path": "pkg/controller/endpointslice/config/v1alpha1/doc.go",
+      "bytes": 780
+    },
+    {
+      "file": 486,
+      "path": "pkg/controller/endpointslice/config/v1alpha1/register.go",
+      "bytes": 1125
+    },
+    {
+      "file": 487,
+      "path": "pkg/controller/endpointslicemirroring/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 488,
+      "path": "pkg/controller/endpointslicemirroring/config/v1alpha1/conversion.go",
+      "bytes": 2441
+    },
+    {
+      "file": 489,
+      "path": "pkg/controller/endpointslicemirroring/config/v1alpha1/defaults.go",
+      "bytes": 1781
+    },
+    {
+      "file": 490,
+      "path": "pkg/controller/endpointslicemirroring/config/v1alpha1/doc.go",
+      "bytes": 789
+    },
+    {
+      "file": 491,
+      "path": "pkg/controller/endpointslicemirroring/config/v1alpha1/register.go",
+      "bytes": 1125
+    },
+    {
+      "file": 492,
+      "path": "pkg/controller/endpointslicemirroring/utils.go",
+      "bytes": 9078
+    },
+    {
+      "file": 493,
+      "path": "pkg/controller/evictionrequest/config/doc.go",
+      "bytes": 611
+    },
+    {
+      "file": 494,
+      "path": "pkg/controller/evictionrequest/config/types.go",
+      "bytes": 900
+    },
+    {
+      "file": 495,
+      "path": "pkg/controller/evictionrequest/config/v1alpha1/conversion.go",
+      "bytes": 2238
+    },
+    {
+      "file": 496,
+      "path": "pkg/controller/evictionrequest/config/v1alpha1/defaults.go",
+      "bytes": 1633
+    },
+    {
+      "file": 497,
+      "path": "pkg/controller/evictionrequest/config/v1alpha1/doc.go",
+      "bytes": 777
+    },
+    {
+      "file": 498,
+      "path": "pkg/controller/evictionrequest/config/v1alpha1/register.go",
+      "bytes": 1108
+    },
+    {
+      "file": 499,
+      "path": "pkg/controller/evictionrequest/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4563
+    },
+    {
+      "file": 500,
+      "path": "pkg/controller/evictionrequest/config/zz_generated.deepcopy.go",
+      "bytes": 1296
+    },
+    {
+      "file": 501,
+      "path": "pkg/controller/evictionrequest/terminal_time_cache.go",
+      "bytes": 1337
+    },
+    {
+      "file": 502,
+      "path": "pkg/controller/garbagecollector/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 503,
+      "path": "pkg/controller/garbagecollector/config/types.go",
+      "bytes": 1430
+    },
+    {
+      "file": 504,
+      "path": "pkg/controller/garbagecollector/config/v1alpha1/conversion.go",
+      "bytes": 2261
+    },
+    {
+      "file": 505,
+      "path": "pkg/controller/garbagecollector/config/v1alpha1/defaults.go",
+      "bytes": 1724
+    },
+    {
+      "file": 506,
+      "path": "pkg/controller/garbagecollector/config/v1alpha1/doc.go",
+      "bytes": 783
+    },
+    {
+      "file": 507,
+      "path": "pkg/controller/garbagecollector/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 508,
+      "path": "pkg/controller/garbagecollector/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 5068
+    },
+    {
+      "file": 509,
+      "path": "pkg/controller/garbagecollector/config/zz_generated.deepcopy.go",
+      "bytes": 1910
+    },
+    {
+      "file": 510,
+      "path": "pkg/controller/garbagecollector/errors.go",
+      "bytes": 1361
+    },
+    {
+      "file": 511,
+      "path": "pkg/controller/garbagecollector/metaonly/types.go",
+      "bytes": 1479
+    },
+    {
+      "file": 512,
+      "path": "pkg/controller/garbagecollector/metaonly/zz_generated.deepcopy.go",
+      "bytes": 2529
+    },
+    {
+      "file": 513,
+      "path": "pkg/controller/garbagecollector/metrics/metrics.go",
+      "bytes": 1280
+    },
+    {
+      "file": 514,
+      "path": "pkg/controller/garbagecollector/patch.go",
+      "bytes": 5717
+    },
+    {
+      "file": 515,
+      "path": "pkg/controller/garbagecollector/uid_cache.go",
+      "bytes": 1175
+    },
+    {
+      "file": 516,
+      "path": "pkg/controller/imperativeevictionresponder/config/doc.go",
+      "bytes": 611
+    },
+    {
+      "file": 517,
+      "path": "pkg/controller/imperativeevictionresponder/config/v1alpha1/conversion.go",
+      "bytes": 2542
+    },
+    {
+      "file": 518,
+      "path": "pkg/controller/imperativeevictionresponder/config/v1alpha1/defaults.go",
+      "bytes": 1708
+    },
+    {
+      "file": 519,
+      "path": "pkg/controller/imperativeevictionresponder/config/v1alpha1/doc.go",
+      "bytes": 789
+    },
+    {
+      "file": 520,
+      "path": "pkg/controller/imperativeevictionresponder/config/v1alpha1/register.go",
+      "bytes": 1120
+    },
+    {
+      "file": 521,
+      "path": "pkg/controller/imperativeevictionresponder/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4863
+    },
+    {
+      "file": 522,
+      "path": "pkg/controller/imperativeevictionresponder/config/zz_generated.deepcopy.go",
+      "bytes": 1368
+    },
+    {
+      "file": 523,
+      "path": "pkg/controller/job/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 524,
+      "path": "pkg/controller/job/config/types.go",
+      "bytes": 900
+    },
+    {
+      "file": 525,
+      "path": "pkg/controller/job/config/v1alpha1/conversion.go",
+      "bytes": 2027
+    },
+    {
+      "file": 526,
+      "path": "pkg/controller/job/config/v1alpha1/defaults.go",
+      "bytes": 1566
+    },
+    {
+      "file": 527,
+      "path": "pkg/controller/job/config/v1alpha1/doc.go",
+      "bytes": 770
+    },
+    {
+      "file": 528,
+      "path": "pkg/controller/job/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 529,
+      "path": "pkg/controller/job/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4263
+    },
+    {
+      "file": 530,
+      "path": "pkg/controller/job/config/zz_generated.deepcopy.go",
+      "bytes": 1224
+    },
+    {
+      "file": 531,
+      "path": "pkg/controller/job/doc.go",
+      "bytes": 650
+    },
+    {
+      "file": 532,
+      "path": "pkg/controller/job/util/utils.go",
+      "bytes": 1560
+    },
+    {
+      "file": 533,
+      "path": "pkg/controller/namespace/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 534,
+      "path": "pkg/controller/namespace/config/v1alpha1/conversion.go",
+      "bytes": 2135
+    },
+    {
+      "file": 535,
+      "path": "pkg/controller/namespace/config/v1alpha1/defaults.go",
+      "bytes": 1798
+    },
+    {
+      "file": 536,
+      "path": "pkg/controller/namespace/config/v1alpha1/doc.go",
+      "bytes": 776
+    },
+    {
+      "file": 537,
+      "path": "pkg/controller/namespace/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 538,
+      "path": "pkg/controller/namespace/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4513
+    },
+    {
+      "file": 539,
+      "path": "pkg/controller/namespace/config/zz_generated.deepcopy.go",
+      "bytes": 1310
+    },
+    {
+      "file": 540,
+      "path": "pkg/controller/namespace/doc.go",
+      "bytes": 665
+    },
+    {
+      "file": 541,
+      "path": "pkg/controller/nodeipam/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 542,
+      "path": "pkg/controller/nodeipam/config/v1alpha1/conversion.go",
+      "bytes": 2117
+    },
+    {
+      "file": 543,
+      "path": "pkg/controller/nodeipam/config/v1alpha1/defaults.go",
+      "bytes": 1661
+    },
+    {
+      "file": 544,
+      "path": "pkg/controller/nodeipam/config/v1alpha1/doc.go",
+      "bytes": 775
+    },
+    {
+      "file": 545,
+      "path": "pkg/controller/nodeipam/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 546,
+      "path": "pkg/controller/nodeipam/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4740
+    },
+    {
+      "file": 547,
+      "path": "pkg/controller/nodeipam/config/zz_generated.deepcopy.go",
+      "bytes": 1254
+    },
+    {
+      "file": 548,
+      "path": "pkg/controller/nodeipam/doc.go",
+      "bytes": 672
+    },
+    {
+      "file": 549,
+      "path": "pkg/controller/nodeipam/nolegacyprovider.go",
+      "bytes": 1246
+    },
+    {
+      "file": 550,
+      "path": "pkg/controller/nodelifecycle/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 551,
+      "path": "pkg/controller/nodelifecycle/config/v1alpha1/conversion.go",
+      "bytes": 2207
+    },
+    {
+      "file": 552,
+      "path": "pkg/controller/nodelifecycle/config/v1alpha1/doc.go",
+      "bytes": 780
+    },
+    {
+      "file": 553,
+      "path": "pkg/controller/nodelifecycle/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 554,
+      "path": "pkg/controller/nodelifecycle/config/zz_generated.deepcopy.go",
+      "bytes": 1442
+    },
+    {
+      "file": 555,
+      "path": "pkg/controller/replication/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 556,
+      "path": "pkg/controller/replication/config/types.go",
+      "bytes": 948
+    },
+    {
+      "file": 557,
+      "path": "pkg/controller/replication/config/v1alpha1/conversion.go",
+      "bytes": 2171
+    },
+    {
+      "file": 558,
+      "path": "pkg/controller/replication/config/v1alpha1/defaults.go",
+      "bytes": 1596
+    },
+    {
+      "file": 559,
+      "path": "pkg/controller/replication/config/v1alpha1/doc.go",
+      "bytes": 778
+    },
+    {
+      "file": 560,
+      "path": "pkg/controller/replication/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 561,
+      "path": "pkg/controller/replication/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4427
+    },
+    {
+      "file": 562,
+      "path": "pkg/controller/replication/config/zz_generated.deepcopy.go",
+      "bytes": 1272
+    },
+    {
+      "file": 563,
+      "path": "pkg/controller/replication/doc.go",
+      "bytes": 688
+    },
+    {
+      "file": 564,
+      "path": "pkg/controller/resourceclaim/config/doc.go",
+      "bytes": 611
+    },
+    {
+      "file": 565,
+      "path": "pkg/controller/resourceclaim/config/v1alpha1/conversion.go",
+      "bytes": 2202
+    },
+    {
+      "file": 566,
+      "path": "pkg/controller/resourceclaim/config/v1alpha1/defaults.go",
+      "bytes": 1752
+    },
+    {
+      "file": 567,
+      "path": "pkg/controller/resourceclaim/config/v1alpha1/doc.go",
+      "bytes": 775
+    },
+    {
+      "file": 568,
+      "path": "pkg/controller/resourceclaim/config/v1alpha1/register.go",
+      "bytes": 1108
+    },
+    {
+      "file": 569,
+      "path": "pkg/controller/resourceclaim/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4461
+    },
+    {
+      "file": 570,
+      "path": "pkg/controller/resourceclaim/config/zz_generated.deepcopy.go",
+      "bytes": 1284
+    },
+    {
+      "file": 571,
+      "path": "pkg/controller/resourceclaim/doc.go",
+      "bytes": 824
+    },
+    {
+      "file": 572,
+      "path": "pkg/controller/resourceclaim/uid_cache.go",
+      "bytes": 1116
+    },
+    {
+      "file": 573,
+      "path": "pkg/controller/resourcepoolstatusrequest/doc.go",
+      "bytes": 885
+    },
+    {
+      "file": 574,
+      "path": "pkg/controller/resourcequota/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 575,
+      "path": "pkg/controller/resourcequota/config/types.go",
+      "bytes": 1158
+    },
+    {
+      "file": 576,
+      "path": "pkg/controller/resourcequota/config/v1alpha1/conversion.go",
+      "bytes": 2207
+    },
+    {
+      "file": 577,
+      "path": "pkg/controller/resourcequota/config/v1alpha1/defaults.go",
+      "bytes": 1829
+    },
+    {
+      "file": 578,
+      "path": "pkg/controller/resourcequota/config/v1alpha1/doc.go",
+      "bytes": 780
+    },
+    {
+      "file": 579,
+      "path": "pkg/controller/resourcequota/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 580,
+      "path": "pkg/controller/resourcequota/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4629
+    },
+    {
+      "file": 581,
+      "path": "pkg/controller/resourcequota/config/zz_generated.deepcopy.go",
+      "bytes": 1342
+    },
+    {
+      "file": 582,
+      "path": "pkg/controller/resourcequota/doc.go",
+      "bytes": 685
+    },
+    {
+      "file": 583,
+      "path": "pkg/controller/serviceaccount/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 584,
+      "path": "pkg/controller/serviceaccount/config/v1alpha1/conversion.go",
+      "bytes": 2989
+    },
+    {
+      "file": 585,
+      "path": "pkg/controller/serviceaccount/config/v1alpha1/defaults.go",
+      "bytes": 1886
+    },
+    {
+      "file": 586,
+      "path": "pkg/controller/serviceaccount/config/v1alpha1/doc.go",
+      "bytes": 781
+    },
+    {
+      "file": 587,
+      "path": "pkg/controller/serviceaccount/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 588,
+      "path": "pkg/controller/serviceaccount/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 5896
+    },
+    {
+      "file": 589,
+      "path": "pkg/controller/serviceaccount/config/zz_generated.deepcopy.go",
+      "bytes": 1826
+    },
+    {
+      "file": 590,
+      "path": "pkg/controller/serviceaccount/doc.go",
+      "bytes": 702
+    },
+    {
+      "file": 591,
+      "path": "pkg/controller/statefulset/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 592,
+      "path": "pkg/controller/statefulset/config/types.go",
+      "bytes": 956
+    },
+    {
+      "file": 593,
+      "path": "pkg/controller/statefulset/config/v1alpha1/conversion.go",
+      "bytes": 2211
+    },
+    {
+      "file": 594,
+      "path": "pkg/controller/statefulset/config/v1alpha1/defaults.go",
+      "bytes": 1614
+    },
+    {
+      "file": 595,
+      "path": "pkg/controller/statefulset/config/v1alpha1/doc.go",
+      "bytes": 778
+    },
+    {
+      "file": 596,
+      "path": "pkg/controller/statefulset/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 597,
+      "path": "pkg/controller/statefulset/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4463
+    },
+    {
+      "file": 598,
+      "path": "pkg/controller/statefulset/config/zz_generated.deepcopy.go",
+      "bytes": 1272
+    },
+    {
+      "file": 599,
+      "path": "pkg/controller/tainteviction/namespacedobject.go",
+      "bytes": 1504
+    },
+    {
+      "file": 600,
+      "path": "pkg/controller/ttlafterfinished/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 601,
+      "path": "pkg/controller/ttlafterfinished/config/types.go",
+      "bytes": 889
+    },
+    {
+      "file": 602,
+      "path": "pkg/controller/ttlafterfinished/config/v1alpha1/conversion.go",
+      "bytes": 2261
+    },
+    {
+      "file": 603,
+      "path": "pkg/controller/ttlafterfinished/config/v1alpha1/defaults.go",
+      "bytes": 1618
+    },
+    {
+      "file": 604,
+      "path": "pkg/controller/ttlafterfinished/config/v1alpha1/doc.go",
+      "bytes": 783
+    },
+    {
+      "file": 605,
+      "path": "pkg/controller/ttlafterfinished/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 606,
+      "path": "pkg/controller/ttlafterfinished/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4536
+    },
+    {
+      "file": 607,
+      "path": "pkg/controller/ttlafterfinished/config/zz_generated.deepcopy.go",
+      "bytes": 1302
+    },
+    {
+      "file": 608,
+      "path": "pkg/controller/ttlafterfinished/metrics/metrics.go",
+      "bytes": 1585
+    },
+    {
+      "file": 609,
+      "path": "pkg/controller/util/endpointslice/errors.go",
+      "bytes": 1060
+    },
+    {
+      "file": 610,
+      "path": "pkg/controller/validatingadmissionpolicystatus/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 611,
+      "path": "pkg/controller/validatingadmissionpolicystatus/config/types.go",
+      "bytes": 1022
+    },
+    {
+      "file": 612,
+      "path": "pkg/controller/validatingadmissionpolicystatus/config/v1alpha1/conversion.go",
+      "bytes": 2565
+    },
+    {
+      "file": 613,
+      "path": "pkg/controller/validatingadmissionpolicystatus/config/v1alpha1/defaults.go",
+      "bytes": 1684
+    },
+    {
+      "file": 614,
+      "path": "pkg/controller/validatingadmissionpolicystatus/config/v1alpha1/doc.go",
+      "bytes": 798
+    },
+    {
+      "file": 615,
+      "path": "pkg/controller/validatingadmissionpolicystatus/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 616,
+      "path": "pkg/controller/validatingadmissionpolicystatus/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4863
+    },
+    {
+      "file": 617,
+      "path": "pkg/controller/validatingadmissionpolicystatus/config/zz_generated.deepcopy.go",
+      "bytes": 1392
+    },
+    {
+      "file": 618,
+      "path": "pkg/controller/volume/attachdetach/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 619,
+      "path": "pkg/controller/volume/attachdetach/config/v1alpha1/conversion.go",
+      "bytes": 2196
+    },
+    {
+      "file": 620,
+      "path": "pkg/controller/volume/attachdetach/config/v1alpha1/doc.go",
+      "bytes": 786
+    },
+    {
+      "file": 621,
+      "path": "pkg/controller/volume/attachdetach/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 622,
+      "path": "pkg/controller/volume/ephemeral/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 623,
+      "path": "pkg/controller/volume/ephemeral/config/types.go",
+      "bytes": 989
+    },
+    {
+      "file": 624,
+      "path": "pkg/controller/volume/ephemeral/config/v1alpha1/conversion.go",
+      "bytes": 2244
+    },
+    {
+      "file": 625,
+      "path": "pkg/controller/volume/ephemeral/config/v1alpha1/defaults.go",
+      "bytes": 1638
+    },
+    {
+      "file": 626,
+      "path": "pkg/controller/volume/ephemeral/config/v1alpha1/doc.go",
+      "bytes": 783
+    },
+    {
+      "file": 627,
+      "path": "pkg/controller/volume/ephemeral/config/v1alpha1/register.go",
+      "bytes": 1113
+    },
+    {
+      "file": 628,
+      "path": "pkg/controller/volume/ephemeral/config/v1alpha1/zz_generated.conversion.go",
+      "bytes": 4564
+    },
+    {
+      "file": 629,
+      "path": "pkg/controller/volume/ephemeral/config/zz_generated.deepcopy.go",
+      "bytes": 1296
+    },
+    {
+      "file": 630,
+      "path": "pkg/controller/volume/ephemeral/doc.go",
+      "bytes": 799
+    },
+    {
+      "file": 631,
+      "path": "pkg/controller/volume/ephemeral/metrics/metrics.go",
+      "bytes": 1888
+    },
+    {
+      "file": 632,
+      "path": "pkg/controller/volume/persistentvolume/config/doc.go",
+      "bytes": 616
+    },
+    {
+      "file": 633,
+      "path": "pkg/controller/volume/persistentvolume/config/v1alpha1/conversion.go",
+      "bytes": 2370
+    },
+    {
+      "file": 634,
+      "path": "pkg/controller/volume/persistentvolume/config/v1alpha1/defaults.go",
+      "bytes": 4398
+    },
+    {
+      "file": 635,
+      "path": "pkg/controller/volume/persistentvolume/config/v1alpha1/doc.go",
+      "bytes": 790
+    }
+  ]
+}

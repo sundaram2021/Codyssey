@@ -1,0 +1,203 @@
+{
+  "name": "shared",
+  "question": "Why can a Deployment with 10 replicas and maxSurge 2 show 13 Pods during a rolling update? Follow the scale decision, reconcile loop, Pod filtering, terminating status and tests. Give a possible ordering and the limits of the claim.",
+  "sha": "1218fe6f204864a91b1ab0f6bf2bc542d9365518",
+  "tracked": 32120,
+  "eligible": 670,
+  "selected": 636,
+  "calls": [
+    {
+      "input": 3218269,
+      "output": 10591,
+      "cached": 0,
+      "elapsedMs": 220390,
+      "attempt": 1
+    },
+    {
+      "input": 3219511,
+      "output": 2459,
+      "cached": 3218176,
+      "elapsedMs": 37806,
+      "attempt": 2
+    }
+  ],
+  "rubric": [
+    [
+      "rollout ordering",
+      "deployment/rolling.go",
+      31,
+      79
+    ],
+    [
+      "surge arithmetic",
+      "deployment/util/deployment_util.go",
+      820,
+      843
+    ],
+    [
+      "desired count",
+      "deployment/util/deployment_util.go",
+      674,
+      683
+    ],
+    [
+      "active pod filter",
+      "controller_utils.go",
+      1018,
+      1032
+    ],
+    [
+      "deletion predicate",
+      "controller_utils.go",
+      1102,
+      1113
+    ],
+    [
+      "replica reconciliation",
+      "replicaset/replica_set.go",
+      678,
+      780
+    ],
+    [
+      "controller handoff",
+      "replicaset/replica_set.go",
+      859,
+      893
+    ],
+    [
+      "replica status",
+      "replicaset/replica_set_utils.go",
+      96,
+      155
+    ],
+    [
+      "deployment status",
+      "deployment/sync.go",
+      506,
+      568
+    ],
+    [
+      "rollout test",
+      "deployment/rolling_test.go",
+      38,
+      480
+    ]
+  ],
+  "seconds": 258.239,
+  "supplied": 581,
+  "bytes": 9999429,
+  "answer": "13 is a transient Pod-object count, not desired size. With 10 replicas and maxSurge=2, the RS .spec.replicas sum is capped at 12. Possible ordering: new RS 0→2; one new pod becomes available, so old RS 10→9 and an old pod gets deletionTimestamp; next sync sees sum 11 and scales new RS 2→3. IsPodActive excludes the terminating pod (DeletionTimestamp != nil), so RS status omits it, yet it exists: 9 active old +1 terminating +3 new = 13. This is possible, not guaranteed: it depends on readiness, maxUnavailable and timing. Deployment status.replicas omits them too.",
+  "gaps": [
+    "The supplied sources do not pin the exact observed pod list to 13; 13 is a possible transient interleaving, not a guaranteed outcome.",
+    "The maximum transient Pod-object count depends on maxUnavailable, Pod readiness, deletion grace periods and informer timing, which are not all quantified in the supplied excerpts."
+  ],
+  "proposed": 16,
+  "verified": [
+    {
+      "file": 4,
+      "expression": "maxSurge, _, _ := ResolveFenceposts(",
+      "effect": "Resolves maxSurge from the Deployment strategy; for 10 replicas and maxSurge=2 the surge is 2.",
+      "line": 475,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "maxTotalPods := *(deployment.Spec.Replicas) + int32(maxSurge)",
+      "effect": "The scale-up ceiling is 10+2=12, so maxSurge is a cap on desired ReplicaSet replicas, not on all Pod objects.",
+      "line": 830,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "currentPodCount := GetReplicaCountForReplicaSets(allRSs)",
+      "effect": "Scale-up compares against the ReplicaSet replica counts, not the number of live Pods.",
+      "line": 829,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "totalReplicas += *(rs.Spec.Replicas)",
+      "effect": "That count is the sum of each ReplicaSet's .spec.replicas, which excludes terminating Pods.",
+      "line": 678,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 4,
+      "expression": "scaleUpCount = min(scaleUpCount, *(deployment.Spec.Replicas)-*(newRS.Spec.Replicas))",
+      "effect": "The new ReplicaSet is capped at the Deployment's 10 replicas even when surge headroom exists.",
+      "line": 838,
+      "path": "pkg/controller/deployment/util/deployment_util.go"
+    },
+    {
+      "file": 0,
+      "expression": "scaledUp, err := dc.reconcileNewReplicaSet(ctx, allRSs, newRS, d)",
+      "effect": "The rolling reconcile scales the new ReplicaSet first; a successful scale-up returns before old-ReplicaSet scale-down.",
+      "line": 44,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "scaledDown, err := dc.reconcileOldReplicaSets(ctx, allRSs, controller.FilterActiveReplicaSets(oldRSs), newRS, d)",
+      "effect": "Old ReplicaSets are reconciled afterward, and only active old ReplicaSets are passed in.",
+      "line": 50,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "allPodsCount := deploymentutil.GetReplicaCountForReplicaSets(allRSs)",
+      "effect": "Old-ReplicaSet scale-down also uses the sum of .spec.replicas, so a terminating Pod is invisible to this headroom calculation.",
+      "line": 87,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "newRSUnavailablePodCount := *(newRS.Spec.Replicas) - newRS.Status.AvailableReplicas",
+      "effect": "Unavailable new-ReplicaSet replicas reduce how much of the old ReplicaSet may be scaled down.",
+      "line": 122,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "maxScaledDown := allPodsCount - minAvailable - newRSUnavailablePodCount",
+      "effect": "With 10 desired replicas, maxUnavailable=0, two new replicas and one available new Pod, maxScaledDown is 1.",
+      "line": 123,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 0,
+      "expression": "newReplicasCount := *(targetRS.Spec.Replicas) - scaleDownCount",
+      "effect": "The old ReplicaSet spec drops from 10 to 9; its selected Pod gets a deletionTimestamp and becomes terminating.",
+      "line": 216,
+      "path": "pkg/controller/deployment/rolling.go"
+    },
+    {
+      "file": 26,
+      "expression": "p.DeletionTimestamp == nil",
+      "effect": "A Pod with a deletionTimestamp fails IsPodActive, so it is filtered out of the active set.",
+      "line": 1105,
+      "path": "pkg/controller/controller_utils.go"
+    },
+    {
+      "file": 54,
+      "expression": "newStatus.Replicas = int32(len(activePods))",
+      "effect": "ReplicaSet status.replicas counts only active Pods; the terminating old Pod is omitted there.",
+      "line": 138,
+      "path": "pkg/controller/replicaset/replica_set_utils.go"
+    },
+    {
+      "file": 6,
+      "expression": "status.TerminatingReplicas = deploymentutil.GetTerminatingReplicaCountForReplicaSets(allRSs)",
+      "effect": "Deployment status tracks terminating Pods separately from status.replicas, so the visible Pod total can exceed the reported replica total.",
+      "line": 527,
+      "path": "pkg/controller/deployment/sync.go"
+    }
+  ],
+  "matches": [
+    "rollout ordering",
+    "surge arithmetic",
+    "desired count",
+    "deletion predicate",
+    "replica status",
+    "deployment status"
+  ]
+}

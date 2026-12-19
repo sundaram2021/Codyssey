@@ -2,7 +2,7 @@ import type { Source } from "../lib/trace"
 
 // The small baseline can retrieve late definitions. Rank overlapping windows using
 // query-term rarity and a modest path bonus. Keep original file IDs and line offsets.
-export function retrieve(sources: Source[], query: string, budget = 340000) {
+export function retrieve(sources: Source[], query: string, budget = 300000) {
   const words = (v: string) =>
     v
       .replace(/([a-z])([A-Z])/g, "$1 $2")

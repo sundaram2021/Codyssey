@@ -2,7 +2,25 @@
 
 Turn a public GitHub repository into a narrated 1080p walkthrough. Open the studio, paste a link and describe what you want to understand.
 
-> Walk me through https://github.com/sundaram2021/Codyssey as a new contributor. Trace one request from chat to the MP4 and show where an invalid source citation stops generation.
+[Watch the 72-second demo](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Codyssey-Launch.mp4) · [Five-minute Kubernetes film](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.mp4) · [Read the comparison](studies/kubernetes/README.md)
+
+> Why can I see 13 Pods during a rolling update with 10 replicas and maxSurge 2? Walk me through https://github.com/kubernetes/kubernetes/tree/master/pkg/controller in five minutes.
+
+## How Codyssey uses SubQ Savant
+
+The answer depends on the order of changes across two controllers. A Deployment can lower its old target to nine while a Pod is still shutting down. The next pass can request a third new Pod. If it arrives first, nine old Pods, three new ones and one terminating object are visible at once.
+
+Codyssey gives Savant 1.4 a shared view of large source snapshots before agents divide the work. Savant traces a specific example across files. Codyssey matches its quoted expressions to original lines. The director can inspect the underlying source and follow leads that individual researchers skipped. The studio shows the largest measured input separately from cumulative usage, plus the revision and source coverage. No account or database is required.
+
+In our [pinned Kubernetes experiment](studies/kubernetes), **581 files went into one 3,218,269-token prompt**. A schema repair peaked at 3,219,511 input tokens. This was a scoped selection from five paths. Only the shared answer explained the old target falling to nine before the new target rose to three. The separate researchers matched the most preselected source ranges.
+
+| Savant input strategy | Peak prompt tokens | Source checkpoints |
+| --- | ---: | ---: |
+| Query-ranked snippets under 128K | 116,151 | 3/10 |
+| Six independent reads and synthesis | 630,304 | 7/10 |
+| Shared source | 3,219,511 | 6/10 |
+
+Open [the interactive study](http://127.0.0.1:3000/study) locally to compare answers and follow the links into Kubernetes. The scores describe citation coverage on one question. They do not measure factual accuracy. The [study notes](studies/kubernetes/README.md) include the original over-budget trial, retries, limitations and reproduction commands.
 
 ## Watch an example
 
@@ -10,6 +28,7 @@ Open [the example player](http://127.0.0.1:3000/examples) on a running studio, o
 
 | Film | Length | Production |
 | --- | --- | --- |
+| [The thirteenth Pod](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.mp4) | 5:00 | Edited Kubernetes teaching example with [timed citations](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.json) and a [reproducible script](examples/rollout.ts) |
 | [One key through groupcache](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Groupcache.mp4) | 33:38 | Full 12-chapter SubQ and Daytona run. The public copy is 720p. [Timed source index](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Groupcache.json) |
 | [What a valid citation proves](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Codyssey.mp4) | 2:14 | Produced from a natural-language request with SubQ and Daytona |
 | [The channel that stayed full](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Go-channels.mp4) | 3:09 | Edited Go walkthrough, with source pinned to eed1ae9 |
@@ -100,18 +119,18 @@ Open [the studio](http://127.0.0.1:3000/chat). For production run bun run build 
 
 ## How the film is made
 
-1. Daytona reads a shallow clone without checkout. Git's batch reader ranks paths and file bodies against keywords in the request. Explicit paths and file or directory links restrict selection. A crop around a late match keeps the original line numbers.
-2. SubQ Savant 1.4 assigns one historian and up to six parallel source researchers. The director receives their reports and up to ten million serialized bytes of original text, with cited files first. A context or payload size rejection triggers a smaller three-million-byte evidence pass while retaining the reports. These are byte budgets. Token counts depend on source content. This provides a second view across research boundaries. It plans a worked example and a question to resolve.
+1. Daytona reads a shallow clone without checkout. Git's batch reader ranks paths and file bodies against keywords in the request. Explicit paths and file or directory links restrict selection. Selected files retain their full line structure, including code far from the first match. The reader masks sensitive strings and suspicious instructions.
+2. For snapshots over 450,000 characters, SubQ Savant 1.4 first traces one operation across the selected original source in a shared request. Matched quotations become additional research leads. Savant assigns one historian and up to six parallel source researchers. The director receives their reports and up to ten million serialized bytes of original text, with cited files first. A context or payload size rejection triggers a smaller three-million-byte evidence pass while retaining the reports. The input budget starts from a byte estimate with 350K tokens reserved for instructions, reports, output and repairs. The studio recalibrates the director budget from measured map usage when available. Actual prompt tokens come from SubQ. This provides a second view across research boundaries. It plans a worked example and a question to resolve.
 3. For films of at least 30 seconds the teaching strategist chooses the prediction, experiment and callback. A simulated listener sees only the previous spoken ending and the new narration, while a second reviewer assesses the proposed pictures. The editorial estimate weights curiosity 20%, clarity 25%, continuity 15%, visual teaching 15%, delivery 15% and originality 10%. Below 85/100 or 8/10 clarity the editor gets one rewrite. After a factual dispute, the first corrected script may get one additional rewrite. Both candidates carry the corrections. The rewrite must preserve both scores to replace the first reading, and the selected version is independently checked again. These are estimates from the model, not viewer ratings. Corrections from the independent factual check take priority.
-4. A writer and reviewer work through each chapter with the previous ending and numbered sources. The production designer sees the exact cited lines. It works on up to five passages per batch. The editor removes tightly clustered camera changes and can replace an unusable camera track with a close-up of its cited line before the next review. The renderer can show a layered structure, a handoff, parallel lanes, a decision, changes in variable values, indexed cells, a circular ordering, occupied slots, a first-delimiter scan or highlighted source. These are explanatory diagrams of static code.
+4. A writer and reviewer work through each chapter with the previous ending and numbered sources. The production designer sees the exact cited lines. It works on up to five passages per batch. The editor removes tightly clustered camera changes and can replace an unusable camera track with a close-up of its cited line before the next review. The renderer can show a layered structure, a handoff, parallel lanes, a decision, changes in variable values, indexed cells, groups of up to 24 items changing state, a circular ordering, occupied slots, a first-delimiter scan or highlighted source. These are explanatory diagrams of static code.
 5. A separate checker sees the words and actual cut labels alongside numbered source. Each check must supply a literal expression found on a cited line. The editor and designer get up to two correction rounds before an unresolved factual conflict stops production. A separate safety decision follows. The check is model-based and can miss mistakes.
 6. A single voice process records the film. Sentence lengths come from the audio, and word boundaries use phoneme timing when available. If the spoken and written word counts differ, the renderer interpolates within that sentence. A preflight counts holds and frame rounding. An overrun can use up to 14% pitch-preserving tempo adjustment. A larger overrun stops before frame encoding. Explicit minute targets use cumulative frame rounding when the measured speech fits at 0.89–1.14 times normal speed. Otherwise the film keeps its natural pace within the 90-minute ceiling. The voice expands common technical terms without changing captions. The camera aims for 30% warm paper diagrams by measured runtime, keeping code on dark backgrounds. The actual mix depends on available diagrams.
 7. The canvas draws 30 frames per second and streams them to FFmpeg. A single timeline drives cuts, synthesized cues, chapters, source links and captions. Publication follows a full decode and checks for 1080p H.264, AAC, subtitles, track agreement and the 90-minute ceiling.
 
 ## Coverage and limitations
 
-- Public default branches only. History is limited to 40 commits and 30,000 characters. Source selection scans up to 50,000 eligible blobs or 192 MB, skipping symlinks, generated directories, unsupported file types and blobs over 1 MB. Up to 2,000 files and eight million source characters reach the research stage. The status shows the selected count and revision. No guarantee of full coverage on a large monorepo.
-- A long file contributes one window of up to 38,000 characters, plus blank lines that preserve offsets. Windows starting beyond 38,000 lines are skipped. Use a specific path and symbol to narrow a request. GitHub line anchors must be at or below line 38,000 and fit in one window. File links accept simple ASCII paths up to 150 characters. Directory and branch names with encoded spaces are unsupported. The system checks that a cited line is present and nonempty. Reviewing the explanation still matters. Static analysis cannot establish what happened in a running system.
+- Public default branches only. History is limited to 40 commits and 30,000 characters. Source selection scans up to 50,000 eligible blobs or 192 MB, skipping symlinks, generated directories, unsupported file types and blobs over 1 MB. Up to 12,000 files and 9.2 million UTF-8 source bytes reach the research stage. The status shows the selected count and revision. No guarantee of full coverage on a large monorepo.
+- Files that cannot fit are skipped as a whole. Safety filtering can blank individual lines. Use a specific path and symbol to narrow a request. Line anchors must resolve within the selected file. File links accept simple ASCII paths up to 150 characters. Directory and branch names with encoded spaces are unsupported. The system checks that a cited line is present and nonempty. Reviewing the explanation still matters. Static analysis cannot establish what happened in a running system.
 - Up to 24 chapters with 16 passages each. A requested duration is a target. Available evidence and speech rate affect the final runtime. Timeouts and disk space can limit long productions.
 
 ## Anonymous operation

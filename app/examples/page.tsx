@@ -5,8 +5,15 @@ import { useRef, useState } from "react"
 import { ArrowRight, Download } from "lucide-react"
 import { Brand } from "../../components/Brand"
 
-const library = "https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/"
-const chapters = [
+const library = "https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/"
+const rollout = [
+  { time: 0, title: "The puzzle" },
+  { time: 54, title: "Counting orders" },
+  { time: 112.533, title: "One Pod leaves" },
+  { time: 187.867, title: "The next pass" },
+  { time: 260.433, title: "A different ending" },
+]
+const groupcache = [
   { time: 0, title: "One Key Enters groupcache" },
   { time: 151.233, title: "The Hit That Reorders" },
   { time: 308.333, title: "Two Callers, One Flight" },
@@ -21,6 +28,14 @@ const chapters = [
   { time: 1848.067, title: "Return to Alpha" },
 ]
 const films = [
+  {
+    name: "Kubernetes",
+    title: "Where did the 13th Pod come from?",
+    subtitle: "Kubernetes · Edited teaching example",
+    duration: "5:00",
+    description: "You asked for ten replicas and allowed two extra. Follow one slow shutdown through two controllers. Then change the order of two events and count again.",
+    source: "kubernetes/kubernetes/blob/1218fe6f204864a91b1ab0f6bf2bc542d9365518/pkg/controller/deployment/util/deployment_util.go#L678",
+  },
   {
     name: "Groupcache",
     title: "One key through groupcache",
@@ -60,7 +75,9 @@ export default function Examples() {
   const player = useRef<HTMLVideoElement>(null)
   const [position, setPosition] = useState(0)
   const src = library + film.name
-  const long = film.name === "Groupcache"
+  const kube = film.name === "Kubernetes"
+  const chapters = kube ? rollout : film.name === "Groupcache" ? groupcache : []
+  const long = chapters.length > 0
   return (
     <div className="mx-auto w-[90%] max-w-6xl pb-12">
       <header className="flex items-center justify-between border-b border-black/15 py-5">
@@ -69,8 +86,8 @@ export default function Examples() {
           Open studio <ArrowRight size={16} />
         </Link>
       </header>
-      <main className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <section>
+      <main className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <section className="min-w-0">
           <video
             ref={player}
             key={film.name}
@@ -116,10 +133,14 @@ export default function Examples() {
             <a href={src + ".mp4"} className="flex items-center gap-2 font-medium">
               <Download size={16} /> Download {long ? "720p" : "1080p"} MP4
             </a>
+            {kube && <>
+              <Link href="/study" className="underline underline-offset-4">Compare the three answers</Link>
+              <a className="underline underline-offset-4" href={src + ".json"}>Timed source index</a>
+            </>}
             <a href={"https://github.com/" + film.source} className="underline underline-offset-4">Read the source</a>
           </div>
         </section>
-        <nav aria-label="Choose a walkthrough" className="lg:pt-2">
+        <nav aria-label="Choose a walkthrough" className="min-w-0 lg:pt-2">
           <div className="label mb-3 text-stone-600">Walkthroughs</div>
           {films.map((item) => (
             <button

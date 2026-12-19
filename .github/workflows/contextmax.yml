@@ -5,15 +5,12 @@ on:
       retrieval_only:
         type: boolean
         default: false
-  push:
-    branches: [studio/contextmax]
-    paths: ['.github/workflows/contextmax.yml']
 permissions:
   contents: read
 jobs:
   study:
     env:
-      RETRIEVAL_ONLY: ${{ (github.event_name == 'push' || inputs.retrieval_only) && '1' || '0' }}
+      RETRIEVAL_ONLY: ${{ inputs.retrieval_only && '1' || '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:

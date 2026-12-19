@@ -8,26 +8,31 @@ export default function Home() {
     <div className="mx-auto flex min-h-svh w-[88%] max-w-[1440px] flex-col">
       <header className="flex items-center justify-between border-b border-black/15 py-[clamp(16px,3vh,36px)]">
         <Brand />
-        <a
-          href="https://github.com/sundaram2021/Codyssey"
-          className="flex items-center gap-2 text-sm font-medium hover:text-orange-700"
-        >
-          GitHub <ArrowUpRight size={16} />
-        </a>
+        <div className="flex items-center gap-4 sm:gap-7">
+          <Link href="/study" className="text-sm font-medium text-[#a73d17] hover:underline">
+            Context study
+          </Link>
+          <a
+            href="https://github.com/sundaram2021/Codyssey"
+            className="flex items-center gap-2 text-sm font-medium hover:text-orange-700"
+          >
+            GitHub <ArrowUpRight size={16} />
+          </a>
+        </div>
       </header>
       <main className="grid flex-1 items-center py-6 md:grid-cols-[1fr_1fr]">
         <section>
           <div className="label flex items-center gap-3 text-stone-600">
             <span className="h-px w-8 bg-orange-700" />
-            AI video studio
+            AI video studio · SubQ Savant
           </div>
           <h1 className="my-[3vh] text-[clamp(52px,min(8.1vw,13vh),144px)] max-md:text-[min(14.5vw,8vh)]">
             Turn code into
             <br />a <i className="text-[#c9481c]">walkthrough.</i>
           </h1>
           <p className="max-w-[450px] text-[clamp(16px,1.35vw,21px)] leading-relaxed text-stone-600">
-            Share a public GitHub repo and tell Codyssey what to explain. Get a narrated video that walks you
-            through the source code and its Git history.
+            Share a public GitHub repo and tell Codyssey what to explain. Get a narrated video that walks you through the
+            source code and its Git history.
           </p>
           <Link
             className="mt-[4vh] inline-flex items-center gap-7 rounded-full bg-stone-900 px-7 py-4 font-medium text-white hover:bg-[#ba4118]"
@@ -35,7 +40,10 @@ export default function Home() {
           >
             Get started <ArrowRight size={19} />
           </Link>
-          <Link className="ml-5 inline-block py-3 text-sm underline underline-offset-4 hover:text-orange-700" href="/examples">
+          <Link
+            className="ml-5 inline-block py-3 text-sm underline underline-offset-4 hover:text-orange-700"
+            href="/examples"
+          >
             Watch examples
           </Link>
         </section>
