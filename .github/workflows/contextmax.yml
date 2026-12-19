@@ -1,6 +1,10 @@
 name: Kubernetes context study
 on:
   workflow_dispatch:
+    inputs:
+      retrieval_only:
+        type: boolean
+        default: false
   push:
     branches: [studio/contextmax]
     paths: ['.github/workflows/contextmax.yml']
@@ -8,6 +12,8 @@ permissions:
   contents: read
 jobs:
   study:
+    env:
+      RETRIEVAL_ONLY: ${{ (github.event_name == 'push' || inputs.retrieval_only) && '1' || '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -31,20 +37,23 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/setup-python@v5
+        if: env.RETRIEVAL_ONLY != '1'
         with:
           python-version: '3.12'
       - name: Install narrator
+        if: env.RETRIEVAL_ONLY != '1'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           python -m pip install kokoro-onnx==0.6.1 onnx==1.24.0
           python scripts/voice_setup.py
       - name: Direct and render the walkthrough
+        if: env.RETRIEVAL_ONLY != '1'
         run: bun tests/contextmax.ts film
         env:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && env.RETRIEVAL_ONLY != '1'
         with:
           name: Kubernetes-film
           path: |

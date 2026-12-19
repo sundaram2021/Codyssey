@@ -19,7 +19,14 @@ export async function collect(
   signal = new AbortController().signal,
   topic = "",
   focus?: Focus,
+  revision?: string,
 ) {
+  const pin =
+    revision &&
+    z
+      .string()
+      .regex(/^[0-9a-f]{40}$/)
+      .parse(revision)
   const { repo, prefixes } = input.parse({ repo: name, prefixes: paths })
   signal.throwIfAborted()
   if (repository("github.com/" + repo) !== repo) throw Error("Invalid repository")
@@ -35,7 +42,17 @@ export async function collect(
     const cmd =
       "GIT_TERMINAL_PROMPT=0 git -c http.followRedirects=false clone -q --no-checkout --depth 40 https://github.com/" +
       repo +
-      ".git /tmp/source && cd /tmp/source && python3 - " +
+      ".git /tmp/source && cd /tmp/source && " +
+      (pin
+        ? "(git cat-file -e " +
+          pin +
+          " || git fetch -q --depth 1 origin " +
+          pin +
+          ") && git update-ref --no-deref HEAD " +
+          pin +
+          " && "
+        : "") +
+      "python3 - " +
       selection(prefixes, topic, location.optional().parse(focus)) +
       " <<'PY'\n" +
       scan +
@@ -53,6 +70,7 @@ export async function collect(
     const parsed = JSON.parse(raw.toString("utf8"))
     if (parsed?.files?.length === 0) throw Error("No readable source matched this request")
     const data = cleanEvidence(snapshot.parse(parsed))
+    if (pin && data.sha !== pin) throw Error("Revision mismatch")
     if (!data.files.length) throw Error("No readable source matched this request")
     log("Git", data.files.length + " of " + data.total + " tracked paths selected · " + data.sha.slice(0, 8), "done")
     return data

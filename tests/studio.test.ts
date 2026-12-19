@@ -34,6 +34,8 @@ test("Git reader finds late symbols past the old cutoff and keeps line numbers a
     const all=await read([])
     expect(all.files[0].path).toBe("src/worker.ts")
     expect(all.files[0].text.split("\n")[4800]).toContain("rescheduleTimer")
+    expect(all.files[0].text).toStartWith("// ordinary implementation")
+    expect(all.files[0].text).toHaveLength(4800 * "// ordinary implementation\n".length+"function rescheduleTimer() {}\n".length)
     expect(all.files.map(f=>f.path)).not.toContain("src/link.ts")
     expect((await read(["src/worker.ts"])).files).toHaveLength(1)
   }finally{

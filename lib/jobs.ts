@@ -1,3 +1,4 @@
+import { observe, recordSources } from "./insights"
 import { requestedLength } from "./voice"
 import { voiceModel } from "./voice"
 import { access, readdir, stat, unlink } from "node:fs/promises"
@@ -36,27 +37,30 @@ export async function produce(
   emit: (a: Activity) => void,
   onApproved?: ApprovedChapter,
 ) {
-  const { repo, message, focus } = scope(raw)
-  const log: Log = (tool, detail, state = "started") => emit({ tool, detail, state })
-  if (!repo)
-    return log(
-      "Codyssey",
-      "Which public GitHub repository should I use? Send one github.com/owner/repo link and the topic for your video.",
-      "ask",
-    )
-  if (process.env.SUBQ_API_KEY) {
-    log("Scope", "Checking the walkthrough request")
-    await approveRequest(message, signal)
-    log("Scope", "Public code walkthrough", "done")
-  }
-  if (!process.env.SUBQ_API_KEY || !process.env.DAYTONA_API_KEY)
-    return log("Setup", "Add SUBQ_API_KEY and DAYTONA_API_KEY to the Next.js server environment.", "error")
-  await access(voiceModel()).catch(() => {
-    throw Error("Missing voice")
+  return observe(emit, async () => {
+    const { repo, message, focus } = scope(raw)
+    const log: Log = (tool, detail, state = "started") => emit({ tool, detail, state })
+    if (!repo)
+      return log(
+        "Codyssey",
+        "Which public GitHub repository should I use? Send one github.com/owner/repo link and the topic for your video.",
+        "ask",
+      )
+    if (process.env.SUBQ_API_KEY) {
+      log("Scope", "Checking the walkthrough request")
+      await approveRequest(message, signal)
+      log("Scope", "Public code walkthrough", "done")
+    }
+    if (!process.env.SUBQ_API_KEY || !process.env.DAYTONA_API_KEY)
+      return log("Setup", "Add SUBQ_API_KEY and DAYTONA_API_KEY to the Next.js server environment.", "error")
+    await access(voiceModel()).catch(() => {
+      throw Error("Missing voice")
+    })
+    await expire(storage)
+    const data = await collect(repo, log, focus ? [] : targets(message), signal, message, focus)
+    recordSources(data)
+    const shots = await direct(data, message, log, signal, repo, onApproved)
+    const id = await render(data, shots, log, signal, repo, requestedLength(message))
+    emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })
   })
-  await expire(storage)
-  const data = await collect(repo, log, focus ? [] : targets(message), signal, message, focus)
-  const shots = await direct(data, message, log, signal, repo, onApproved)
-  const id = await render(data, shots, log, signal, repo, requestedLength(message))
-  emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })
 }

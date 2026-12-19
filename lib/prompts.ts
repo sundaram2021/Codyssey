@@ -126,6 +126,9 @@ Camera still holds dense text, approach moves closer, withdraw reveals scale, fo
 
 The camera shows real source and animated technical models. Every view is a constrained diagram.
 Do not ask for unseen props or narrate a fictional scene. Choose this vocabulary by mechanism:
+fleet: count up to 24 objects in three disjoint groups. Give three short name=count labels in a
+fixed order, e.g. ["Old=9","Terminating=1","New=3"]. Middle group has a dashed outline. Use for Pods
+or workers changing state. The total is computed. Keep the same order on every cue. No overlapping sets.
 crowd: show many requests converging. Exactly three labels, a literal decimal count from 1 to 1000,
 a noun like "readers" and a result like "one fetch". Use "?" until revealed. Only use grounded counts.
 lanes: show concurrent work over time, two to six rows of name=..##++ with equal widths of two to twelve

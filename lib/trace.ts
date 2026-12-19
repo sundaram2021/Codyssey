@@ -1,3 +1,4 @@
+import { section, recordMap } from "./insights"
 import { z } from "zod"
 import type { Snapshot, Log } from "./contracts"
 import { agent } from "./model"
@@ -44,8 +45,9 @@ export type EvidenceMap = { result: Trace; sources: Source[] }
 export async function mapRepository(data: Snapshot, message: string, log: Log, signal: AbortSignal) {
   return reconcile(data, new Set(), async (sources) => {
     log("Repository map", "Reading " + sources.length + " files together across package boundaries")
-    const result = await discover({ sources, message }, signal)
+    const result = await section("Repository map", sources.length, () => discover({ sources, message }, signal))
     const verified = grounded(result, sources)
+    recordMap(sources.length, verified.length, result.steps.length, Buffer.byteLength(JSON.stringify(sources)))
     log("Repository map", verified.length + " of " + result.steps.length + " source expressions matched", "done")
     return { sources, result }
   })

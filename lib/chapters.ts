@@ -1,7 +1,9 @@
+import { insights } from "./insights"
 import type { Shot, Snapshot } from "./contracts"
 
 export function entry(data: Snapshot, s: Shot, start: number, end: number, repository?: string) {
   return {
+    ...(start === 0 && insights() ? { insights: insights() } : {}),
     start,
     end,
     title: s.title,

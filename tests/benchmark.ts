@@ -22,7 +22,7 @@ export const rubric: [string, string, number, number][] = [
   ["rollout test", "deployment/rolling_test.go", 38, 480],
 ]
 export async function compare(data: Snapshot, signal: AbortSignal) {
-  const all = evidence(data, new Set())
+  const all = evidence(data, new Set(), 10000000)
   const input = { message: question }
   const ask = async (sources: Source[]) => ({ sources, result: await discover({ ...input, sources }, signal) })
   const run = async (name: string, fn: () => Promise<EvidenceMap>) => {
@@ -77,6 +77,10 @@ export async function compare(data: Snapshot, signal: AbortSignal) {
       )
       throw error
     }
+  }
+  if (process.env.RETRIEVAL_ONLY === "1") {
+    await run("retrieval128", () => ask(retrieve(all, question, 300000)))
+    return
   }
   const long = run("shared", () => mapRepository(data, question, () => {}, signal))
   const small = run("retrieval", () => ask(retrieve(all, question)))

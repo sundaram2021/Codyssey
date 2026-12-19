@@ -10,7 +10,30 @@ export function repository(text: string) {
   const name = match[2].replace(/\.+$/, "").replace(/\.git$/i, "")
   if (name && !name.startsWith("-")) return match[1] + "/" + name
 }
+const count = z.int().nonnegative()
+export const insightsSchema = z.strictObject({
+  sha: z
+    .string()
+    .regex(/^[a-f0-9]{40}$/)
+    .optional(),
+  tracked: count.optional(),
+  eligible: count.optional(),
+  selected: count.optional(),
+  lines: count.optional(),
+  bytes: count.optional(),
+  calls: count,
+  totalInput: count,
+  largest: count,
+  peakRole: z.string().max(60).optional(),
+  peakFiles: count.optional(),
+  supplied: count.optional(),
+  matched: count.optional(),
+  proposed: count.optional(),
+  mapTokens: count.optional(),
+})
+export type Insights = z.infer<typeof insightsSchema>
 export const event = z.strictObject({
+  insights: insightsSchema.optional(),
   tool: z.string(),
   detail: z.string(),
   state: z.enum(["started", "done", "error", "ready", "ask"]),

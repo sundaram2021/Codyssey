@@ -1,3 +1,4 @@
+import { section } from "./insights"
 import { teaching, feedback } from "./storyroom"
 import { editTracks, closeup } from "./edit"
 import { corrections } from "./audit"
@@ -78,7 +79,9 @@ export function investigate(input: z.infer<typeof investigation>, signal: AbortS
   const scoped = report.refine((r) => r.files.every((n) => ids.has(n)), {
     message: "Use only the supplied file IDs. For Git history, return an empty files array.",
   })
-  return agent(investigation, scoped, prompt.researchPrompt)(input, signal)
+  return section("Research", input.files.length, () =>
+    agent(investigation, scoped, prompt.researchPrompt)(input, signal),
+  )
 }
 const treatment = z.strictObject({
   repository,
@@ -92,7 +95,9 @@ export function planFilm(input: z.infer<typeof treatment>, signal: AbortSignal) 
   const scoped = plan.refine((p) => p.chapters.every((c) => c.files.every((id) => ids.has(id))), {
     message: "Every chapter must use only supplied original or reported file IDs.",
   })
-  return agent(treatment, scoped, prompt.directorPrompt)(input, signal)
+  return section("Director", input.originals.length, () =>
+    agent(treatment, scoped, prompt.directorPrompt)(input, signal),
+  )
 }
 // Keep chapter-specific constraints inside the agent's bounded validation/retry loop.
 export function chapterScript(input: z.infer<typeof brief>) {

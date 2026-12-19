@@ -22,6 +22,7 @@ export const cut = z.strictObject({
     "layers",
     "crowd",
     "lanes",
+    "fleet",
     "parallel",
     "capacity",
     "buffer",
@@ -109,6 +110,13 @@ export function storyboard(lines: Passage[]) {
           issue("ring needs 2 to 6 entries with at most ten characters each")
         if (c.view === "buffer" && c.labels.some((l) => l.length > 12))
           issue("buffer cells hold at most twelve characters")
+        if (
+          c.view === "fleet" &&
+          (c.labels.length !== 3 ||
+            c.labels.some((s) => !/^[^=]{1,15}=\d{1,2}$/.test(s)) ||
+            c.labels.reduce((n, s) => n + Number(s.split("=")[1]), 0) > 24)
+        )
+          issue("fleet requires three name=count labels with total at most 24")
         if (c.focus >= c.labels.length) issue("focus must index labels from zero")
         if (c.view === "split" && c.labels.length !== 3) issue("split needs a question and two alternatives")
         if (c.view === "tape" && (c.labels.length !== 2 || c.labels.some((v) => !/^[ -~]+$/.test(v))))

@@ -6,6 +6,10 @@ import { Timeline } from "./Timeline"
 
 const prompts = [
   [
+    "Why 13 Pods?",
+    "Why can I see 13 Pods during a rolling update with 10 replicas and maxSurge 2? Walk me through https://github.com/kubernetes/kubernetes/tree/master/pkg/controller in five minutes. Follow a terminating Pod from the Deployment to the ReplicaSet and show the counts.",
+  ],
+  [
     "Tour a repository",
     "Give me a new contributor’s walkthrough of https://github.com/sundaram2021/Codyssey. Follow a question all the way to the video.",
   ],

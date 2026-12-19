@@ -24,7 +24,7 @@ try {
       "test/integration/replicaset",
       "staging/src/k8s.io/api/apps",
     ]
-    const data = await collect(repo, log, roots, signal, topic)
+    const data = await collect(repo, log, roots, signal, topic, undefined, "1218fe6f204864a91b1ab0f6bf2bc542d9365518")
     writeFileSync(".films/snapshot.json", JSON.stringify(data))
     writeFileSync(
       "study/manifest.json",

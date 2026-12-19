@@ -56,7 +56,7 @@ PRONOUNCE = {
     "GitHub": "Git Hub", "goroutine": "go routine", "goroutines": "go routines",
     "API": "A P I", "APIs": "A P I's", "HTTP": "H T T P", "HTTPS": "H T T P S",
     "LRU": "L R U", "RPC": "R P C", "CLI": "C L I", "URL": "U R L",
-    "JSON": "Jason", "UTF-8": "U T F eight", "Kubernetes": "koo ber net ees",
+    "JSON": "Jason", "UTF-8": "U T F eight",
     "WaitGroup": "wait group", "mutex": "mew tex", "TTL": "T T L",
 }
 TOKEN = re.compile(r"(?<![\w-])(" + "|".join(map(re.escape, PRONOUNCE)) + r")(?![\w-])")

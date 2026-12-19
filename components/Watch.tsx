@@ -1,4 +1,5 @@
 "use client"
+import { ContextCard } from "./ContextCard"
 import { useEffect, useRef, useState } from "react"
 import { Download, ExternalLink, Search, Expand, Link as LinkIcon } from "lucide-react"
 import type { Entry } from "../lib/chapters"
@@ -142,6 +143,7 @@ export function Watch({ url, repo, start }: { url: string; repo?: string; start?
           </select>
         </label>
       )}
+      {index[0]?.insights && <ContextCard value={index[0].insights} />}
       {!!index.length && (
         <details className="rounded-2xl border border-black/10 bg-white/70 p-4">
           <summary className="cursor-pointer text-sm font-medium">Chapters and transcript</summary>

@@ -1,3 +1,4 @@
+import { ContextCard } from "./ContextCard"
 import { Watch } from "./Watch"
 import { Check, LoaderCircle, ChevronDown } from "lucide-react"
 import type { Activity } from "../lib/contracts"
@@ -6,6 +7,8 @@ export function Timeline({ events, busy }: { events: Activity[]; busy: boolean }
   const steps = new Map<string, Activity>()
   for (const e of events) if (e.state === "started" || e.state === "done") steps.set(e.tool, e)
   const last = events.at(-1)
+  const stats = steps.get("Context")?.insights
+  steps.delete("Context")
   return (
     <div aria-live="polite" className="my-5">
       {busy && (
@@ -14,6 +17,7 @@ export function Timeline({ events, busy }: { events: Activity[]; busy: boolean }
           {last?.detail || "Reading your request…"}
         </div>
       )}
+      {stats && last?.state !== "ready" && <ContextCard value={stats} />}
       {!!steps.size && (
         <details open={busy} className="group my-4 rounded-2xl border border-black/10 bg-white/50 p-4">
           <summary className="flex items-center justify-between text-sm font-medium">

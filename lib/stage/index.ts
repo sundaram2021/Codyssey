@@ -1,3 +1,4 @@
+import { fleet } from "./fleet"
 import { illuminate } from "./palette"
 import { crowd, lanes } from "./work"
 import { ring } from "./ring"
@@ -34,6 +35,7 @@ export function studio() {
       g.lineJoin = "round"
       if (!source && c.camera === "follow") g.translate((0.5 - p) * 32, 0)
       if (source) code(g, p, c.view === "terminal", c.labels[c.focus])
+      else if (c.view === "fleet") fleet(g, c, p, before)
       else if (c.view === "crowd") crowd(g, c, p, before)
       else if (c.view === "lanes") lanes(g, c, p, before)
       else if (c.view === "capacity") capacityStudy(g, c, p, before)
