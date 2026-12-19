@@ -2,7 +2,7 @@
 
 Turn a public GitHub repository into a narrated 1080p walkthrough. Open the studio, paste a link and describe what you want to understand.
 
-[Watch the 72-second demo](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Codyssey-Launch.mp4) · [Five-minute Kubernetes film](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.mp4) · [Read the comparison](studies/kubernetes/README.md)
+[Watch the 72-second demo](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Codyssey-Launch.mp4) · [Five-minute Kubernetes film](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.mp4) · [Automated run](https://raw.githubusercontent.com/sundaram2021/Codyssey/5fb1fbc3067b595c949ca0da6575fb37f5b8ccbe/examples/Kubernetes-Automated.mp4) · [Read the comparison](studies/kubernetes/README.md)
 
 > Why can I see 13 Pods during a rolling update with 10 replicas and maxSurge 2? Walk me through https://github.com/kubernetes/kubernetes/tree/master/pkg/controller in five minutes.
 
@@ -29,6 +29,7 @@ Open [the example player](http://127.0.0.1:3000/examples) on a running studio, o
 | Film | Length | Production |
 | --- | --- | --- |
 | [The thirteenth Pod](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.mp4) | 5:00 | Edited Kubernetes teaching example with [timed citations](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.json) and a [reproducible script](examples/rollout.ts) |
+| [When a departing Pod gets replaced](https://raw.githubusercontent.com/sundaram2021/Codyssey/5fb1fbc3067b595c949ca0da6575fb37f5b8ccbe/examples/Kubernetes-Automated.mp4) | 5:00 | [Automated SubQ and Daytona run](https://github.com/sundaram2021/Codyssey/actions/runs/50442045238) exploring independent deletion at an unchanged target. [Timed citations](studies/kubernetes/generated.json) |
 | [One key through groupcache](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Groupcache.mp4) | 33:38 | Full 12-chapter SubQ and Daytona run. The public copy is 720p. [Timed source index](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Groupcache.json) |
 | [What a valid citation proves](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Codyssey.mp4) | 2:14 | Produced from a natural-language request with SubQ and Daytona |
 | [The channel that stayed full](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Go-channels.mp4) | 3:09 | Edited Go walkthrough, with source pinned to eed1ae9 |

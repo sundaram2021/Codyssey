@@ -27,6 +27,14 @@ The retrieval answer recognized a terminating object but left out the creation t
 
 The first shared request used **3,218,269 prompt tokens**. A format repair brought the largest single input to **3,219,511**. The larger total includes both attempts. The durations include queueing and retries during research. They exclude collection, script production and rendering. Tokens are provider-reported usage. No dollar charges were available.
 
+## Two five-minute films
+
+**[Edited example](edited.json)** follows the rollout-driven sequence above. Its numbered Pods and timing experiment come from an authored script. The new fleet diagram shows the nine old, three new and one terminating Pod at 3:31.
+
+**[Automated walkthrough](https://raw.githubusercontent.com/sundaram2021/Codyssey/5fb1fbc3067b595c949ca0da6575fb37f5b8ccbe/examples/Kubernetes-Automated.mp4)** is the [original production run](https://github.com/sundaram2021/Codyssey/actions/runs/50442045238) with [15 generated passages](generated.json), including the [replacement decision at 2:53](https://github.com/kubernetes/kubernetes/blob/1218fe6f204864a91b1ab0f6bf2bc542d9365518/pkg/controller/replicaset/replica_set.go#L684-L701). The old target remains ten. Assume an old Pod is independently deleted while the new target is two. The old controller replaces it. That gives ten active old, two new and one terminating. The script leaves the initiating deletion implicit. At 1:15 the narration describes circles while this earlier renderer uses square cells. The public copy is downscaled to 720p with the narration unchanged.
+
+The film pass reused shared research leads and ran its own production workers. The director could choose a different ordering from the shared answer. The [25 measured production requests](film-calls.json) peaked at 3,230,083 input tokens and used 7,583,232 total input tokens, separate from the comparison table. This counts calls inside the director pipeline only. It excludes the earlier study and initial moderation.
+
 ## Experiment design
 
 - The [manifest](manifest.json) pins five paths at [Kubernetes 1218fe6f](https://github.com/kubernetes/kubernetes/tree/1218fe6f204864a91b1ab0f6bf2bc542d9365518). Of 32,120 tracked paths, 670 were eligible within scope. The reader selected 636 whole files totaling 9,194,976 filtered UTF-8 bytes. The shared request held 581 files in 9,999,429 serialized source bytes. The full monorepo was larger.

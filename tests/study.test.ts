@@ -39,3 +39,22 @@ test("the Docker build context includes all three reports used in the studio", a
     expect(patterns).toContain("!studies/kubernetes/" + data.name + ".json")
   }
 })
+
+test("Kubernetes examples each cover five minutes at one pinned revision", async () => {
+  const patterns = (await Bun.file(".dockerignore").text()).trim().split(/\r?\n/)
+  for (const name of ["edited", "generated"]) {
+    const path = "studies/kubernetes/" + name + ".json"
+    expect(patterns).toContain("!" + path)
+    const scenes = await Bun.file(path).json()
+    let elapsed = 0
+    for (const scene of scenes) {
+      expect(scene.start).toBeCloseTo(elapsed, 2)
+      expect(scene.sha).toBe(manifest.sha)
+      expect(scene.repository).toBe("kubernetes/kubernetes")
+      expect(scene.line).toBeGreaterThan(0)
+      expect(manifest.files.some((file) => file.path === scene.path)).toBe(true)
+      elapsed = scene.end
+    }
+    expect(elapsed).toBeCloseTo(300, 2)
+  }
+})

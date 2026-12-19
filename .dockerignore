@@ -19,3 +19,5 @@
 !studies/kubernetes/shared.json
 !studies/kubernetes/partitions.json
 !studies/kubernetes/retrieval128.json
+!studies/kubernetes/generated.json
+!studies/kubernetes/edited.json

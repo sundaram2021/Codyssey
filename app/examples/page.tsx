@@ -5,14 +5,10 @@ import { useRef, useState } from "react"
 import { ArrowRight, Download } from "lucide-react"
 import { Brand } from "../../components/Brand"
 
-const library = "https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/"
-const rollout = [
-  { time: 0, title: "The puzzle" },
-  { time: 54, title: "Counting orders" },
-  { time: 112.533, title: "One Pod leaves" },
-  { time: 187.867, title: "The next pass" },
-  { time: 260.433, title: "A different ending" },
-]
+import edited from "../../studies/kubernetes/edited.json"
+import generated from "../../studies/kubernetes/generated.json"
+
+const library = "https://raw.githubusercontent.com/sundaram2021/Codyssey/5fb1fbc3067b595c949ca0da6575fb37f5b8ccbe/examples/"
 const groupcache = [
   { time: 0, title: "One Key Enters groupcache" },
   { time: 151.233, title: "The Hit That Reorders" },
@@ -35,6 +31,14 @@ const films = [
     duration: "5:00",
     description: "You asked for ten replicas and allowed two extra. Follow one slow shutdown through two controllers. Then change the order of two events and count again.",
     source: "kubernetes/kubernetes/blob/1218fe6f204864a91b1ab0f6bf2bc542d9365518/pkg/controller/deployment/util/deployment_util.go#L678",
+  },
+  {
+    name: "Kubernetes-Automated",
+    title: "When a departing Pod gets replaced",
+    subtitle: "Kubernetes · Generated with SubQ and Daytona",
+    duration: "5:00",
+    description: "The automated run explores a different case. Suppose an old Pod is deleted independently while its ReplicaSet still wants ten. Watch what happens when it asks for a replacement.",
+    source: "kubernetes/kubernetes/blob/1218fe6f204864a91b1ab0f6bf2bc542d9365518/pkg/controller/replicaset/replica_set.go#L684",
   },
   {
     name: "Groupcache",
@@ -75,8 +79,10 @@ export default function Examples() {
   const player = useRef<HTMLVideoElement>(null)
   const [position, setPosition] = useState(0)
   const src = library + film.name
-  const kube = film.name === "Kubernetes"
-  const chapters = kube ? rollout : film.name === "Groupcache" ? groupcache : []
+  const timeline = film.name === "Kubernetes" ? edited : film.name === "Kubernetes-Automated" ? generated : []
+  const kube = timeline.length > 0
+  const now = timeline.findLast(s => s.start <= position + .002)
+  const chapters = kube ? timeline.map(s => ({ time: s.start, title: s.title })) : film.name === "Groupcache" ? groupcache : []
   const long = chapters.length > 0
   return (
     <div className="mx-auto w-[90%] max-w-6xl pb-12">
@@ -105,7 +111,7 @@ export default function Examples() {
           </video>
           {long && (
             <label className="mt-4 flex items-center gap-3 text-sm">
-              Chapter
+              {kube ? "Passage" : "Chapter"}
               <select
                 className="min-w-0 flex-1 rounded-xl border border-black/15 bg-white px-3 py-2"
                 value={chapters.findLast(c => c.time <= position + 0.002)?.time ?? 0}
@@ -126,6 +132,11 @@ export default function Examples() {
               </select>
             </label>
           )}
+          {now && <a
+            href={"https://github.com/" + now.repository + "/blob/" + now.sha + "/" + now.path + "#L" + now.line}
+            className="mt-3 block break-all font-mono text-xs text-[#953a1b] underline underline-offset-4"
+            target="_blank" rel="noreferrer"
+          >{now.path} · L{now.line} ↗</a>}
           <p className="label mt-6 text-[#983618]">{film.subtitle}</p>
           <h1 className="my-3 text-5xl sm:text-6xl">{film.title}</h1>
           <p className="max-w-xl leading-relaxed text-stone-600">{film.description}</p>
@@ -137,7 +148,7 @@ export default function Examples() {
               <Link href="/study" className="underline underline-offset-4">Compare the three answers</Link>
               <a className="underline underline-offset-4" href={src + ".json"}>Timed source index</a>
             </>}
-            <a href={"https://github.com/" + film.source} className="underline underline-offset-4">Read the source</a>
+            {!kube && <a href={"https://github.com/" + film.source} className="underline underline-offset-4">Read the source</a>}
           </div>
         </section>
         <nav aria-label="Choose a walkthrough" className="min-w-0 lg:pt-2">

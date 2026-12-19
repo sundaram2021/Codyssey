@@ -44,7 +44,10 @@ direction.hold — 0 to 3 seconds of breathing room after the voice. Usually 0.1
 seconds to a turning point, especially after an unexpected consequence. Keep pauses rare and earned.
 Never mention camera, visual vocabulary or a rejected analogy in the narration.
 Use only the rendered vocabulary available: actual source, a terminal, a stack of layers, parallel lanes, a queue,
-branching tracks, a route, a circular ordering, an indexed buffer, a table of changing variables, a first-match tape or a value.
+branching tracks, a route, a circular ordering, an indexed buffer, a table of changing variables, a first-match tape, a fleet of up to 24 numbered objects or a value.
+Name a concrete cause for the first state change. If it comes from outside the normal path, say so
+before using it. When counting objects, follow one member across transitions and say what changes its state.
+Refer to the member by name or role. Never depend on unrendered shapes, dimming or strikethroughs.
 Write for spoken English. Spell numbers, abbreviations, comparisons, punctuation and units naturally in speech.
 Use literal identifiers and exact numeric values in the picture. Keep onScreen neutral during predictions:
 it remains visible for the whole passage. Keep the solution out of the heading until a later passage.
