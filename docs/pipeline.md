@@ -26,7 +26,7 @@ The [evidence budget](../lib/evidence.ts) starts at ten million serialized bytes
 
 ## Build and test the explanation
 
-Films of at least 30 seconds get a teaching plan. For chapters of at least 110 seconds a [rehearsal](../lib/experiment.ts) follows one participant through a sequence of changes. Each event names its cause, the new state and a line of code. The model then changes one condition to predict another outcome. The script, review and camera stages share the same experiment.
+Films of at least 30 seconds get a teaching plan. A [focused request with a duration of 0.5 to 5 minutes](../lib/short.ts) uses one continuous script when its sources fit a single chapter. Explicit multi-part requests and wider tours can keep separate chapters. For chapters of at least 110 seconds a [rehearsal](../lib/experiment.ts) follows one participant through a sequence of changes. Each event names its cause, the new state and a line of code. The model then changes one condition to predict another outcome. The script, review and camera stages share the same experiment.
 
 The writer gets numbered sources and the previous passage. A simulated listener hears the narration without seeing the screen. A separate reviewer evaluates the proposed pictures. Their [editorial estimate](../lib/storyroom.ts) weights clarity at 25%, curiosity at 20%, continuity, visual teaching and delivery at 15% each, and originality at 10%. These scores come from models.
 

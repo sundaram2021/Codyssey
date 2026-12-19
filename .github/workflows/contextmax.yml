@@ -1,8 +1,5 @@
 name: Kubernetes context study
 on:
-  push:
-    branches: [studio/contextmax]
-    paths: [".github/workflows/contextmax.yml"]
   workflow_dispatch:
     inputs:
       film_only:
@@ -18,7 +15,7 @@ permissions:
 jobs:
   study:
     env:
-      FILM_ONLY: ${{ (github.event_name == 'push' || inputs.film_only) && !inputs.retrieval_only && '1' || '0' }}
+      FILM_ONLY: ${{ inputs.film_only && !inputs.retrieval_only && '1' || '0' }}
       RETRIEVAL_ONLY: ${{ inputs.retrieval_only && '1' || '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
