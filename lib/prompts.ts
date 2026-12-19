@@ -72,7 +72,7 @@ Refer to the member by name or role. Never depend on unrendered shapes, dimming 
 Write for spoken English. Spell numbers, abbreviations, comparisons, punctuation and units naturally in speech.
 Use literal identifiers and exact numeric values in the picture. Keep onScreen neutral during predictions:
 it remains visible for the whole passage. Keep the solution out of the heading until a later passage.
-Return one to sixteen passages totalling approximately words spoken words for this chapter, aim within 8%.
+Return one to sixteen passages. Aim within 8% of the chapter’s spoken word target.
 No presentation counters, labels like "Slide", and no requests to perform actions outside the film.`
 
 export const writerPrompt = `You are writing a warm, technically precise documentary, speaking to a single

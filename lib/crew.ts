@@ -32,6 +32,23 @@ const brief = z.strictObject({
   sources: z.array(file).min(1),
   history: z.string(),
 })
+type Brief = z.infer<typeof brief>
+export function spokenRange(input: Pick<Brief, "words" | "teaching">) {
+  const tolerance = Math.floor(Math.max(15, input.words * (input.teaching ? 0.14 : 0.28)))
+  return { min: Math.max(1, input.words - tolerance), max: input.words + tolerance }
+}
+
+// Only validated integer values go into instructions. Source text, paths
+// and the viewer's request stay in the untrusted data message.
+export function chapterLimits(input: Pick<Brief, "words" | "teaching" | "sources">) {
+  const { min, max } = spokenRange(input)
+  const ids = input.sources.map((s) => s.file)
+  return `
+Aim for ${input.words} spoken words across the full chapter. Required range ${min} to ${max}.
+Count only whitespace-separated narration words. Do not count titles or directions.
+Use only these global file IDs: ${ids.join(", ")}. Copy the one-based line number printed beside the decisive source line.`
+}
+
 // Keep chapter-specific constraints inside the agent's bounded validation/retry loop.
 export function chapterScript(input: z.infer<typeof brief>) {
   return script.superRefine(({ shots }, ctx) => {
@@ -40,8 +57,13 @@ export function chapterScript(input: z.infer<typeof brief>) {
     const checkDelivery = !!input.experiment || input.chapter.seconds >= 110
     if (checkDelivery && shots.length) listeningChecks(shots, input.words, input.position === 1, ctx)
     const count = shots.reduce((n, s) => n + s.narration.split(/\s+/).length, 0)
-    if (Math.abs(count - input.words) > Math.max(15, input.words * (input.teaching ? 0.14 : 0.28)))
-      ctx.addIssue({ code: "custom", path: ["shots"], message: "Adjust total spoken words to " + input.words })
+    const { min, max } = spokenRange(input)
+    if (count < min || count > max)
+      ctx.addIssue({
+        code: "custom",
+        path: ["shots"],
+        message: `Counted ${count} spoken words. Aim for ${input.words} words. Required range ${min} to ${max}.`,
+      })
     for (const [i, shot] of shots.entries()) {
       if (checkDelivery && sentences(shot.narration).some((m) => empiricalClaim(m[0])))
         ctx.addIssue({
@@ -56,17 +78,21 @@ export function chapterScript(input: z.infer<typeof brief>) {
         ctx.addIssue({
           code: "custom",
           path: ["shots", i],
-          message: "Cite a supplied nonempty line up to 264 characters",
+          message: source
+            ? `Line ${shot.line} of file ${shot.file} is unavailable, blank or too long. Cite a supplied nonempty line up to 264 characters.`
+            : `Unknown file ID ${shot.file}. Use one of ${input.sources.map((s) => s.file).join(", ")}.`,
         })
     }
   })
 }
 export const revision = brief.extend({ draft: script, corrections, feedback: feedback.optional() })
 export function write(input: z.infer<typeof brief>, signal: AbortSignal) {
-  return agent(brief, chapterScript(input), prompt.writerPrompt + precision)(input, signal)
+  const parsed = brief.parse(input)
+  return agent(brief, chapterScript(parsed), prompt.writerPrompt + precision + chapterLimits(parsed))(parsed, signal)
 }
 export function review(input: z.infer<typeof revision>, signal: AbortSignal) {
-  return agent(revision, chapterScript(input), prompt.reviewPrompt + precision)(input, signal)
+  const parsed = revision.parse(input)
+  return agent(revision, chapterScript(parsed), prompt.reviewPrompt + precision + chapterLimits(parsed))(parsed, signal)
 }
 
 const designInput = z.strictObject({
