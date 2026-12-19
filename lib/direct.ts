@@ -97,7 +97,8 @@ export async function direct(
   if (added.size) log("Director", added.size + " extra files discovered in original source", "done")
   const total = plan.chapters.length
   const route = plan.chapters.map(({ title, arrival, departure }) => ({ title, arrival, departure }))
-  log("Director", total + (total === 1 ? " chapter" : " chapters") + " · target " + plan.minutes + " min", "done")
+  const duration = Number.isInteger(plan.minutes) ? plan.minutes + " min" : Math.round(plan.minutes * 60) + " sec"
+  log("Director", total + (total === 1 ? " chapter" : " chapters") + " · target " + duration, "done")
   // Very short answers skip the extra model calls.
   const teach = plan.minutes >= 0.5
   const teaching = teach

@@ -85,3 +85,16 @@ test("415-file token metrics never obscure a failed walkthrough step or parallel
   expect(view.current?.tool).toBe("Rehearsal")
   expect(view.stats?.selected).toBe(415)
 })
+
+test("retry and reconnect messages keep the active script stage", () => {
+  const task: Activity = { tool: "Writer 1", detail: "Writing", state: "started" }
+  for (const note of [
+    { tool: "Recovery", state: "done", detail: "Repairing a response" },
+    { tool: "Studio", state: "started", detail: "Reconnecting" },
+  ] as Activity[]) {
+    const view = progress([task, note])
+    expect(view.phase).toBe(2)
+    expect(view.detail).toBe(note.detail)
+    expect(view.current).toBe(task)
+  }
+})

@@ -1,3 +1,4 @@
+import { monitorRecovery } from "./recovery"
 import { randomUUID } from "node:crypto"
 import { capacity } from "./gate"
 import { event, type Activity } from "./contracts"
@@ -22,7 +23,10 @@ export async function run(
       signal,
       async () => {
         if (waiting) report({ tool: "Queue", detail: "Job admitted", state: "done" })
-        await produce(message, signal, report, undefined, reader)
+        await monitorRecovery(
+          (detail) => report({ tool: "Recovery", state: "done", detail }),
+          () => produce(message, signal, report, undefined, reader),
+        )
       },
       (n) => {
         waiting = true

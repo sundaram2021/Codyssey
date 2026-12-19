@@ -42,6 +42,7 @@ export function progress(events: Activity[]) {
   // Context is updated after each model call. It is usage metadata, never a production step.
   const tasks = new Map<string, Activity>()
   for (const e of events) {
+    if (e.tool === "Recovery" || (e.tool === "Studio" && e.state === "started" && tasks.size)) continue
     if (e.tool === "Context" || (e.state !== "started" && e.state !== "done")) continue
     tasks.delete(e.tool)
     tasks.set(e.tool, e)
@@ -56,5 +57,6 @@ export function progress(events: Activity[]) {
   const detail = parallel
     ? workers.filter((e) => e.state === "done").length + " of " + workers.length + " research tasks complete"
     : (current?.detail ?? "Sending your request to the studio…")
-  return { title, detail, phase, steps, current, stats, last }
+  const notice = last?.tool === "Recovery" || (last?.tool === "Studio" && last.state === "started")
+  return { title, detail: notice ? last.detail : detail, phase, steps, current, stats, last }
 }

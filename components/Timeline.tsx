@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { ContextCard } from "./ContextCard"
 import { Watch } from "./Watch"
 import { phases, progress } from "./progress"
@@ -74,7 +75,30 @@ function ActivityLog({ steps, busy }: { steps: Activity[]; busy: boolean }) {
   )
 }
 
-export function Timeline({ events, busy, onRetry }: { events: Activity[]; busy: boolean; onRetry?: () => void }) {
+function Elapsed({ started }: { started: number }) {
+  const [now, tick] = useState(Date.now)
+  useEffect(() => {
+    const id = setInterval(() => tick(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  const seconds = Math.max(0, Math.floor((now - started) / 1000))
+  return (
+    <span role="timer" aria-label="Time elapsed" className="float-right ml-3 mt-5 text-xs tabular-nums text-stone-500">
+      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} elapsed
+    </span>
+  )
+}
+export function Timeline({
+  events,
+  busy,
+  onRetry,
+  started,
+}: {
+  events: Activity[]
+  busy: boolean
+  onRetry?: () => void
+  started?: number
+}) {
   const { title, detail, phase, steps, current, stats, last } = progress(events)
   if (last?.state === "ask")
     return (
@@ -118,6 +142,7 @@ export function Timeline({ events, busy, onRetry }: { events: Activity[]; busy: 
     >
       <div className="py-5">
         {(current || busy) && <StageBar phase={phase} failed={failed} />}
+        {busy && started && !failed && <Elapsed started={started} />}
         <div role={failed ? "alert" : "status"} className="mt-4 space-y-1.5 wrap-anywhere first:mt-0">
           <h3 className="flex items-center gap-2 text-xl font-medium tracking-tight">
             {failed && !stopped && <AlertCircle size={18} className="shrink-0 text-[#a83c17]" />}

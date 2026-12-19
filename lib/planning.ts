@@ -1,3 +1,4 @@
+import { recovering } from "./recovery"
 import { z } from "zod"
 import { story } from "./documentary"
 import { agent, InvalidCandidate } from "./model"
@@ -123,6 +124,7 @@ export async function planFilm(input: Treatment, signal: AbortSignal) {
   } catch (error) {
     if (!(error instanceof InvalidCandidate)) throw error
     signal.throwIfAborted()
+    recovering("Rebuilding the plan using " + originals.length + " cited files and the completed research.")
     return directPlan({ ...input, originals }, signal, 1)
   }
 }

@@ -1,3 +1,4 @@
+import { recovering } from "./recovery"
 import { meter } from "./usage"
 import { checkOutput, PolicyError } from "./policy"
 import { z } from "zod"
@@ -108,7 +109,9 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
           throw e
         })
       if (result === null) {
-        await delay(Math.max(backoff, 2000 * 2 ** retries++) + Math.random() * 500, undefined, { signal })
+        const wait = Math.max(backoff, 2000 * 2 ** retries++) + Math.random() * 500
+        recovering("Model request interrupted. Retrying automatically after " + Math.ceil(wait / 1000) + " seconds.")
+        await delay(wait, undefined, { signal })
         continue
       }
       try {
@@ -121,6 +124,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
       } catch (e) {
         if (!(e instanceof SyntaxError || e instanceof z.ZodError)) throw e
         if (repairs++ >= maxRepairs) break
+        recovering("Repairing an invalid model response. Attempt " + repairs + " of " + maxRepairs + ".")
         const fields =
           e instanceof z.ZodError
             ? e.issues.slice(0, 5).map((i) => i.path.join(".") + " " + (i.code === "custom" ? i.message : i.code))

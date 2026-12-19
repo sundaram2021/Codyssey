@@ -47,6 +47,7 @@ export function Studio() {
               </p>
               <Timeline
                 events={t.events}
+                started={t.started}
                 busy={busy && i === turns.length - 1}
                 onRetry={!busy && i === turns.length - 1 && t.input ? () => void send(t) : undefined}
               />

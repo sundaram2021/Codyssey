@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { event, repository, type Activity } from "../lib/contracts"
 
-type Turn = { message: string; input?: string; events: Activity[] }
+type Turn = { started?: number; message: string; input?: string; events: Activity[] }
 const key = "codyssey.active"
 function remember(id?: string) {
   try {
@@ -102,11 +102,15 @@ export function useStudio() {
     } catch {}
     if (id && /^[0-9a-f-]{36}$/.test(id)) {
       let input: string | undefined
+      let started: number | undefined
       try {
         const saved = JSON.parse(sessionStorage.getItem(key + ".request") || "null")
-        if (saved?.id === id && typeof saved.input === "string") input = saved.input
+        if (saved?.id === id && typeof saved.input === "string") {
+          input = saved.input
+          if (Number.isFinite(saved.started)) started = saved.started
+        }
       } catch {}
-      setTurns([{ message: input || "Resumed walkthrough", input, events: [] }])
+      setTurns([{ message: input || "Resumed walkthrough", input, started, events: [] }])
       setBusy(true)
       void follow(id)
     }
@@ -138,8 +142,9 @@ export function useStudio() {
       retry?.input ?? (repo && !repository(context) ? "https://github.com/" + repo + "\n" + context : context)
     stopping.current = false
     setBusy(true)
+    const started = Date.now()
     if (!retry) setDraft("")
-    setTurns([...(retry ? turns.slice(0, -1) : turns), { message, input, events: [] }])
+    setTurns([...(retry ? turns.slice(0, -1) : turns), { message, input, started, events: [] }])
     try {
       const res = await fetch("/api/film", {
         method: "POST",
@@ -157,7 +162,7 @@ export function useStudio() {
       }
       if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) throw Error("Invalid render identifier")
       try {
-        sessionStorage.setItem(key + ".request", JSON.stringify({ id, input }))
+        sessionStorage.setItem(key + ".request", JSON.stringify({ id, input, started }))
       } catch {}
       await follow(id)
     } catch (e) {
