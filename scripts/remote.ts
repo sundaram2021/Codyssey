@@ -32,5 +32,6 @@ function publish(activity: Activity) {
 publish({ tool: "Daytona", detail: "Private renderer ready", state: "done" })
 writeFileSync("phase.tmp", "running")
 renameSync("phase.tmp", "phase.txt")
+process.env.CODYSSEY_WORKER = "1"
 await run(message, AbortSignal.timeout(6 * 3600000), publish, localCollect)
 delete process.env.SUBQ_API_KEY

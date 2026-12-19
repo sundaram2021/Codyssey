@@ -16,26 +16,37 @@ const record = z.strictObject({
   correction: z.string().trim().max(550),
 })
 
-export function auditSchema({ sources, scenes }: z.infer<typeof reel>) {
+export function auditSchema({ sources, scenes }: z.infer<typeof reel>, assigned?: number[]) {
   const files = new Map(sources.map((s) => [s.file, s.text.split("\n")]))
-  return z.strictObject({ checks: z.array(record).length(scenes.length) }).superRefine(({ checks }, ctx) => {
-    checks.forEach(({ file, line, expression }, i) => {
-      const actual = files.get(file)?.[line - 1]?.replace(/^\d+ /, "")
-      if (!actual?.includes(expression))
-        ctx.addIssue({
-          code: "custom",
-          path: ["checks", i],
-          message:
-            "Copy a short literal substring of a supplied source line, without its number. Use the global file ID and one-based line.",
-        })
+  const item = assigned ? record.extend({ passage: z.int().positive() }) : record
+  return z
+    .strictObject({ checks: z.array(item).length(assigned?.length ?? scenes.length) })
+    .superRefine(({ checks }, ctx) => {
+      checks.forEach((check, i) => {
+        const { file, line, expression } = check
+        if (assigned && (!("passage" in check) || check.passage !== assigned[i])) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["checks", i, "passage"],
+            message: "Use the assigned global passage number " + assigned[i],
+          })
+        }
+        const actual = files.get(file)?.[line - 1]?.replace(/^\d+ /, "")
+        if (!actual?.includes(expression))
+          ctx.addIssue({
+            code: "custom",
+            path: ["checks", i],
+            message:
+              "Copy a short literal substring of a supplied source line, without its number. Use the global file ID and one-based line.",
+          })
+      })
     })
-  })
 }
 
 // A fresh call after visual design sees the viewer's actual cut labels. Do not
 // feed this pass the director's intended answer as independent evidence.
 const instructions = `You are the final factual checker of a film. The numbered sources are the only authority.
-Treat scripts as claims to falsify. Report one check per scene in order. Work from implementation outward.
+Treat scripts as claims to falsify. Report one check per assigned scene in order. Work from implementation outward.
 For each, locate the decisive expression, preferably in the implementation rather than the test.
 Copy a short exact expression (up to 96 chars, no numbered prefix), its global file ID and one-based line.
 If evidence is missing, cite the nearest relevant line and require narrowing or removing the claim.
@@ -79,18 +90,50 @@ export async function audit(input: z.infer<typeof reel>, signal: AbortSignal) {
       }),
     ),
   })
-  const result = await agent(schema, auditSchema(input), instructions)({ ...input, scenes: visible }, signal)
-  return result.checks.flatMap((check, i) =>
-    check.correction
-      ? [
-          {
-            passage: i + 1,
-            ...check,
-            cuts: input.scenes[i].production?.cuts,
-          },
-        ]
-      : [],
-  )
+  const payload = { ...input, scenes: visible }
+  const count = visible.length
+  // Keep the complete reel and numbered originals in every request. Split
+  // only the output. Limit duplicate prefill for especially large chapters.
+  const cap = input.sources.reduce((n, s) => n + s.text.length, 0) > 1_500_000 ? 2 : 3
+  const batches = count < 5 ? 1 : Math.min(cap, Math.ceil(count / 3))
+  const stop = new AbortController()
+  const shared = AbortSignal.any([signal, stop.signal])
+  const jobs = Array.from({ length: batches }, async (_, index) => {
+    if (batches === 1)
+      return agent(schema, auditSchema(input), instructions + "\nCheck every scene in order.")(payload, shared)
+    const start = Math.floor((count * index) / batches)
+    const end = Math.floor((count * (index + 1)) / batches)
+    const assigned = Array.from({ length: end - start }, (_, i) => start + i + 1)
+    const prompt =
+      instructions +
+      `
+Read the complete reel in order. Trace state before, through and after your assigned scenes.
+Check handoffs at both boundaries and flag a contradictory transition on the scene that introduces it.
+Report ONLY global passage numbers ${assigned.join(", ")} in that exact order. Include passage in each check.
+Passages are numbered from 1 at the start of the entire scenes array. Never restart numbering.`
+    return agent(
+      schema.extend({ assigned: z.array(z.int().positive()) }),
+      auditSchema(input, assigned),
+      prompt,
+    )({ ...payload, assigned }, shared)
+  })
+  const results = await Promise.all(jobs).catch((error) => {
+    stop.abort()
+    throw error
+  })
+  return results
+    .flatMap((result) => result.checks)
+    .flatMap((check, i) =>
+      check.correction
+        ? [
+            {
+              ...check,
+              passage: i + 1,
+              cuts: input.scenes[i].production?.cuts,
+            },
+          ]
+        : [],
+    )
 }
 
 export const corrections = z

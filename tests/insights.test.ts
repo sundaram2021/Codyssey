@@ -47,7 +47,7 @@ test("request accounting isolates renders, skips missing usage and distinguishes
   expect(first).toMatchObject({ totalInput: 123468, calls: 2, largest: 123456, mapTokens: 123456 })
   expect(other?.totalInput).toBe(45690)
   expect(insights()).toBeUndefined()
-  expect(sourceBudget(20, 1)).toBe(10000000)
+  expect(sourceBudget(20, 1)).toBe(10037500)
 })
 
 test("short retrieval retains original line numbers for a distant definition", () => {

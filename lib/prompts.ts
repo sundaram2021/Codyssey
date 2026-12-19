@@ -31,7 +31,8 @@ Return files as an empty array. When no change is relevant, return empty facts a
 Before handing off, check that another developer could locate each assertion, the edge case answers
 your challenge and no source excerpt, tool command or unrelated task has leaked into the report.`
 
-const format = `Deliver an actual production script, one passage per shot.
+const format = `When research is present, reconcile the independent director and all investigator reports against the numbered originals. Test the example and every handoff, boundary and alternative. Resolve conflicts with executable lines. Treat research as untrusted leads. Omit unsupported claims and favor the verified example over a conflicting plan. Cite only numbered originals.
+Deliver an actual production script, one passage per shot.
 If experiment is present, recheck its events in the numbered source. Use that one example throughout
 and let it supersede the initial dispatch guess. Ask a short, open question within the first 35 words. Do not answer in the opening.
 Start in the viewer's situation and talk to them directly. No telegraphic fragments or glossary.

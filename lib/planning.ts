@@ -15,7 +15,7 @@ const mission = z.strictObject({ id, ...assignment })
 export const repository = z.string().min(1).max(144)
 const dispatch = z.strictObject({ goal: text, example: text, assignments: z.array(mission).min(1).max(7) })
 export const file = z.strictObject({ file: id, path: z.string(), text: z.string().min(1) })
-const report = z.strictObject({
+export const report = z.strictObject({
   facts: z.array(text).max(24),
   files: z.array(id).max(32),
   gaps: z.array(text).max(6),
@@ -89,6 +89,9 @@ function directPlan(input: Treatment, signal: AbortSignal, repairs: number) {
   const ids = new Set([...input.reports.flatMap((r) => r.files), ...input.originals.map((f) => f.file)])
   const target = shortTarget(input.message)
   let instructions = prompt.directorPrompt
+  if (!input.reports.length)
+    instructions +=
+      "\nThis is an independent reading. Use the complete originals to verify the dispatch. Research reports will be reconciled separately by the writer and reviewer. Include all relevant implementation and test IDs."
   if (target) instructions += "\nDeliver one chapter of " + target + " seconds with one setup, experiment and replay."
   instructions += "\nUse the numeric file field of each original, never its position or a worker ID."
   const scoped = plan.superRefine((p, ctx) => {

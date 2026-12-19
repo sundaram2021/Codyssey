@@ -8,11 +8,12 @@ import { agent, InvalidCandidate } from "./model"
 import { story, screenplay, storyboard, passage, cut } from "./documentary"
 import * as prompt from "./prompts"
 
-import { chapter, text, id, message, repository, file } from "./planning"
+import { chapter, text, id, message, repository, file, report } from "./planning"
 export { plan, assign, investigate, planFilm } from "./planning"
 
 export const script = screenplay
 const brief = z.strictObject({
+  research: z.array(report.extend({ id })).max(8).optional(),
   teaching: teaching.optional(),
   experiment: experiment.optional(),
   story,
@@ -86,7 +87,7 @@ export async function design(input: Omit<z.infer<typeof designInput>, "offset" |
   const stop = new AbortController()
   const shared = AbortSignal.any([stop.signal, signal])
   const count = input.lines.length
-  const size = Math.ceil(count / Math.ceil(count / 5))
+  const size = Math.ceil(count / Math.ceil(count / (count <= 9 ? 3 : 5)))
   const batches = Array.from({ length: Math.ceil(count / size) }, async (_, i) => {
     const offset = i * size
     const lines = input.lines.slice(offset, offset + size)

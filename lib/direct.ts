@@ -2,15 +2,15 @@ import { repair } from "./repair"
 import { numberedSources } from "./experiment"
 import { planLesson, prepareExample } from "./lesson"
 import { finishTracks } from "./continuity"
-import { mapRepository, leads, type EvidenceMap } from "./trace"
+import { type EvidenceMap } from "./trace"
 import { editChapter } from "./editor"
 import { audit } from "./audit"
-import { reconcile } from "./evidence"
+import { researchFilm } from "./research"
 import { cleanEvidence, checkText } from "./policy"
 import { approveChapter } from "./moderation"
 import { z } from "zod"
 import { shot, snapshot, type Log, type Snapshot, type Shot } from "./contracts"
-import { assign, investigate, planFilm, write, design } from "./crew"
+import { write, design } from "./crew"
 export function validateShots(shots: Shot[], data: Snapshot, allowed?: Set<number>) {
   for (const s of shots) {
     if (allowed && !allowed.has(s.file)) throw Error("Unassigned source")
@@ -18,27 +18,7 @@ export function validateShots(shots: Shot[], data: Snapshot, allowed?: Set<numbe
   }
   return shots
 }
-export function partition(data: Snapshot) {
-  const files = data.files.map((f, file) => ({ ...f, file }))
-  const count = Math.min(
-    6,
-    Math.max(1, Math.ceil(files.length / 100), Math.ceil(files.reduce((n, f) => n + f.text.length, 0) / 1400000)),
-  )
-  const groups = Array.from({ length: count }, () => ({ size: 0, files: [] as typeof files }))
-  const target = files.reduce((n, f) => n + f.text.length, 0) / count
-  let i = 0
-  for (const f of files) {
-    if (i < count - 1 && groups[i].size >= target) i++
-    groups[i].files.push(f)
-    groups[i].size += f.text.length
-  }
-  return [
-    { role: "Git historian", files: [] as typeof files, history: data.history },
-    ...groups
-      .filter((g) => g.files.length)
-      .map((g, n) => ({ role: "Source agent " + (n + 1), files: g.files, history: "" })),
-  ]
-}
+export { partition } from "./research"
 export type ApprovedChapter = (revision: string, shots: Array<Shot & { path: string }>) => Promise<void>
 export async function direct(
   input: Snapshot,
@@ -53,58 +33,16 @@ export async function direct(
     .strictObject({ data: snapshot, message: z.string().min(1).max(4000) })
     .parse({ data: cleanEvidence(input), message: query })
   checkText(message)
-  const map =
-    mapped ??
-    (data.files.reduce((sum, f) => sum + f.text.length, 0) > 450000
-      ? await mapRepository(data, message, log, parent)
-      : undefined)
-  const tasks = partition(data)
-  const stop = new AbortController()
-  const signal = AbortSignal.any([parent, stop.signal])
-  log("Orchestrator", "Assigning investigations across " + tasks.length + " workers")
-  const workers = tasks.map((t, id) => ({ id, role: t.role, paths: t.files.map((f) => f.path) }))
-  const dispatch = await assign({ repository, message, workers }, signal)
-  const { goal, assignments } = dispatch
-  const sharedExample = map && leads(map).files.length ? map.result.answer : undefined
-  const example = sharedExample ?? dispatch.example
-  if (assignments.length !== tasks.length || !workers.every((w) => assignments.some((a) => a.id === w.id)))
-    throw Error("Incomplete crew assignment")
-  log("Orchestrator", "Assigned " + tasks.length + " scoped investigations", "done")
-  const reports = await Promise.all(
-    tasks.map(async (t, id) => {
-      const { instruction, scope, evidence, challenge } = assignments.find((a) => a.id === id)!
-      log(t.role, t.files.length ? "Reading " + t.files.length + " source files" : "Checking recent commits")
-      const report = await investigate(
-        { ...t, repository, instruction, scope, evidence, challenge, message, example, goal },
-        signal,
-      )
-      const ids = new Set(t.files.map((f) => f.file))
-      if (report.files.some((n) => !ids.has(n))) throw Error("Unknown research file")
-      log(t.role, report.facts.length + " findings · " + report.gaps.length + " gaps", "done")
-      return { ...report, id }
-    }),
-  ).catch((e) => {
-    stop.abort()
-    throw e
-  })
-  log("Director", "Reconciling evidence and planning chapters")
-  if (map) reports.push({ ...leads(map), id: tasks.length })
-  const cited = new Set(reports.flatMap((report) => report.files))
-  const plan = await reconcile(data, cited, (originals) => {
-    log("Director", "Cross-checking handoffs against " + originals.length + " source files")
-    return planFilm({ repository, message, dispatch, sharedExample, reports, originals }, signal)
-  })
-  const added = new Set(plan.chapters.flatMap((c) => c.files).filter((file) => !cited.has(file)))
-  if (added.size) log("Director", added.size + " extra files discovered in original source", "done")
+  const signal = parent
+  const { plan, goal, example, research, lesson } = await researchFilm(data, message, repository, log, parent, mapped)
   const total = plan.chapters.length
   const route = plan.chapters.map(({ title, arrival, departure }) => ({ title, arrival, departure }))
   const duration = Number.isInteger(plan.minutes) ? plan.minutes + " min" : Math.round(plan.minutes * 60) + " sec"
   log("Director", total + (total === 1 ? " chapter" : " chapters") + " · target " + duration, "done")
   // Very short answers skip the extra model calls.
   const teach = plan.minutes >= 0.5
-  const teaching = teach
-    ? await planLesson({ story: plan.story, route, goal, example, message }, log, signal)
-    : undefined
+  const teaching =
+    lesson ?? (teach ? await planLesson({ story: plan.story, route, goal, example, message }, log, signal) : undefined)
   const result: Shot[] = []
   for (const [index, chapter] of plan.chapters.entries()) {
     const role = "Writer " + (index + 1)
@@ -119,6 +57,7 @@ export async function direct(
           )
         : undefined
     const brief = {
+      research,
       teaching,
       experiment,
       story: plan.story,

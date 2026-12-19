@@ -2,7 +2,6 @@ import { cutLighting } from "./stage/palette"
 import { createCanvas } from "@napi-rs/canvas"
 import { writeFile } from "node:fs/promises"
 import { spawn } from "node:child_process"
-import { pipeline } from "node:stream/promises"
 import { cutsFor } from "./cinema"
 import { positions } from "./documentary"
 import type { Shot, Snapshot } from "./contracts"
@@ -101,9 +100,10 @@ export function encoder(cwd: string, data: Snapshot, shots: Shot[], signal: Abor
     })
     const done = new Promise<void>((ok, fail) => {
       child.once("error", fail)
+      child.stdin.on("error", fail)
       child.once("close", (code) => (code === 0 ? ok() : fail(Error("Video encoder stopped"))))
     })
-    async function* pixels() {
+    async function pixels() {
       let stage = 0
       for (let i = 0; i < frames; i++) {
         signal.throwIfAborted()
@@ -111,7 +111,6 @@ export function encoder(cwd: string, data: Snapshot, shots: Shot[], signal: Abor
         while (stage + 1 < times.length && times[stage + 1] <= t) stage++
         const start = stage ? times[stage] : 0
         const span = (times[stage + 1] ?? length) - start
-        // canvas.data() aliases the backing store. Copy before drawing the next frame.
         const pic = draw(stage, (t - start) / Math.max(0.001, span))
         if (index && light[index][0] !== light[index - 1].at(-1) && i < 8) {
           const ctx = pic.getContext("2d")
@@ -121,11 +120,16 @@ export function encoder(cwd: string, data: Snapshot, shots: Shot[], signal: Abor
           ctx.restore()
         }
         if (i === frames - 1 && light[index].at(-1) !== light[index + 1]?.[0]) previous.drawImage(pic, 0, 0)
-        yield Buffer.from(pic.data())
+        // The canvas owns this 8 MB RGBA buffer. Wait for the pipe to finish
+        // using it before drawing again, avoiding a 15 GB copy per minute.
+        await new Promise<void>((resolve, reject) => {
+          child.stdin.write(pic.data(), (error) => (error ? reject(error) : resolve()))
+        })
       }
+      child.stdin.end()
     }
     try {
-      await Promise.all([pipeline(pixels(), child.stdin, { signal }), done])
+      await Promise.all([pixels(), done])
     } finally {
       if (child.exitCode === null && !child.killed) child.kill("SIGKILL")
     }

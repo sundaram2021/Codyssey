@@ -66,5 +66,5 @@ export function observe<T>(emit: (a: Activity) => void, work: () => Promise<T>) 
 // Reserve room for reports, system instructions, 32K output and repairs.
 export function sourceBudget(sampleBytes = current.getStore()?.sampleBytes, tokens = current.getStore()?.stats.mapTokens) {
   const bytesPerToken = sampleBytes && tokens ? sampleBytes / tokens : 2.75
-  return Math.min(10_000_000, Math.floor((4_000_000 - 350_000) * bytesPerToken))
+  return Math.min(10_037_500, Math.floor((4_000_000 - 350_000) * bytesPerToken))
 }
