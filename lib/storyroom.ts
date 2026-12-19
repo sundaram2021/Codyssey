@@ -50,8 +50,9 @@ boring phrase in lostAt, or say clear. Give a precise spoken repair. Rate each f
 Clarity requires examples before jargon and an understandable mechanism. Continuity follows one object
 from previous into the next consequence, resolving the setup in a finale. Delivery rewards varied
 sentence lengths and well placed breath. Originality penalizes repeated setup, file tours, stock phrases
-and forced drama. Lower clarity when a listener must see code or remember several identifiers. Give
-at most 6 for clarity if the opening stacks unfamiliar words before the puzzle. Give at most 6 for
+and forced drama. Lower clarity when a listener must see code or remember several identifiers. If a new outcome depends on an event whose cause the listener never hears, cap clarity at 5.
+If the ending repeats a rule instead of testing a different outcome, cap originality at 5.
+Give at most 6 for clarity if the opening stacks unfamiliar words before the puzzle. Give at most 6 for
 originality if the last three passages paraphrase the same answer. Supply one concrete replacement
 sentence, using the same actors, for the earliest lapse. Limit each field to 400 characters.`,
 )

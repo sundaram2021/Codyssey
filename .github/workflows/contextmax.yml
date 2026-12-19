@@ -1,7 +1,14 @@
 name: Kubernetes context study
 on:
+  push:
+    branches: [studio/contextmax]
+    paths: [".github/workflows/contextmax.yml"]
   workflow_dispatch:
     inputs:
+      film_only:
+        description: Generate a fresh walkthrough without running the comparison
+        type: boolean
+        default: false
       retrieval_only:
         type: boolean
         default: false
@@ -10,6 +17,7 @@ permissions:
 jobs:
   study:
     env:
+      FILM_ONLY: ${{ (github.event_name == 'push' || inputs.film_only) && '1' || '0' }}
       RETRIEVAL_ONLY: ${{ inputs.retrieval_only && '1' || '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -22,6 +30,7 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - name: Compare three evidence strategies in parallel
+        if: env.FILM_ONLY != '1'
         run: bun tests/contextmax.ts study
         env:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
@@ -46,9 +55,15 @@ jobs:
           python scripts/voice_setup.py
       - name: Direct and render the walkthrough
         if: env.RETRIEVAL_ONLY != '1'
-        run: bun tests/contextmax.ts film
+        run: |
+          if [ "$FILM_ONLY" = 1 ]; then
+            bun tests/contextmax.ts walkthrough
+          else
+            bun tests/contextmax.ts film
+          fi
         env:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+          DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
       - uses: actions/upload-artifact@v4
         if: always() && env.RETRIEVAL_ONLY != '1'
         with:

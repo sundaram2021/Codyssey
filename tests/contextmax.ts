@@ -16,7 +16,7 @@ const log: Log = (role, detail, state) => console.log(role, state ?? "started", 
 mkdirSync("study", { recursive: true })
 mkdirSync(".films", { recursive: true })
 try {
-  if (process.argv[2] === "study") {
+  if (process.argv[2] === "study" || process.argv[2] === "walkthrough") {
     const roots = [
       "pkg/controller",
       "pkg/apis/apps",
@@ -40,18 +40,21 @@ try {
         2,
       ),
     )
-    const map = await compare(data, signal)
+    const map = process.argv[2] === "study" ? await compare(data, signal) : undefined
     if (map)
       writeFileSync(".films/map.json", JSON.stringify({ result: map.result, ids: map.sources.map((s) => s.file) }))
-  } else {
+  }
+  if (process.argv[2] !== "study") {
     const data = snapshot.parse(JSON.parse(readFileSync(".films/snapshot.json", "utf8")))
     const request =
-      question +
-      " Make one five-minute chapter of 14 or 15 short passages. Hook us with the thirteenth Pod. Ask for a prediction before jargon. Trace a specific ordering with an old and a new ReplicaSet and a Pod still terminating. Show the arithmetic visually. Distinguish hypothetical observations from source and do not claim a live cluster test. Use brief, conversational English. Use a handful of decisive implementation files. Close by returning to the thirteenth Pod."
+      "Why can a Deployment with 10 replicas and maxSurge 2 show 13 Pods during a normal rolling update? Walk me through the Kubernetes code in five minutes. What if the timing changes?"
     await approveRequest(request, signal)
-    const raw = await Bun.file(".films/map.json")
-      .json()
-      .catch(() => null)
+    const raw =
+      process.argv[2] === "walkthrough"
+        ? undefined
+        : await Bun.file(".films/map.json")
+            .json()
+            .catch(() => null)
     const map = raw
       ? { result: trace.parse(raw.result), sources: evidence(data, new Set()).filter((s) => raw.ids.includes(s.file)) }
       : undefined

@@ -1,7 +1,8 @@
+import { numberedSources, rehearse } from "./experiment"
+import { finishTracks } from "./continuity"
 import { mapRepository, leads, type EvidenceMap } from "./trace"
 import { editChapter } from "./editor"
 import { strategize } from "./storyroom"
-import { closeup } from "./edit"
 import { audit } from "./audit"
 import { reconcile } from "./evidence"
 import { cleanEvidence, checkText } from "./policy"
@@ -62,7 +63,9 @@ export async function direct(
   log("Orchestrator", "Assigning investigations across " + tasks.length + " workers")
   const workers = tasks.map((t, id) => ({ id, role: t.role, paths: t.files.map((f) => f.path) }))
   const dispatch = await assign({ repository, message, workers }, signal)
-  const { example, goal, assignments } = dispatch
+  const { goal, assignments } = dispatch
+  const sharedExample = map && leads(map).files.length ? map.result.answer : undefined
+  const example = sharedExample ?? dispatch.example
   if (assignments.length !== tasks.length || !workers.every((w) => assignments.some((a) => a.id === w.id)))
     throw Error("Incomplete crew assignment")
   log("Orchestrator", "Assigned " + tasks.length + " scoped investigations", "done")
@@ -88,7 +91,7 @@ export async function direct(
   const cited = new Set(reports.flatMap((report) => report.files))
   const plan = await reconcile(data, cited, (originals) => {
     log("Director", "Cross-checking handoffs against " + originals.length + " source files")
-    return planFilm({ repository, message, dispatch, reports, originals }, signal)
+    return planFilm({ repository, message, dispatch, sharedExample, reports, originals }, signal)
   })
   const added = new Set(plan.chapters.flatMap((c) => c.files).filter((file) => !cited.has(file)))
   if (added.size) log("Director", added.size + " extra files discovered in original source", "done")
@@ -104,20 +107,24 @@ export async function direct(
   for (const [index, chapter] of plan.chapters.entries()) {
     const role = "Writer " + (index + 1)
     const ids = new Set(chapter.files)
-    const sources = Array.from(ids, (file) => {
-      const f = data.files[file]
-      if (!f) throw Error("Invalid film source")
-      return {
-        file,
-        path: f.path,
-        text: f.text
-          .split("\n")
-          .map((s, n) => (s.trim() ? n + 1 + " " + s : ""))
-          .join("\n"),
-      }
-    })
+    const sources = numberedSources(data, ids)
+    const experiment =
+      chapter.seconds >= 110
+        ? await rehearse(
+            {
+              question: message,
+              hypothesis: example,
+              story: plan.story,
+              focus: chapter.focus,
+              sources,
+            },
+            signal,
+          )
+        : undefined
+    if (experiment) log("Rehearsal", experiment.events.length + " transitions pinned to source", "done")
     const brief = {
       teaching,
+      experiment,
       story: plan.story,
       route,
       covered: result.map((s) => s.title),
@@ -130,7 +137,7 @@ export async function direct(
       total,
       history: data.history,
       previous: result.at(-1)?.narration ?? "",
-      words: Math.max(1, Math.round(chapter.seconds * (teach ? 2.38 : 2))),
+      words: Math.max(1, Math.round(chapter.seconds * (teach ? 2.4 : 2))),
       sources,
     }
     log(role, "Writing chapter " + (index + 1))
@@ -147,6 +154,7 @@ export async function direct(
         {
           story: plan.story,
           act: chapter.title,
+          experiment,
           lines: final.shots,
           corrections,
           anchors: final.shots.map((s) => ({
@@ -159,14 +167,7 @@ export async function direct(
         },
         signal,
       )
-      if (!tracks.flat().some((c) => c.view === "source" || c.view === "terminal")) {
-        // Keep the strongest available anchor on screen at least once per act.
-        const i = final.shots.findIndex((s) => !data.files[s.file].path.endsWith(".md"))
-        const j = Math.max(0, i)
-        const chosen = final.shots[j]
-        const source = data.files[chosen.file]
-        tracks[j][0] = closeup(chosen, { path: source.path, code: source.text.split("\n")[chosen.line - 1] })
-      }
+      finishTracks(final.shots, tracks, data, experiment)
       const ready = final.shots.map(({ direction, ...s }, i) =>
         shot.parse({
           ...s,

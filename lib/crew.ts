@@ -1,3 +1,4 @@
+import { experiment, listeningChecks } from "./experiment"
 import { section } from "./insights"
 import { teaching, feedback } from "./storyroom"
 import { editTracks, closeup } from "./edit"
@@ -44,6 +45,7 @@ export const plan = z
 export const script = screenplay
 const brief = z.strictObject({
   teaching: teaching.optional(),
+  experiment: experiment.optional(),
   story,
   route: z.array(chapter.pick({ title: true, arrival: true, departure: true })).max(24),
   covered: z.array(text).max(384),
@@ -87,6 +89,7 @@ const treatment = z.strictObject({
   repository,
   message,
   dispatch,
+  sharedExample: text.optional(),
   reports: z.array(report.extend({ id })).max(8),
   originals: z.array(file).max(12000),
 })
@@ -104,6 +107,7 @@ export function chapterScript(input: z.infer<typeof brief>) {
   return script.superRefine(({ shots }, ctx) => {
     if (shots.some((s) => /^(scene|slide|chapter|step)\s*\d|^\d+\s*\/\s*\d+/i.test(s.title)))
       ctx.addIssue({ code: "custom", path: ["shots"], message: "Remove presentation counters" })
+    if (input.experiment) listeningChecks(shots, input.words, input.position === 1, ctx)
     const count = shots.reduce((n, s) => n + s.narration.split(/\s+/).length, 0)
     if (Math.abs(count - input.words) > Math.max(15, input.words * (input.teaching ? 0.14 : 0.28)))
       ctx.addIssue({ code: "custom", path: ["shots"], message: "Adjust total spoken words to " + input.words })
@@ -128,6 +132,7 @@ export function review(input: z.infer<typeof revision>, signal: AbortSignal) {
 }
 
 const designInput = z.strictObject({
+  experiment: experiment.optional(),
   story,
   act: text,
   lines: z.array(passage).min(1).max(16),

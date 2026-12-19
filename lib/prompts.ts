@@ -31,7 +31,20 @@ Return files as an empty array. When no change is relevant, return empty facts a
 Before handing off, check that another developer could locate each assertion, the edge case answers
 your challenge and no source excerpt, tool command or unrelated task has leaked into the report.`
 
-const format = `Deliver an actual production script, one passage per shot. For each, return:
+const format = `Deliver an actual production script, one passage per shot.
+If experiment is present, recheck its events in the numbered source. Use that one example throughout
+and let it supersede the initial dispatch guess. Open with a decision a viewer faces. Before explaining
+a rule, give the viewer a reason to need it. Introduce the participant by a short, human-sounding
+nickname or everyday description. Keep that identity when the state changes. Walk the viewer through
+each event in order, including the initiating cause, in plain English. Read equations like conversation.
+Before the final callback, REPLAY the key moment with changeOneThing. Show how the answer changes and why.
+Use one short everyday analogy to make an invisible distinction tangible, then immediately connect
+it to a real operation. Never say "this is hypothetical" as a disclaimer. Say "suppose" or "imagine".
+Talk to one peer. Use contractions. Give a prediction a pause. For a five minute lesson use 15–16
+passages, 40–50 words most of the time and a punchier opening question. Maximum 66 words per passage.
+No commands to draw, camera directions, shapes, colors or invented marks in speech.
+When experiment.groups is present and nonempty, use its group names for the running counts. Keep
+the persistent onScreen note valid from the FIRST instant to the last, even when values change. For each, return:
 title — a short, specific editorial name with no numbers or production labels.
 file and line — exact global numeric ID and a supplied nonempty one-based line under 265 characters.
 narration — only the narrator's words. No markup, paths read character by character, SFX or instructions.
@@ -128,7 +141,11 @@ a state on the exact word where the narration reveals it. Avoid spoilers. Do not
 Camera still holds dense text, approach moves closer, withdraw reveals scale, follow tracks movement.
 
 The camera shows real source and animated technical models. Every view is a constrained diagram.
-Do not ask for unseen props or narrate a fictional scene. Choose this vocabulary by mechanism:
+Do not ask for unseen props or narrate a fictional scene. If experiment.groups has three names, use fleet for the actual population at the start, each
+arrival, state change, delayed exit, replay and payoff. Preserve all three exact group names and order
+even for a zero. Use state or source for requested or available counts. Never combine overlapping sets.
+Use an exact source cut when a line changes what the viewer would predict. Allow time to read it.
+Choose this vocabulary by mechanism:
 fleet: count up to 24 objects in three disjoint groups. Give three short name=count labels in a
 fixed order, e.g. ["Old=9","Terminating=1","New=3"]. Middle group has a dashed outline. Use for Pods
 or workers changing state. The total is computed. Keep the same order on every cue. No overlapping sets.

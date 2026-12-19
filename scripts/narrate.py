@@ -17,7 +17,7 @@ if model.is_dir():
     options.intra_op_num_threads = 3
     session = ort.InferenceSession(str(model / "timed.onnx"), options, providers=["CPUExecutionProvider"])
     voice = Kokoro.from_session(session, str(model / "voices-v1.0.bin"))
-    name = os.getenv("KOKORO_VOICE", "am_michael")
+    name = os.getenv("KOKORO_VOICE", "af_heart")
 
     def speak(text, speed):
         audio, rate, phones = voice.create_timed(
@@ -57,6 +57,9 @@ PRONOUNCE = {
     "API": "A P I", "APIs": "A P I's", "HTTP": "H T T P", "HTTPS": "H T T P S",
     "LRU": "L R U", "RPC": "R P C", "CLI": "C L I", "URL": "U R L",
     "JSON": "Jason", "UTF-8": "U T F eight",
+    "ReplicaSet": "replica set", "ReplicaSets": "replica sets", "maxSurge": "max surge",
+    "maxUnavailable": "max unavailable", "deletionTimestamp": "deletion timestamp",
+    "terminatingReplicas": "terminating replicas", "kubectl": "kube control",
     "WaitGroup": "wait group", "mutex": "mew tex", "TTL": "T T L",
 }
 TOKEN = re.compile(r"(?<![\w-])(" + "|".join(map(re.escape, PRONOUNCE)) + r")(?![\w-])")
