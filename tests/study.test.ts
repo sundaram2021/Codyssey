@@ -32,3 +32,10 @@ test("measured per-request sizes support the study labels and exclude the overru
   expect(shared.supplied).toBe(581)
   expect([retrieval, shared, partitions].map((r) => r.matches.length)).toEqual([3, 6, 7])
 })
+
+test("the Docker build context includes all three reports used in the studio", async () => {
+  const patterns = (await Bun.file(".dockerignore").text()).trim().split(/\r?\n/)
+  for (const data of [shared, partitions, retrieval]) {
+    expect(patterns).toContain("!studies/kubernetes/" + data.name + ".json")
+  }
+})
