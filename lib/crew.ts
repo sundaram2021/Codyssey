@@ -9,7 +9,7 @@ import * as prompt from "./prompts"
 const text = z.string().trim().min(1).max(1500)
 const id = z.int().nonnegative()
 const message = z.string().min(1).max(4000)
-const worker = z.strictObject({ id, role: text, paths: z.array(z.string()).max(2000) })
+const worker = z.strictObject({ id, role: text, paths: z.array(z.string()).max(12000) })
 const assignment = { instruction: text, scope: text, evidence: text, challenge: text }
 const mission = z.strictObject({ id, ...assignment })
 const repository = z.string().min(1).max(144)
@@ -84,13 +84,13 @@ const treatment = z.strictObject({
   repository,
   message,
   dispatch,
-  reports: z.array(report.extend({ id })).max(7),
-  originals: z.array(file).max(2000),
+  reports: z.array(report.extend({ id })).max(8),
+  originals: z.array(file).max(12000),
 })
 export function planFilm(input: z.infer<typeof treatment>, signal: AbortSignal) {
-  const ids = new Set(input.reports.flatMap((r) => r.files))
+  const ids = new Set([...input.reports.flatMap((r) => r.files), ...input.originals.map((f) => f.file)])
   const scoped = plan.refine((p) => p.chapters.every((c) => c.files.every((id) => ids.has(id))), {
-    message: "Every chapter must use only file IDs listed by investigators.",
+    message: "Every chapter must use only supplied original or reported file IDs.",
   })
   return agent(treatment, scoped, prompt.directorPrompt)(input, signal)
 }

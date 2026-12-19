@@ -24,11 +24,12 @@ export type Log = (tool: string, detail: string, state?: Activity["state"]) => v
 export const snapshot = z.strictObject({
   sha: z.string().regex(/^[a-f0-9]{40}$/),
   total: z.int().nonnegative(),
+  eligible: z.int().nonnegative().optional(),
   history: z.string().max(30000),
   files: z
-    .array(z.strictObject({ path: z.string().min(1).max(4096), text: z.string().min(1).max(80000) }))
+    .array(z.strictObject({ path: z.string().min(1).max(4096), text: z.string().min(1).max(1000000) }))
     .min(1)
-    .max(2000),
+    .max(12000),
 })
 export type Snapshot = z.infer<typeof snapshot>
 export const diagram = z.strictObject({

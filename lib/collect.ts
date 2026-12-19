@@ -10,7 +10,7 @@ const input = z.strictObject({
   prefixes: z.array(z.string().regex(/^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,150}$/)).max(12),
 })
 const options = z.strictObject({ ephemeral: z.literal(true), autoStopInterval: z.literal(10) })
-const command = z.strictObject({ cmd: z.string().min(1), timeout: z.literal(240) })
+const command = z.strictObject({ cmd: z.string().min(1), timeout: z.literal(480) })
 const file = z.literal("/tmp/catalog.json")
 export async function collect(
   name: string,
@@ -41,7 +41,7 @@ export async function collect(
       scan +
       "\nPY"
     signal.throwIfAborted()
-    const args = command.parse({ cmd, timeout: 240 })
+    const args = command.parse({ cmd, timeout: 480 })
     const result = z
       .object({ exitCode: z.int() })
       .parse(await box.process.executeCommand(args.cmd, undefined, undefined, args.timeout))

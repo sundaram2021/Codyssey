@@ -47,41 +47,26 @@ try:
         if b"\0" in raw: continue
         body=raw.decode("utf8","replace")
         if not body.strip(): continue
-        # Store whole lines. Padding keeps Git line numbers stable after cropping.
+        # Keep complete files, including late definitions. Never concatenate
+        # fragments under one path or shift Git line numbers.
         anchor=focus and focus.get("start")
         if anchor and (focus.get("end") or anchor)>body.count("\n")+int(not body.endswith("\n")): continue
         hits=score(body)
-        if len(body)>38000:
-            offsets=[0]+[m.end() for m in re.finditer("\n",body)]
-            best=max(range(0,len(body),14000),key=lambda i:score(body[i:i+16000]))
-            import bisect
-            start=max(0,bisect.bisect_right(offsets,max(0,best-9500))-1)
-            if anchor:
-                end=focus.get("end",anchor)
-                start=anchor-1
-                stop=offsets[end] if end<len(offsets) else len(body)
-                if stop-offsets[start]>38000: continue
-                margin=min(9500,38000-(stop-offsets[start]))
-                start=bisect.bisect_left(offsets,max(0,offsets[start]-margin))
-            if start>38000: continue
-            part=body[offsets[start]:offsets[start]+38000]
-            if offsets[start]+len(part)<len(body) and not part.endswith("\n"): part=part.rpartition("\n")[0]
-            body="\n"*start+part
-            if not part.strip(): continue
         item=(hits*5-neg,-order,path,body)
-        if len(candidates)<2000: heapq.heappush(candidates,item)
+        if len(candidates)<12000: heapq.heappush(candidates,item)
         elif item>candidates[0]: heapq.heapreplace(candidates,item)
 finally:
     proc.stdin.close()
     proc.wait()
 out=[]
-remaining=8000000
+remaining=9200000
 for _,_,path,body in sorted(candidates,reverse=True):
-    if len(body)>remaining: continue
+    size=len(body.encode("utf8"))
+    if size>remaining: continue
     out.append(dict(path=path,text=body))
-    remaining-=len(body)
+    remaining-=size
 with open("/tmp/catalog.json","w") as f:
-    json.dump(dict(sha=git("rev-parse","HEAD").strip(),total=len(rows),files=out,
+    json.dump(dict(sha=git("rev-parse","HEAD").strip(),total=len(rows),eligible=len(blobs),files=out,
         history=git("log","-40","--format=%h %s","--stat")[:30000]),f)
 `
 const common = new Set(

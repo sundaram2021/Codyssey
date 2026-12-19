@@ -1,3 +1,4 @@
+import { mapRepository, leads, type EvidenceMap } from "./trace"
 import { editChapter } from "./editor"
 import { strategize } from "./storyroom"
 import { closeup } from "./edit"
@@ -44,11 +45,17 @@ export async function direct(
   parent: AbortSignal,
   repository = "this repository",
   onApproved?: ApprovedChapter,
+  mapped?: EvidenceMap,
 ) {
   const { data, message } = z
     .strictObject({ data: snapshot, message: z.string().min(1).max(4000) })
     .parse({ data: cleanEvidence(input), message: query })
   checkText(message)
+  const map =
+    mapped ??
+    (data.files.reduce((sum, f) => sum + f.text.length, 0) > 450000
+      ? await mapRepository(data, message, log, parent)
+      : undefined)
   const tasks = partition(data)
   const stop = new AbortController()
   const signal = AbortSignal.any([parent, stop.signal])
@@ -77,12 +84,14 @@ export async function direct(
     throw e
   })
   log("Director", "Reconciling evidence and planning chapters")
+  if (map) reports.push({ ...leads(map), id: tasks.length })
   const cited = new Set(reports.flatMap((report) => report.files))
   const plan = await reconcile(data, cited, (originals) => {
     log("Director", "Cross-checking handoffs against " + originals.length + " source files")
     return planFilm({ repository, message, dispatch, reports, originals }, signal)
   })
-  if (plan.chapters.some((c) => c.files.some((file) => !cited.has(file)))) throw Error("Unreported film source")
+  const added = new Set(plan.chapters.flatMap((c) => c.files).filter((file) => !cited.has(file)))
+  if (added.size) log("Director", added.size + " extra files discovered in original source", "done")
   const total = plan.chapters.length
   const route = plan.chapters.map(({ title, arrival, departure }) => ({ title, arrival, departure }))
   log("Director", total + " chapters · target " + plan.minutes + " min", "done")

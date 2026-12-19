@@ -1,0 +1,53 @@
+name: Kubernetes context study
+on:
+  workflow_dispatch:
+  push:
+    branches: [studio/contextmax]
+    paths: ['.github/workflows/contextmax.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Compare three evidence strategies in parallel
+        run: bun tests/contextmax.ts study
+        env:
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+          DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Kubernetes-study
+          path: study/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install narrator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install kokoro-onnx==0.6.1 onnx==1.24.0
+          python scripts/voice_setup.py
+      - name: Direct and render the walkthrough
+        run: bun tests/contextmax.ts film
+        env:
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Kubernetes-film
+          path: |
+            Kubernetes.*
+            study/
+          retention-days: 7

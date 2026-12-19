@@ -1,3 +1,4 @@
+import { meter } from "./usage"
 import { checkOutput, PolicyError } from "./policy"
 import { z } from "zod"
 import { setTimeout as delay } from "node:timers/promises"
@@ -19,6 +20,7 @@ const wire = z.strictObject({
   max_tokens: z.literal(32000),
 })
 const response = z.object({
+  usage: z.unknown().optional(),
   choices: z
     .array(
       z.object({
@@ -57,6 +59,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
       const body = wire.parse({ messages, model: "subq-savant-1.4", reasoning_effort: "low", max_tokens: 32000 })
       const result = await capacity.ai
         .run(signal, async () => {
+          const started = performance.now()
           const res = await fetch("https://api.subq.ai/v1/chat/completions", {
             method: "POST",
             headers: { Authorization: "Bearer " + process.env.SUBQ_API_KEY, "Content-Type": "application/json" },
@@ -82,6 +85,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
             )
             throw decoded.error
           }
+          meter(decoded.data.usage, started, attempt + 1)
           return decoded.data.choices[0].message.content
         })
         .catch((e) => {
