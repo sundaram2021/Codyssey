@@ -1,3 +1,4 @@
+import { hosted, lookup } from "../../../lib/hosting"
 import Link from "next/link"
 import { stat } from "node:fs/promises"
 import { resolve } from "node:path"
@@ -15,9 +16,11 @@ export default async function Player({ params, searchParams }: Props) {
   const time = z.coerce.number().min(0).max(5400).catch(0).parse(t)
   const exists =
     z.uuid().safeParse(id).success &&
-    (await stat(resolve(".films", id + ".mp4"))
-      .then((s) => s.isFile())
-      .catch(() => false))
+    (hosted()
+      ? !!(await lookup(id))
+      : await stat(resolve(".films", id + ".mp4"))
+          .then((s) => s.isFile())
+          .catch(() => false))
   return (
     <div className="mx-auto w-[92%] max-w-5xl">
       <header className="flex items-center justify-between border-b border-black/10 py-4">

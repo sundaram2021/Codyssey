@@ -36,6 +36,7 @@ export async function produce(
   signal: AbortSignal,
   emit: (a: Activity) => void,
   onApproved?: ApprovedChapter,
+  reader = collect,
 ) {
   return observe(emit, async () => {
     const { repo, message, focus } = scope(raw)
@@ -51,14 +52,14 @@ export async function produce(
       await approveRequest(message, signal)
       log("Scope", "Public code walkthrough", "done")
     }
-    if (!process.env.SUBQ_API_KEY || !process.env.DAYTONA_API_KEY)
+    if (!process.env.SUBQ_API_KEY || (reader === collect && !process.env.DAYTONA_API_KEY))
       return log("Setup", "Add SUBQ_API_KEY and DAYTONA_API_KEY to the Next.js server environment.", "error")
     await access(voiceModel()).catch(() => {
       throw Error("Missing voice")
     })
     await expire(storage)
-    const data = await collect(repo, log, focus ? [] : targets(message), signal, message, focus)
-    recordSources(data,repo)
+    const data = await reader(repo, log, focus ? [] : targets(message), signal, message, focus)
+    recordSources(data, repo)
     const shots = await direct(data, message, log, signal, repo, onApproved)
     const id = await render(data, shots, log, signal, repo, requestedLength(message))
     emit({ tool: "Codyssey", detail: repo, state: "ready", url: "/api/film/" + id })

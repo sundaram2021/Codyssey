@@ -27,7 +27,9 @@ The retrieval answer recognized a terminating object but left out the creation t
 
 The first shared request used **3,218,269 prompt tokens**. A format repair brought the largest single input to **3,219,511**. The larger total includes both attempts. The durations include queueing and retries during research. They exclude collection, script production and rendering. Tokens are provider-reported usage. No dollar charges were available.
 
-## Two five-minute films
+## Five-minute films
+
+**[Automated rollout](https://codyssey-beige.vercel.app/examples?film=Rollout)** follows the old target from ten to nine, then the new target from two to three. This example allows one unavailable Pod. The [generation run](https://github.com/sundaram2021/Codyssey/actions/runs/50454578513) ran independently of the edited screenplay. It generated 15 passages. The updated renderer used the [unchanged production log](automated.jsonl) and the [pinned sources](source-hashes.json) to produce the published video. Its automatic check removed an unobserved command result and an unsupported claim about how often the availability gate closes. [Reproduce the film](../../docs/testing.md#rebuild-an-approved-kubernetes-run) or [read the timed source index](../../public/media/rollout.json).
 
 **[Edited example](edited.json)** follows the rollout-driven sequence above. Its numbered Pods and timing experiment come from an authored script. The new fleet diagram shows the nine old, three new and one terminating Pod at 3:31.
 

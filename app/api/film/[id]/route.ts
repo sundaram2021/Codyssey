@@ -4,6 +4,9 @@ import { createReadStream } from "node:fs"
 import { Readable } from "node:stream"
 import { storage } from "../../../../lib/render"
 
+import { hosted, lookup } from "../../../../lib/hosting"
+import { remoteBody, wake } from "../../../../lib/playback"
+export const maxDuration = 300
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!z.uuid().safeParse(id).success) return new Response(null, { status: 404 })
@@ -12,8 +15,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     index = format === "index",
     vtt = format === "vtt",
     poster = format === "poster"
-  const file = storage + "/" + id + (script ? ".txt" : index ? ".json" : vtt ? ".vtt" : poster ? ".jpg" : ".mp4")
-  const info = await stat(file).catch(() => null)
+  const box = hosted() ? await lookup(id) : undefined
+  if (hosted() && !box) return new Response(null, { status: 404 })
+  if (box) await wake(box)
+  const file =
+    (box ? "/tmp/codyssey/.films" : storage) +
+    "/" +
+    id +
+    (script ? ".txt" : index ? ".json" : vtt ? ".vtt" : poster ? ".jpg" : ".mp4")
+  const info = await (box ? box.fs.getFileDetails(file) : stat(file)).catch(() => null)
   if (!info) return new Response(null, { status: 404 })
   const range = req.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/)
   const start = Number(range?.[1] || 0)
@@ -36,6 +46,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     "Cache-Control": "private, no-store",
   })
   if (range) headers.set("Content-Range", "bytes " + start + "-" + end + "/" + info.size)
-  const body = Readable.toWeb(createReadStream(file, { start, end })) as unknown as ReadableStream
+  const body = box
+    ? await remoteBody(box, file, req.signal, start, end)
+    : (Readable.toWeb(createReadStream(file, { start, end })) as unknown as ReadableStream)
   return new Response(body, { headers, status: range ? 206 : 200 })
 }

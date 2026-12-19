@@ -14,10 +14,11 @@ You can paste a GitHub file or folder link, including a line range. Use the defa
 
 ## Watch an example
 
-Open [the example player](http://127.0.0.1:3000/examples) on a running studio, or download the films directly. The player uses pinned public media from GitHub. It needs no model keys.
+Open the [public player](https://codyssey-beige.vercel.app/examples) or download the films directly. The newest film is served with the app. Earlier examples use pinned public media from GitHub. Playback needs no keys.
 
 | Film | Length | Production |
 | --- | --- | --- |
+| [Why 13 Pods appear with a budget of 12](https://codyssey-beige.vercel.app/examples?film=Rollout) | 5:00 | Fully automated, with [timed citations](../public/media/rollout.json) and [replay instructions](testing.md#rebuild-an-approved-kubernetes-run) |
 | [The thirteenth Pod](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.mp4) | 5:00 | Edited Kubernetes teaching example with [timed citations](https://raw.githubusercontent.com/sundaram2021/Codyssey/8b683f4b0e1744ab31ab51e7a7e38843f365993f/examples/Kubernetes.json) and a [reproducible script](../examples/rollout.ts) |
 | [When a departing Pod gets replaced](https://raw.githubusercontent.com/sundaram2021/Codyssey/5fb1fbc3067b595c949ca0da6575fb37f5b8ccbe/examples/Kubernetes-Automated.mp4) | 5:00 | [Automated SubQ and Daytona run](https://github.com/sundaram2021/Codyssey/actions/runs/50442045238) exploring independent deletion at an unchanged target. [Timed citations](../studies/kubernetes/generated.json) |
 | [One key through groupcache](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Groupcache.mp4) | 33:38 | Full 12-chapter SubQ and Daytona run. The public copy is 720p. [Timed source index](https://raw.githubusercontent.com/sundaram2021/Codyssey/d93d13ea03e61357af2a97cefbca863ef0c45440/examples/Groupcache.json) |

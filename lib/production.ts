@@ -5,14 +5,19 @@ import { produce } from "./jobs"
 import { PolicyError } from "./policy"
 
 type Listener = (a: Activity) => void
-export async function run(message: string, signal: AbortSignal, emit: Listener) {
+export async function run(
+  message: string,
+  signal: AbortSignal,
+  emit: Listener,
+  reader?: Parameters<typeof produce>[4],
+) {
   let waiting = false
   try {
     await capacity.jobs.run(
       signal,
       async () => {
         if (waiting) emit({ tool: "Queue", detail: "Job admitted", state: "done" })
-        await produce(message, signal, emit)
+        await produce(message, signal, emit, undefined, reader)
       },
       (n) => {
         waiting = true

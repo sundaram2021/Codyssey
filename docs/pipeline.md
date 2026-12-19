@@ -36,13 +36,15 @@ A score below 85, clarity or continuity below 8, or visual teaching or originali
 
 The designer plans camera cues in batches of up to five passages. [Continuity checks](../lib/continuity.ts) preserve the order of disjoint groups, keep the same item in focus and replace invalid code highlights with the actual cited line. Camera cues use exact words from the narration. The renderer supports source close-ups, queues, rings, timelines and groups of up to 24 objects.
 
+A [source-only check](../lib/claims.ts) flags common claims about numerical command output and how often a branch runs. New experiments send those claims back to the writer. The check is heuristic and can miss unsupported statements.
+
 An [independent checker](../lib/audit.ts) compares the finished narration and cut labels against the numbered source. Each passage requires a literal match. The crew has two correction rounds before an unresolved dispute stops production. A separate safety decision follows. A walkthrough can illustrate a possible execution order. It cannot tell you what happened in a running cluster without runtime evidence.
 
 ## Render and verify
 
 [Kokoro or Piper](../scripts/narrate.py) records the narration. The renderer uses measured speech and phoneme timing where available. When word counts differ, it interpolates within that sentence. Technical pronunciation changes do not alter subtitles.
 
-An explicit duration is a target. The [scheduler](../lib/voice.ts) fits measured speech at 0.89–1.14 times normal speed when possible. Otherwise it keeps a natural pace within the 90-minute cap. A film that cannot fit safely stops before encoding. Long jobs also depend on disk capacity and timeouts.
+An explicit duration is a target. The [scheduler](../lib/voice.ts) fits measured speech at 0.89–1.14 times normal speed when possible. For a shortfall within 4.5% of the target, [sentence timing](../lib/breath.ts) can add up to 180 ms between statements and 280 ms after a question before the tempo adjustment. Each added sample shifts subsequent word and camera timings together. Larger gaps keep a natural pace within the 90-minute cap. A film that cannot fit safely stops before encoding. Long jobs also depend on disk capacity and timeouts.
 
 Before encoding, [the renderer](../lib/pacing.ts) merges adjacent identical pictures without changing speech. Numerical notes wait for the last cue. If a question has no later cue for the answer, the result note stays hidden. Captions split at questions and use measured word timings to balance line length and avoid flashing isolated words.
 

@@ -11,6 +11,7 @@ import numpy as np
 model = pathlib.Path(sys.argv[1])
 if model.is_dir():
     import onnxruntime as ort
+    ort.disable_telemetry_events()
     from kokoro_onnx import Kokoro
 
     options = ort.SessionOptions()

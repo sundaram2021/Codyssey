@@ -1,3 +1,4 @@
+import { spaceSentences } from "./breath"
 import { resolve } from "node:path"
 import { readFile, writeFile } from "node:fs/promises"
 import { existsSync } from "node:fs"
@@ -92,7 +93,8 @@ export async function record(cwd: string, shots: Shot[], signal: AbortSignal, ta
   await writeFile(cwd + "/narration.json", JSON.stringify(shots.map((s) => s.narration)))
   await media({ tool: "voice", cwd, timeout: 7200000, args: [resolve("scripts/narrate.py"), voiceModel()] }, signal)
   const raw = JSON.parse(await readFile(cwd + "/timing.json", "utf8"))
-  return schedule(shots, z.array(take).length(shots.length).parse(raw), target)
+  const measured = z.array(take).length(shots.length).parse(raw)
+  return schedule(shots, await spaceSentences(cwd, shots, measured, target), target)
 }
 
 export function wordClock(narration: string, starts: number[], offset: number) {

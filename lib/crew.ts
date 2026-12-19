@@ -1,3 +1,4 @@
+import { empiricalClaim, sentences } from "./claims"
 import { oneStory, shortTarget } from "./short"
 import { experiment, listeningChecks } from "./experiment"
 import { section } from "./insights"
@@ -120,6 +121,12 @@ export function chapterScript(input: z.infer<typeof brief>) {
     if (Math.abs(count - input.words) > Math.max(15, input.words * (input.teaching ? 0.14 : 0.28)))
       ctx.addIssue({ code: "custom", path: ["shots"], message: "Adjust total spoken words to " + input.words })
     for (const [i, shot] of shots.entries()) {
+      if (input.experiment && sentences(shot.narration).some(m => empiricalClaim(m[0])))
+        ctx.addIssue({
+          code: "custom",
+          path: ["shots", i, "narration"],
+          message: "Only source was inspected. Replace unmeasured frequency or reported tool output with an explicit conditional example. Update the picture to agree.",
+        })
       const source = input.sources.find((f) => f.file === shot.file)
       const line = source?.text.split("\n")[shot.line - 1]?.replace(/^\d+ /, "").trimEnd()
       if (!line?.trim() || line.replaceAll("\t", "  ").length > 264)

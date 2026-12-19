@@ -32,13 +32,13 @@ export function useStudio() {
       try {
         const url = "/api/production/" + id
         if (stopping.current) {
-          const res = await fetch(url, { method: "DELETE", signal: AbortSignal.timeout(15000) })
+          const res = await fetch(url, { method: "DELETE", signal: AbortSignal.timeout(60000) })
           if (!res.ok && res.status !== 404) throw Error()
           if (token !== sequence.current) return
           update([{ state: "error", tool: "Studio", detail: "Stopped." }])
           break
         }
-        const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) })
+        const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(60000) })
         if (token !== sequence.current) return
         if (response.status === 404) {
           update([{ state: "error", tool: "Studio", detail: "This render has expired or the server restarted." }])
@@ -58,7 +58,7 @@ export function useStudio() {
         attempts++
         update([{ state: "started", tool: "Studio", detail: "Connection interrupted. Reconnecting…" }])
       }
-      await new Promise((resolve) => setTimeout(resolve, Math.min(12000, 2000 * (1 + attempts))))
+      await new Promise((resolve) => setTimeout(resolve, Math.min(12000, 4000 * (1 + attempts))))
     }
     if (token !== sequence.current) return
     if (!ready) remember()
@@ -114,8 +114,14 @@ export function useStudio() {
         body: JSON.stringify({ message: input }),
         headers: { "Content-Type": "application/json", Prefer: "respond-async" },
       })
-      if (!res.ok) throw Error(res.status < 500 ? (await res.text()).slice(0, 160) : "Server unavailable")
-      const { id } = await res.json()
+      if (!res.ok)
+        throw Error(res.status === 503 || res.status < 500 ? (await res.text()).slice(0, 160) : "Server unavailable")
+      const { id, events } = await res.json()
+      if (events) {
+        update(event.array().parse(events))
+        setBusy(false)
+        return
+      }
       if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) throw Error("Invalid render identifier")
       await follow(id)
     } catch (e) {

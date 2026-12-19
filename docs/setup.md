@@ -1,6 +1,6 @@
 # Running Codyssey
 
-For a public demo and a protected rendering server, follow the [deployment guide](deploy.md).
+For hosted generation, follow the [Vercel and Daytona deployment guide](deploy.md). The steps below run the studio and renderer locally.
 
 ## Run with Docker
 
@@ -15,7 +15,7 @@ DAYTONA_API_KEY=
 docker compose up --build
 ```
 
-Open [the studio](http://127.0.0.1:3000/chat). The first build downloads the voice files. The container binds only to localhost and keeps rendered files in a named volume. GitHub Actions can use repository secrets directly for [a demo](https://github.com/sundaram2021/Codyssey/actions/workflows/documentary.yml). Those secrets do not automatically populate a local container.
+Open [the studio](http://127.0.0.1:3000/chat). The first build downloads the voice files. The container binds only to localhost and keeps rendered files in a named volume. A local container reads its own environment file. GitHub Actions and Vercel each have separate settings.
 
 ## Run without Docker
 
@@ -49,7 +49,7 @@ Open [the studio](http://127.0.0.1:3000/chat). For production run `bun run build
 
 ## Anonymous operation
 
-Use one long-running Node process with local disk. The studio sends a POST with `Prefer` set to `respond-async`. It stores only the current or last completed random job ID in session storage, so the same tab can refresh or reconnect while a render runs. DELETE on the production URL cancels the job. Anyone with that job URL can check or stop it. Status records expire after a day or earlier under load. Restarting loses in-memory jobs. New jobs clean up published files older than 24 hours. Remove abandoned temporary directories after a crash.
+For the local renderer, use one long-running Node process with local disk. The studio sends a POST with `Prefer` set to `respond-async`. It stores only the current or last completed random job ID in session storage, so the same tab can refresh or reconnect while a render runs. DELETE on the production URL cancels the job. Anyone with that job URL can check or stop it. Status records expire after a day or earlier under load. Restarting loses in-memory jobs. New jobs clean up published files older than 24 hours. Remove abandoned temporary directories after a crash.
 
 The original streaming API is still available by omitting the `Prefer` header. Keep its connection open. Each process allows two active jobs, 24 waiting jobs, four concurrent model calls and one media encode. Overflow returns HTTP 429 and `Retry-After`. Jobs have six hours including queue time. Cancellation stops queued work and active media commands. A running Daytona request can finish before cleanup. Multiple replicas have independent limits and files.
 
@@ -58,7 +58,7 @@ For public hosting set per-client quotas, timeouts and provider spending caps at
 ## Walkthrough-only controls
 
 - Include one public GitHub repository or a supported blob or tree link. Without one, the app returns a fixed clarification and does not call a model. Additional external URLs, mixed repository requests and common override or credential patterns are rejected.
-- A separate classifier must explicitly allow the topic before Daytona starts. Each chapter requires another allow decision on the proposed speech, diagrams and visible code. Rejections, uncertainty and unusable responses stop the job. Only the server chooses tools. Agent JSON cannot specify commands, downloads, network destinations or additional tools.
+- A separate classifier must explicitly allow the topic before source collection. Each chapter requires another allow decision on the proposed speech, diagrams and visible code. Rejections, uncertainty and unusable responses stop the job. Only the server chooses tools. Agent JSON cannot specify commands, downloads, network destinations or additional tools.
 - Daytona uses a fixed Git read operation with redirects disabled. It reads committed blobs without checkout or project execution. The app masks common sensitive patterns and suspicious instructions before sending evidence to SubQ. This filtering is heuristic. Submit only public code suitable for disclosure and review results before sharing.
 - Set `TRUST_CLIENT_IP=1` only behind a proxy that overwrites `X-Real-IP` with a single canonical address and prevents direct access. This enables six submissions per IP per rolling hour per process, with bounded in-memory hashed counters. Missing or malformed client addresses are rejected when enabled. Without this setting, apply client quotas at your gateway.
 - Review provider budgets, CDN and proxy settings independently. Automated classification can make mistakes and cannot establish whether a particular use is lawful. The service does not inspect repository ownership or grant reuse rights.

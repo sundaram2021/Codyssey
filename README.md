@@ -1,29 +1,29 @@
 # Codyssey
 
-Turn a question about a public GitHub repository into a narrated video. Follow the example on screen, then jump from any passage to the source line behind it.
+Ask a question about a public GitHub repo. Codyssey turns the answer into a narrated video with animated diagrams and links to the exact source lines behind each passage.
 
-**[Watch the 72-second demo](https://codyssey-beige.vercel.app/launch)** · [Five-minute Kubernetes lesson](https://codyssey-beige.vercel.app/examples) · [Deploy your studio](docs/deploy.md)
-
-
+**[Create a walkthrough](https://codyssey-beige.vercel.app/chat)** · [Watch the five-minute Kubernetes walkthrough](https://codyssey-beige.vercel.app/examples?film=Rollout) · [Deploy your own studio](docs/deploy.md)
 
 https://github.com/user-attachments/assets/e798afe1-1823-4544-a1a1-307b0a11ebb6
 
+## Try this question
 
+> Why can I see 13 Pods during a rolling update with 10 replicas and maxSurge 2? Walk me through https://github.com/kubernetes/kubernetes/tree/master/pkg/controller in five minutes. What changes if the old Pod shuts down sooner?
 
-## Where did the thirteenth Pod come from?
+## How Codyssey uses SubQ Savant
 
-Ask for ten replicas and allow two extra. During a rollout, you count thirteen. Which Pod would you delete?
+For large repositories, Codyssey sends selected files to Savant together so it can trace a single example across functions, controllers and tests. Codyssey checks the quoted lines against the pinned source before the writing and review stages.
 
-The demo uses excerpts from the edited lesson. [Compare the generated walkthroughs](docs/examples.md) or [inspect the Kubernetes study](studies/kubernetes/README.md) to see what the model found in 581 files.
+In our [Kubernetes study](studies/kubernetes/README.md), Savant read **581 files in one 3.2 million-token request**. It traced how the old ReplicaSet's target fell to nine before the new target rose to three. A Pod still shutting down could make thirteen visible.
 
-## Make a walkthrough
+## Run locally
 
-Clone the repo and add `SUBQ_API_KEY` and `DAYTONA_API_KEY` to `.env.local`. With Docker running, start the studio.
+Clone the repo. Put `SUBQ_API_KEY` and `DAYTONA_API_KEY` in `.env.local`, then start Docker.
 
 ```sh
 docker compose up --build
 ```
 
-Open [localhost:3000/chat](http://127.0.0.1:3000/chat) and paste a public GitHub link with a question. The first build downloads the voice model. Generation uses your provider credits.
+Open [the local studio](http://127.0.0.1:3000/chat). Generation uses provider credits.
 
-[Local setup](docs/setup.md) · [Vercel and Docker hosting](docs/deploy.md) · [Pipeline](docs/pipeline.md) · [Tests](docs/testing.md) · [Credits](docs/credits.md)
+[Setup](docs/setup.md) · [Pipeline](docs/pipeline.md) · [Tests](docs/testing.md) · [Credits](docs/credits.md)

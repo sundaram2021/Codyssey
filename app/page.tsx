@@ -1,17 +1,14 @@
-import { showcase, studioOrigin } from "../lib/hosting"
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight, GitBranch, AudioLines, Film } from "lucide-react"
 import { Brand } from "../components/Brand"
 import { SourceLayers } from "../components/SourceLayers"
 
 export default function Home() {
-  const demo = showcase() && !studioOrigin()
   return (
     <div className="mx-auto flex min-h-svh w-[88%] max-w-[1440px] flex-col">
       <header className="flex items-center justify-between border-b border-black/15 py-[clamp(16px,3vh,36px)]">
         <Brand />
         <div className="flex items-center gap-4 sm:gap-7">
-          {!demo && <Link href="/launch" className="hidden text-sm hover:underline sm:block">Launch demo</Link>}
           <Link href="/study" className="text-sm font-medium text-[#a73d17] hover:underline">
             Context study
           </Link>
@@ -39,9 +36,9 @@ export default function Home() {
           </p>
           <Link
             className="mt-[4vh] inline-flex items-center gap-7 rounded-full bg-stone-900 px-7 py-4 font-medium text-white hover:bg-[#ba4118]"
-            href={demo ? "/launch" : "/chat"}
+            href="/chat"
           >
-            {demo ? "Watch the 72s demo" : "Open studio"} <ArrowRight size={19} />
+            Get started <ArrowRight size={19} />
           </Link>
           <Link
             className="ml-5 inline-block py-3 text-sm underline underline-offset-4 hover:text-orange-700"

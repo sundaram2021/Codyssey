@@ -1,9 +1,10 @@
-import { showcase } from "../../../lib/hosting"
+import { hosted, submit } from "../../../lib/hosting"
 import { quota } from "../../../lib/quota"
 import { start, run } from "../../../lib/production"
 import { request, event, type Activity } from "../../../lib/contracts"
 import { capacity } from "../../../lib/gate"
 
+export const maxDuration = 180
 const limit = 16384
 async function read(req: Request) {
   if (!req.body || Number(req.headers.get("content-length")) > limit) return
@@ -30,11 +31,6 @@ async function read(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (showcase())
-    return new Response("This host plays published films. Open /chat to find the studio or /examples to watch.", {
-      status: 503,
-      headers: { "Cache-Control": "no-store" },
-    })
   const origin = req.headers.get("origin")
   if (origin && URL.parse(origin)?.host !== req.headers.get("host")) return new Response(null, { status: 403 })
   const parsed = await read(req)
@@ -50,6 +46,12 @@ export async function POST(req: Request) {
       status: 429,
       headers: { "Retry-After": "3600" },
     })
+  if (hosted()) {
+    const ip = req.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip")
+    if (ip && process.env.TRUST_CLIENT_IP !== "1" && !quota.take(ip))
+      return new Response("Submission limit reached. Please try again later.", { status: 429 })
+    return submit(parsed.message)
+  }
   if (req.headers.get("Prefer") === "respond-async")
     return Response.json({ id: start(parsed.message) }, { status: 202, headers: { "Cache-Control": "no-store" } })
   const abort = new AbortController()

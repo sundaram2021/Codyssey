@@ -38,12 +38,16 @@ The documentary workflow saves the MP4, captions, script, poster and timed sourc
 
 ## Rebuild an approved Kubernetes run
 
-Download the Kubernetes-film artifact of a successful [walkthrough run](https://github.com/sundaram2021/Codyssey/actions/workflows/contextmax.yml). Extract it outside the project. With [Bun, FFmpeg and Kokoro](setup.md#run-without-docker) installed, run this from the repo root.
+Use the archived production log from the [automated run](https://github.com/sundaram2021/Codyssey/actions/runs/50454578513). With [Bun, FFmpeg and Kokoro](setup.md#run-without-docker) installed, run this from the repo root.
 
 ```sh
-bun scripts/replay.ts ../Kubernetes-film/study/approved.jsonl
+bun scripts/replay.ts studies/kubernetes/automated.jsonl
 ```
 
-This command is for a trusted production log from this project. It checks the pinned revision, retrieves the cited files from Kubernetes, validates source lines and cue order, and renders the approved narration through the current pipeline. It requires network access but no provider keys. It skips fresh research and model reviews. A verified five-minute master, subtitles, poster, source index and camera timings are saved under `.films/replay/`.
+This command is for a trusted production log from this project. It checks the pinned revision, retrieves the cited files from Kubernetes, validates source lines and cue order, and renders the approved narration through the current pipeline. It needs no provider keys. For an offline replay, append the path to a Kubernetes checkout at the [pinned commit](https://github.com/kubernetes/kubernetes/tree/1218fe6f204864a91b1ab0f6bf2bc542d9365518) with LF endings. Each offline file must match a known SHA-256 digest.
+
+Replay skips fresh research and model reviews. A source-only check drops sentences claiming observed tool output or unmeasured frequencies, together with their dependent camera cues. If the remaining opening or cue order is invalid, the replay stops. The original log stays unchanged. A verified five-minute master, subtitles, poster, source index and camera timings are saved under `.films/replay/`.
+
+To refresh the tracked 720p web copy and its sidecars after checking the master, run `sh scripts/gallery.sh`.
 
 For a fresh model-generated script, choose **Run workflow** and enable only **film_only**. This uses provider credits. Keep the output log to reproduce that run after the artifact expires.

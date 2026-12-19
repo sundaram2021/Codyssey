@@ -49,6 +49,10 @@ array indices, counts, queue order, code paths, return order, units and concurre
 confuse physical storage order with logical read order. Compare against narration, title, onScreen and
 EVERY cut's labels and focus. A test is an example, not a guarantee. An existing source line alone does
 not establish a causal claim. A displayed line should actually support the explanation.
+Check that the initial observation can follow from the example. Compare each status quantity with
+the exact population it describes. Do not accept a fabricated command result. For a changed limit
+re-evaluate the comparison with the actual values before saying a path is blocked. Source alone
+does not establish how frequently a branch runs.
 Check the initiating event. A replacement at an unchanged target requires an independent loss.
 A target reduction can itself cause removal. Do not silently switch between those cases.
 If speech points to a mark or a specific count, confirm that the visible cut can actually show it.

@@ -1,0 +1,401 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:02.320
+You see thirteen Pods in the list,
+
+2
+00:00:02.320 --> 00:00:04.231
+and one says Terminating.
+
+3
+00:00:04.231 --> 00:00:07.459
+With ten replicas and a surge allowance of two,
+
+4
+00:00:07.459 --> 00:00:09.636
+you'd expect a ceiling of twelve.
+
+5
+00:00:09.636 --> 00:00:12.951
+So do you restart it, or read closer?
+
+6
+00:00:12.951 --> 00:00:14.554
+I'd read closer:
+
+7
+00:00:14.554 --> 00:00:16.742
+I think the thirteenth is already leaving.
+
+8
+00:00:18.050 --> 00:00:20.403
+Here's the snapshot I'm assuming:
+
+9
+00:00:20.403 --> 00:00:23.107
+a rolling update of web is in flight.
+
+10
+00:00:23.107 --> 00:00:25.672
+The Deployment wants ten replicas.
+
+11
+00:00:25.672 --> 00:00:29.742
+Surge is two. One Pod may be unavailable.
+
+12
+00:00:29.742 --> 00:00:32.384
+The old ReplicaSet's spec says ten,
+
+13
+00:00:32.384 --> 00:00:34.149
+the new one says zero.
+
+14
+00:00:34.149 --> 00:00:36.840
+That's ten desired slots so far, and a
+
+15
+00:00:36.840 --> 00:00:40.120
+ceiling of twelve, not a count of Pod objects.
+
+16
+00:00:41.017 --> 00:00:43.369
+The scale-up arithmetic doesn't look at
+
+17
+00:00:43.369 --> 00:00:46.632
+the Pod list. It adds up each ReplicaSet's
+
+18
+00:00:46.632 --> 00:00:49.592
+desired replica count, then compares that
+
+19
+00:00:49.592 --> 00:00:52.986
+with the Deployment's replicas plus surge.
+
+20
+00:00:52.986 --> 00:00:55.420
+Ten plus zero against twelve.
+
+21
+00:00:55.420 --> 00:00:58.212
+The number being capped is a desired count,
+
+22
+00:00:58.212 --> 00:01:00.098
+not a running-object count.
+
+23
+00:01:00.983 --> 00:01:02.835
+On this sync the sum is ten,
+
+24
+00:01:02.835 --> 00:01:04.472
+so there's room for two.
+
+25
+00:01:04.472 --> 00:01:08.221
+The new ReplicaSet's spec goes from zero to two.
+
+26
+00:01:08.221 --> 00:01:10.798
+The Pod list grows from ten to twelve:
+
+27
+00:01:10.798 --> 00:01:14.368
+ten old, two new. Nothing is terminating yet,
+
+28
+00:01:14.368 --> 00:01:15.742
+so the two counts agree.
+
+29
+00:01:16.650 --> 00:01:18.594
+Now the other gate.
+
+30
+00:01:18.594 --> 00:01:22.782
+Available Pods: ten. Minimum available:
+
+31
+00:01:22.782 --> 00:01:25.984
+ten replicas minus the one allowed unavailable,
+
+32
+00:01:25.984 --> 00:01:29.089
+so nine. Ten is greater than nine.
+
+33
+00:01:29.089 --> 00:01:31.405
+The scale-down budget is one.
+
+34
+00:01:31.405 --> 00:01:35.419
+Not two, not zero. One old Pod's worth of room.
+
+35
+00:01:36.617 --> 00:01:39.929
+So the old ReplicaSet is asked for nine instead
+
+36
+00:01:39.929 --> 00:01:44.046
+of ten. One old Pod gets a deletion timestamp.
+
+37
+00:01:44.046 --> 00:01:46.150
+The visible list doesn't shrink:
+
+38
+00:01:46.150 --> 00:01:49.727
+nine active old, one terminating old, two new.
+
+39
+00:01:49.727 --> 00:01:51.863
+Still twelve objects.
+
+40
+00:01:51.863 --> 00:01:54.494
+The desired sum, though, is now eleven.
+
+41
+00:01:55.483 --> 00:01:57.838
+Here's the quiet distinction.
+
+42
+00:01:57.838 --> 00:02:01.104
+IsPodActive checks the phase and the deletion
+
+43
+00:02:01.104 --> 00:02:04.442
+timestamp. Once that timestamp lands,
+
+44
+00:02:04.442 --> 00:02:07.651
+the ReplicaSet's active count drops to nine.
+
+45
+00:02:07.651 --> 00:02:10.626
+The terminating Pod is still visible, but it's
+
+46
+00:02:10.626 --> 00:02:13.872
+outside the active set the controller manages.
+
+47
+00:02:13.872 --> 00:02:16.466
+That's why it can sit beside a replacement.
+
+48
+00:02:17.583 --> 00:02:21.255
+Next sync, the sum is nine plus two: eleven.
+
+49
+00:02:21.255 --> 00:02:23.834
+Twelve minus eleven leaves one.
+
+50
+00:02:23.834 --> 00:02:26.887
+The new ReplicaSet goes from two to three.
+
+51
+00:02:26.887 --> 00:02:29.801
+The Pod list goes from twelve to thirteen:
+
+52
+00:02:29.801 --> 00:02:33.503
+nine active old, one terminating old, three new.
+
+53
+00:02:33.503 --> 00:02:35.403
+The spec sum is twelve again.
+
+54
+00:02:36.417 --> 00:02:39.524
+Thirteen objects, twelve desired.
+
+55
+00:02:39.524 --> 00:02:42.425
+The surge budget was never thirteen.
+
+56
+00:02:42.425 --> 00:02:45.927
+Imagine a twelve-space lot with one car already
+
+57
+00:02:45.927 --> 00:02:49.628
+in the exit lane: thirteen cars, twelve spaces.
+
+58
+00:02:49.628 --> 00:02:53.161
+The lot is the summed specs; the exit-lane car
+
+59
+00:02:53.161 --> 00:02:56.281
+is the Pod with a deletion timestamp. Count the
+
+60
+00:02:56.281 --> 00:02:59.700
+exit-lane car as a space and the picture lies.
+
+61
+00:03:01.183 --> 00:03:03.905
+Replay with one change: suppose the
+
+62
+00:03:03.905 --> 00:03:07.116
+terminating Pod finishes before the next pass.
+
+63
+00:03:07.116 --> 00:03:10.581
+Old spec nine, new spec two: sum eleven.
+
+64
+00:03:10.581 --> 00:03:14.397
+New scales to three. But the list is twelve,
+
+65
+00:03:14.397 --> 00:03:16.735
+because the draining object is gone.
+
+66
+00:03:16.735 --> 00:03:20.346
+Same arithmetic, one fewer object. Slower
+
+67
+00:03:20.346 --> 00:03:23.211
+termination would widen the window instead.
+
+68
+00:03:24.417 --> 00:03:27.773
+Slower termination doesn't raise the ceiling.
+
+69
+00:03:27.773 --> 00:03:29.936
+It widens the window.
+
+70
+00:03:29.936 --> 00:03:32.658
+A second old Pod can be draining while the new
+
+71
+00:03:32.658 --> 00:03:36.546
+ReplicaSet takes another slot: fourteen objects,
+
+72
+00:03:36.546 --> 00:03:40.065
+maybe. The summed specs still stop at twelve.
+
+73
+00:03:40.065 --> 00:03:42.360
+That's the boundary worth carrying away.
+
+74
+00:03:43.350 --> 00:03:45.992
+Inside the ReplicaSet controller, the
+
+75
+00:03:45.992 --> 00:03:49.673
+difference is active Pods minus spec replicas.
+
+76
+00:03:49.673 --> 00:03:52.458
+Nine minus nine: zero.
+
+77
+00:03:52.458 --> 00:03:55.827
+The terminating Pod isn't in that subtraction.
+
+78
+00:03:55.827 --> 00:03:57.987
+It can't make the ReplicaSet delete
+
+79
+00:03:57.987 --> 00:04:00.290
+an extra Pod, and it can't make
+
+80
+00:04:00.290 --> 00:04:02.302
+the Deployment's spec sum bigger.
+
+81
+00:04:03.217 --> 00:04:05.854
+If your thirteen came from a status field,
+
+82
+00:04:05.854 --> 00:04:07.593
+don't blame surge yet.
+
+83
+00:04:07.593 --> 00:04:10.684
+ReplicaSet status counts active Pods,
+
+84
+00:04:10.684 --> 00:04:13.984
+not terminating ones. A status number is written
+
+85
+00:04:13.984 --> 00:04:17.163
+from an observation and can trail the specs.
+
+86
+00:04:17.163 --> 00:04:20.197
+That's a different animal from a draining Pod.
+
+87
+00:04:20.197 --> 00:04:22.324
+Check which field you're reading first.
+
+88
+00:04:23.317 --> 00:04:25.937
+When is it actually a bug?
+
+89
+00:04:25.937 --> 00:04:29.136
+If available Pods are at or below the minimum,
+
+90
+00:04:29.136 --> 00:04:33.246
+this path returns zero. The old spec stays put,
+
+91
+00:04:33.246 --> 00:04:35.721
+and no new terminating Pod comes from here.
+
+92
+00:04:36.817 --> 00:04:38.727
+Back to the opening.
+
+93
+00:04:38.727 --> 00:04:41.650
+In this snapshot, thirteen is fine:
+
+94
+00:04:41.650 --> 00:04:43.448
+the specs sum to twelve,
+
+95
+00:04:43.448 --> 00:04:46.555
+and the extra Pod has a deletion timestamp.
+
+96
+00:04:46.555 --> 00:04:49.076
+Prediction: make termination slower
+
+97
+00:04:49.076 --> 00:04:51.239
+and the object count can climb;
+
+98
+00:04:51.239 --> 00:04:53.483
+the spec sum stays at twelve.
+
+99
+00:04:53.483 --> 00:04:57.306
+If the thirteen is a status field, suspect lag.
+
+100
+00:04:57.306 --> 00:04:58.948
+If neither fits, dig.

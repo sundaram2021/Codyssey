@@ -1,9 +1,0 @@
-{$STUDIO_HOST} {
-	basic_auth {
-		studio {$STUDIO_PASSWORD_HASH}
-	}
-	reverse_proxy studio:3000 {
-		header_up X-Real-IP {remote_host}
-		header_up -Authorization
-	}
-}

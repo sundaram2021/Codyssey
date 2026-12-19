@@ -36,7 +36,25 @@ function unchanged(a: Cut, b: Cut) {
 export function continuousShots(shots: Shot[]): Shot[] {
   return shots.map((s) => {
     if (!s.production) return s
-    const cuts = s.production.cuts.filter((c, i, all) => !i || !unchanged(c, all[i - 1]))
+    const cuts: Cut[] = []
+    for (const c of s.production.cuts) {
+      const last = cuts.at(-1)
+      if (last && unchanged(c, last)) continue
+      // Hold the counted objects through an exact tabular restatement.
+      // Only the same three disjoint rows plus their verified total qualify.
+      if (
+        last?.view === "fleet" &&
+        c.view === "state" &&
+        c.labels.length === 4 &&
+        last.labels.every((l) => c.labels.includes(l))
+      ) {
+        const total = last.labels.reduce((n, l) => n + Number(l.split("=")[1]), 0)
+        const extra = c.labels.find((l) => !last.labels.includes(l))
+        if (extra && /^(?:total|visible|objects|rows|count)=/i.test(extra) && Number(extra.split("=")[1]) === total)
+          continue
+      }
+      cuts.push(c)
+    }
     return { ...s, production: { ...s.production, cuts } }
   })
 }
