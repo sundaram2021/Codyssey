@@ -1,8 +1,5 @@
 name: Kubernetes context study
 on:
-  push:
-    branches: [studio/contextmax]
-    paths: [".github/workflows/contextmax.yml"]
   workflow_dispatch:
     inputs:
       film_only:
@@ -10,6 +7,7 @@ on:
         type: boolean
         default: false
       retrieval_only:
+        description: Run only the small baseline (takes precedence over film_only)
         type: boolean
         default: false
 permissions:
@@ -17,7 +15,7 @@ permissions:
 jobs:
   study:
     env:
-      FILM_ONLY: ${{ (github.event_name == 'push' || inputs.film_only) && '1' || '0' }}
+      FILM_ONLY: ${{ inputs.film_only && !inputs.retrieval_only && '1' || '0' }}
       RETRIEVAL_ONLY: ${{ inputs.retrieval_only && '1' || '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -36,7 +34,7 @@ jobs:
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && env.FILM_ONLY != '1'
         with:
           name: Kubernetes-study
           path: study/

@@ -45,7 +45,7 @@ The film pass reused shared research leads and ran its own production workers. T
 
 ## Reproduce
 
-Use the [manual workflow](../../.github/workflows/contextmax.yml) with the two repository secrets, or configure the [local dependencies](../../README.md) and run the following commands from the repository root. Provider runs consume credits. New samples may differ.
+Use the [manual workflow](https://github.com/sundaram2021/Codyssey/actions/workflows/contextmax.yml) with the two repository secrets, or configure the [local dependencies](../../docs/setup.md) and run the following commands from the repository root. Provider runs consume credits. New samples may differ.
 
 ```sh
 bun tests/contextmax.ts study
@@ -53,6 +53,12 @@ bun tests/contextmax.ts film
 ```
 
 The first command writes fresh reports under `study/` and private working files under `.films/`. The second uses the snapshot, shared research leads, separate production researchers and the regular director, reviewers and renderer. Output includes `Kubernetes.mp4`. Set `RETRIEVAL_ONLY=1` on the study command for the small baseline alone. Check the manifest before comparing runs.
+
+To generate directly from a question, select `film_only` or run the command below. It collects the pinned files again and asks Savant to research, plan, write and review a new walkthrough. It does not read previous film scripts, study answers or the authored example.
+
+```sh
+bun tests/contextmax.ts walkthrough
+```
 
 The five-minute edited example is separately reproducible without API keys. With Kokoro and FFmpeg installed, use a local Kubernetes checkout at the pinned revision with LF endings. The [screenplay](../../examples/rollout.json) and [shot plan](../../examples/rollout.ts) are authored. The script verifies all six source file hashes.
 
