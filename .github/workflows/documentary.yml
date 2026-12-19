@@ -6,6 +6,9 @@ on:
         description: Public GitHub URL and a short walkthrough request
         required: false
         type: string
+  push:
+    branches: [studio/storytelling]
+    paths: ['.github/workflows/documentary.yml']
 permissions:
   contents: read
 jobs:
@@ -32,7 +35,7 @@ jobs:
       - name: Generate and verify the walkthrough
         run: bun tests/documentary.ts
         env:
-          FILM_REQUEST: ${{ inputs.request }}
+          FILM_REQUEST: ${{ inputs.request || 'Walk me through https://github.com/golang/groupcache in exactly five minutes, one chapter with 15 passages and about 620 spoken words. Imagine a thousand people opening the same product page at launch. How many times do we fetch its immutable photo? Start with the prediction. Trace cold misses within one process, one group, no remote peer. Assume all duplicates find the first call in flight. Show what changes for another key, and why a delayed caller who already missed but arrives after removal needs the second cache lookup. Assume space to retain the photo. What if the loader returns an error? Connect the ending to launch day. Keep Go spelling on screen and use conversational English. Show decisive lines in singleflight and groupcache.go.' }}
           SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
           DAYTONA_API_KEY: ${{ secrets.DAYTONA_API_KEY }}
       - uses: actions/upload-artifact@v4

@@ -23,7 +23,7 @@ try {
     AbortSignal.timeout(335 * 60 * 1000),
     (event) => {
       const progress = event.detail.match(
-        /^(?:\d+ chapters · target [\d.]+ min|Measured \d+ seconds across \d+ passages|Encoding \d+ of \d+|Revising \d+ disputed passages|\d+ of \d+ tracked paths selected)/,
+        /^(?:Editorial estimate \d+[/]100|\d+ chapters · target [\d.]+ min|Measured \d+ seconds across \d+ passages|Encoding \d+ of \d+|Revising \d+ disputed passages|\d+ of \d+ tracked paths selected)/,
       )
       console.log(event.tool, event.state, progress?.[0] ?? "")
       if (event.state === "ready") id = event.url?.split("/").pop()
