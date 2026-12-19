@@ -4,7 +4,11 @@ Turn a question about a public GitHub repository into a narrated video. Follow t
 
 **[Watch the 72-second demo](https://codyssey-beige.vercel.app/launch)** · [Five-minute Kubernetes lesson](https://codyssey-beige.vercel.app/examples) · [Deploy your studio](docs/deploy.md)
 
-[![Watch Codyssey explain the thirteenth Pod](public/media/launch.jpg)](https://codyssey-beige.vercel.app/launch)
+
+
+https://github.com/user-attachments/assets/e798afe1-1823-4544-a1a1-307b0a11ebb6
+
+
 
 ## Where did the thirteenth Pod come from?
 
