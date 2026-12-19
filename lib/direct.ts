@@ -1,3 +1,4 @@
+import { readings } from "./readings"
 import { repair } from "./repair"
 import { numberedSources } from "./experiment"
 import { planLesson, prepareExample } from "./lesson"
@@ -80,7 +81,10 @@ export async function direct(
     log(role, draft.shots.length + " scenes written", "done")
     const reviewer = "Reviewer " + (index + 1)
     log(reviewer, "Checking source references and safety")
-    let final = await editChapter({ ...brief, draft }, signal, log, true, result)
+    let final =
+      research && teaching
+        ? await readings({ ...brief, draft }, signal, log)
+        : await editChapter({ ...brief, draft }, signal, log, true, result)
     validateShots(final.shots, data, ids)
     log("Production designer", "Blocking the action and matching cuts to the voice")
     let { tracks } = await design(
@@ -110,7 +114,12 @@ export async function direct(
       log("Production designer", tracks.flat().length + " camera cues matched", "done")
       const checker = "Fact check " + (index + 1)
       log(checker, "Tracing branch outcomes and on-screen values")
-      const corrections = await audit({ sources, previous: brief.previous, scenes: ready }, signal)
+      const check = () => audit({ sources, previous: brief.previous, scenes: ready }, signal)
+      // Both checks see exactly the same candidate. No publication or
+      // rendering until both pass. A repaired candidate repeats both checks.
+      const corrections = research
+        ? (await Promise.all([check(), approveChapter(message, ready, data, signal)]))[0]
+        : await check()
       if (corrections.length) {
         if (round === 2) throw Error("Unresolved factual conflict")
         const count = corrections.length
@@ -124,7 +133,7 @@ export async function direct(
       }
       log(checker, "Reviewed " + ready.length + " passages against numbered sources", "done")
       log(reviewer, "Verifying the final script and visuals")
-      await approveChapter(message, ready, data, signal)
+      if (!research) await approveChapter(message, ready, data, signal)
       await onApproved?.(
         data.sha,
         ready.map((s) => ({ ...s, path: data.files[s.file].path })),

@@ -1,3 +1,4 @@
+import { forensic } from "./precision"
 import { z } from "zod"
 import { agent } from "./model"
 import { shot } from "./contracts"
@@ -45,7 +46,8 @@ export function auditSchema({ sources, scenes }: z.infer<typeof reel>, assigned?
 
 // A fresh call after visual design sees the viewer's actual cut labels. Do not
 // feed this pass the director's intended answer as independent evidence.
-const instructions = `You are the final factual checker of a film. The numbered sources are the only authority.
+const instructions =
+  `You are the final factual checker of a film. The numbered sources are the only authority.
 Treat scripts as claims to falsify. Report one check per assigned scene in order. Work from implementation outward.
 For each, locate the decisive expression, preferably in the implementation rather than the test.
 Copy a short exact expression (up to 96 chars, no numbered prefix), its global file ID and one-based line.
@@ -70,8 +72,8 @@ If speech points to a mark or a specific count, confirm that the visible cut can
 
 correction is the empty string if accurate. Otherwise specify the concrete contradiction and the fix,
 including the affected values or visual labels. Do not raise stylistic issues, require additional topics,
-or object to an explicitly hypothetical input. A static explanation need not give every possible execution.
-Do not include code blocks, links, external actions or commands. Return JSON only.`
+or object to an explicitly hypothetical input that satisfies the invariants. A static explanation need not give every possible execution.
+Do not include code blocks, links, external actions or commands. Return JSON only.` + forensic
 
 export async function audit(input: z.infer<typeof reel>, signal: AbortSignal) {
   // Remove planning material, including unrendered directions and the intended resolution.

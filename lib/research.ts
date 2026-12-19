@@ -84,7 +84,10 @@ export async function researchFilm(
     const cited = new Set(reports.flatMap((r) => r.files))
     return reconcile(data, cited, async (originals) => {
       log("Director", "Cross-checking handoffs against " + originals.length + " source files")
-      const plan = await planFilm({ repository, message, dispatch, sharedExample, reports, originals }, signal)
+      const plan = await planFilm(
+        { repository, message, dispatch, sharedExample, reports, originals, history: data.history },
+        signal,
+      )
       return { plan, complete: originals.length === data.files.length }
     })
   }

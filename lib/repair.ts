@@ -1,3 +1,4 @@
+import { precision } from "./precision"
 import { z } from "zod"
 import { agent } from "./model"
 import { chapterScript, revision } from "./crew"
@@ -50,7 +51,7 @@ export async function repair(
     ? instructions +
       "\nThe last repair still failed. Narrow further to a single directly visible operation. Drop inferred intent, timing and other unsupported consequences."
     : instructions
-  const fixed = await agent(revision, patch, prompt)(input, signal)
+  const fixed = await agent(revision, patch, prompt + precision)(input, signal)
   const final = merge(fixed.shots)
   const cuts = [...tracks]
   for (const { passage } of corrections) {

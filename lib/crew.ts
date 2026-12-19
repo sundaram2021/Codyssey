@@ -1,3 +1,4 @@
+import { precision } from "./precision"
 import { empiricalClaim, sentences } from "./claims"
 import { experiment, listeningChecks } from "./experiment"
 import { teaching, feedback } from "./storyroom"
@@ -62,10 +63,10 @@ export function chapterScript(input: z.infer<typeof brief>) {
 }
 export const revision = brief.extend({ draft: script, corrections, feedback: feedback.optional() })
 export function write(input: z.infer<typeof brief>, signal: AbortSignal) {
-  return agent(brief, chapterScript(input), prompt.writerPrompt)(input, signal)
+  return agent(brief, chapterScript(input), prompt.writerPrompt + precision)(input, signal)
 }
 export function review(input: z.infer<typeof revision>, signal: AbortSignal) {
-  return agent(revision, chapterScript(input), prompt.reviewPrompt)(input, signal)
+  return agent(revision, chapterScript(input), prompt.reviewPrompt + precision)(input, signal)
 }
 
 const designInput = z.strictObject({

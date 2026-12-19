@@ -168,3 +168,29 @@ test("mixed shots can illuminate only the diagram between code cuts", () => {
   }
   expect(cutLighting([{ ...line, production }], [{ frames: 600 }], [[0, 7, 13]])).toEqual([[false, true, false]])
 })
+
+import {readings, preferRevision} from "../lib/readings"
+test("parallel edits compare two source reviews, protecting clarity even when other marks improve",async()=>{
+  expect(preferRevision({ear,eye},{ear:{...ear,clarity:7,delivery:10,originality:10},eye:{...eye,visual:10}})).toBe(false)
+  let unblock!:()=>void
+  const pending = new Promise<void>(resolve=>{unblock=resolve})
+  const log: string[]=[]
+  const stub=spyOn(globalThis,"fetch").mockImplementation(Object.assign(async (_:unknown,init?:RequestInit)=>{
+    const body=JSON.parse(JSON.parse(String(init?.body)).messages[1].content)
+    const output=(c:object)=>Response.json({choices:[{message:{content:JSON.stringify(c)}}]})
+    if(body.speech){
+      unblock()
+      return output({...ear,clarity:body.speech[0].startsWith("The clearer")?9:7})
+    }
+    if(body.blocking) return output(eye)
+    await pending
+    const title=body.feedback?"Revised":"Original"
+    log.push(title)
+    return output({shots:[{...line,title,narration:body.feedback?"The clearer opening question here.":line.narration}]})
+  },{preconnect:fetch.preconnect}))
+  try{
+    const result=await readings(brief,signal,()=>{})
+    expect(log.sort()).toEqual(["Original","Revised"])
+    expect(result.shots[0].title).toBe("Revised")
+  } finally{unblock();stub.mockRestore()}
+})
