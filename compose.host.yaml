@@ -1,0 +1,23 @@
+# Overlay for a single Docker host. The base studio port stays on loopback.
+services:
+  studio:
+    restart: unless-stopped
+    environment:
+      TRUST_CLIENT_IP: "1"
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - studio
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file:
+      - .env.host
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+volumes:
+  certificates:
+  caddy_config:

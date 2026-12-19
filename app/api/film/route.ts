@@ -1,3 +1,4 @@
+import { showcase } from "../../../lib/hosting"
 import { quota } from "../../../lib/quota"
 import { start, run } from "../../../lib/production"
 import { request, event, type Activity } from "../../../lib/contracts"
@@ -29,6 +30,11 @@ async function read(req: Request) {
 }
 
 export async function POST(req: Request) {
+  if (showcase())
+    return new Response("This host plays published films. Open /chat to find the studio or /examples to watch.", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    })
   const origin = req.headers.get("origin")
   if (origin && URL.parse(origin)?.host !== req.headers.get("host")) return new Response(null, { status: 403 })
   const parsed = await read(req)

@@ -1,5 +1,7 @@
 # Running Codyssey
 
+For a public demo and a protected rendering server, follow the [deployment guide](deploy.md).
+
 ## Run with Docker
 
 On Windows with Docker Desktop or a Linux host with Docker Compose, create a local `.env.local` in the project root. Fill it with your own operator credentials. The file is excluded from Git and from the Docker build.

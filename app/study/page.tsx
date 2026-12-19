@@ -36,8 +36,8 @@ export default function Study() {
     <main className="mx-auto w-[90%] max-w-[1140px] pb-20">
       <header className="flex items-center justify-between border-b border-black/15 py-5">
         <Brand />
-        <Link className="flex items-center gap-2 text-sm font-medium" href="/chat">
-          Open studio <ArrowRight size={17} />
+        <Link className="flex items-center gap-2 text-sm font-medium" href="/launch">
+          Watch demo <ArrowRight size={17} />
         </Link>
       </header>
       <div className="mt-10 flex flex-wrap items-center gap-3">

@@ -22,6 +22,7 @@ FROM base AS runtime
 ENV NODE_ENV=production
 COPY --from=build /studio/node_modules node_modules
 COPY --from=build --chown=node:node /studio/.next .next
+COPY --from=build /studio/public public
 COPY --from=voice /opt/voice /opt/voice
 COPY --from=voice /studio/.voices .voices
 COPY scripts/narrate.py scripts/

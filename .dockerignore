@@ -21,3 +21,7 @@
 !studies/kubernetes/retrieval128.json
 !studies/kubernetes/generated.json
 !studies/kubernetes/edited.json
+
+!public/
+!public/media/
+!public/media/**

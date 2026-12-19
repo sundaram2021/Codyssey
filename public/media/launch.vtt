@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00.200 --> 00:03.272
+Ten replicas. Two extra allowed.
+
+00:03.272 --> 00:05.603
+So why are there thirteen Pods?
+
+00:05.603 --> 00:07.219
+And which one would you delete?
+
+00:08.000 --> 00:10.437
+I built Codyssey for questions like this.
+
+00:10.437 --> 00:14.285
+Paste a public repository, ask in plain English, and get a
+
+00:14.285 --> 00:16.158
+narrated walkthrough linked to the code.
+
+00:16.933 --> 00:20.552
+For this Kubernetes question, we gave Sub Q Savant five
+
+00:20.552 --> 00:22.859
+hundred and eighty one files together.
+
+00:22.859 --> 00:26.606
+Over three point two million input tokens in one request.
+
+00:27.367 --> 00:29.741
+The important part is a single line.
+
+00:29.741 --> 00:32.873
+The rollout adds up how many replicas were requested.
+
+00:32.873 --> 00:36.183
+A Pod can stick around after its place has been given up.
+
+00:36.933 --> 00:40.480
+Watch number ten. The old target drops to nine.
+
+00:40.480 --> 00:42.556
+The new target rises to three.
+
+00:42.556 --> 00:45.879
+If the replacement arrives before that old Pod leaves, you
+
+00:45.879 --> 00:46.955
+can see thirteen.
+
+00:47.733 --> 00:50.159
+We tested the same question three ways.
+
+00:50.159 --> 00:52.928
+Retrieval matched three of ten source checkpoints.
+
+00:52.928 --> 00:56.563
+Shared context matched six. The separate researchers matched
+
+00:56.563 --> 00:57.091
+seven.
+
+00:57.867 --> 01:00.135
+The shared answer connected the timing.
+
+01:00.135 --> 01:02.093
+The researchers found more clues.
+
+01:02.093 --> 01:05.165
+Codyssey brings both into the film, and you can check the
+
+01:05.165 --> 01:06.619
+exact lines yourself.
+
+01:07.400 --> 01:09.485
+Bring the codebase you've been putting off.
+
+01:09.485 --> 01:11.082
+Start with one question.
