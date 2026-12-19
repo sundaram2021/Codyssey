@@ -1,3 +1,4 @@
+import { workerRead, unavailable } from "../../../../lib/workerRead"
 import { z } from "zod"
 import { stat } from "node:fs/promises"
 import { createReadStream } from "node:fs"
@@ -9,6 +10,10 @@ import { remoteBody, wake } from "../../../../lib/playback"
 export const maxDuration = 300
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  return serve(req, id).catch(unavailable)
+}
+
+async function serve(req: Request, id: string) {
   if (!z.uuid().safeParse(id).success) return new Response(null, { status: 404 })
   const format = new URL(req.url).searchParams.get("format")
   const script = format === "script",
@@ -23,7 +28,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     "/" +
     id +
     (script ? ".txt" : index ? ".json" : vtt ? ".vtt" : poster ? ".jpg" : ".mp4")
-  const info = await (box ? box.fs.getFileDetails(file) : stat(file)).catch(() => null)
+  const info = box
+    ? await workerRead(() => box.fs.getFileDetails(file)).catch((error) => {
+        if (error?.statusCode === 404) return null
+        throw error
+      })
+    : await stat(file).catch(() => null)
   if (!info) return new Response(null, { status: 404 })
   const range = req.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/)
   const start = Number(range?.[1] || 0)

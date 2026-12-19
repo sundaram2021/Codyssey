@@ -1,3 +1,4 @@
+import { workerRead, unavailable } from "./workerRead"
 import { wake } from "./playback"
 import { createHmac, randomUUID } from "node:crypto"
 import { Daytona, DaytonaNotFoundError, type Sandbox } from "@daytonaio/sdk"
@@ -109,7 +110,8 @@ export async function submit(message: string, make = client) {
 
 export async function lookup(film: string) {
   try {
-    const box = await client().get(name(film))
+    const api = client()
+    const box = await workerRead(() => api.get(name(film)))
     if (box.name === name(film) && box.labels.app === app) return box
   } catch (error) {
     if (!(error instanceof DaytonaNotFoundError)) throw error
@@ -117,6 +119,10 @@ export async function lookup(film: string) {
 }
 
 export async function progress(id: string, cancel = false) {
+  return readProgress(id, cancel).catch(unavailable)
+}
+
+async function readProgress(id: string, cancel: boolean) {
   const box = await lookup(filmId(id))
   if (!box) return new Response(null, { status: 404 })
   if (cancel) {
@@ -125,10 +131,12 @@ export async function progress(id: string, cancel = false) {
   }
   const stopped = box.state === "stopped"
   await wake(box)
-  const phase = (await box.fs.downloadFile(root + "/phase.txt")).toString().trim()
+  const phase = (await workerRead(() => box.fs.downloadFile(root + "/phase.txt"))).toString().trim()
   let events: Activity[]
   if (phase === "running") {
-    events = event.array().parse(JSON.parse((await box.fs.downloadFile(root + "/status.json")).toString()))
+    events = event
+      .array()
+      .parse(JSON.parse((await workerRead(() => box.fs.downloadFile(root + "/status.json"))).toString()))
   } else {
     const failed = phase.startsWith("error")
     const stage = phase.split(":").at(-1) || ""
