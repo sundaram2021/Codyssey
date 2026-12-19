@@ -1,3 +1,4 @@
+import { sameRevision } from "../../../../lib/freshness"
 import { workerRead, unavailable } from "../../../../lib/workerRead"
 import { z } from "zod"
 import { stat } from "node:fs/promises"
@@ -35,6 +36,16 @@ async function serve(req: Request, id: string) {
       })
     : await stat(file).catch(() => null)
   if (!info) return new Response(null, { status: 404 })
+  if (format === "freshness") {
+    const current =
+      box &&
+      info.size > 0 &&
+      (await (async () => {
+        const content = await workerRead(() => box.fs.downloadFile(file.slice(0, -4) + ".json"))
+        return sameRevision(JSON.parse(content.toString()), req.signal)
+      })().catch(() => false))
+    return new Response(null, { status: current ? 204 : 409, headers: { "Cache-Control": "private, no-store" } })
+  }
   const range = req.headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/)
   const start = Number(range?.[1] || 0)
   const end = Math.min(info.size - 1, Number(range?.[2] || info.size - 1))

@@ -1,3 +1,4 @@
+import { previousFilm } from "./repeat"
 import { useEffect, useRef, useState } from "react"
 import { event, repository, type Activity } from "../lib/contracts"
 
@@ -146,6 +147,12 @@ export function useStudio() {
     if (!retry) setDraft("")
     setTurns([...(retry ? turns.slice(0, -1) : turns), { message, input, started, events: [] }])
     try {
+      const replay = !retry && (await previousFilm(accepted, input))
+      if (replay || stopping.current) {
+        update(stopping.current ? [{ state: "error", tool: "Studio", detail: "Stopped." }] : replay || [])
+        setBusy(false)
+        return
+      }
       const res = await fetch("/api/film", {
         method: "POST",
         signal: AbortSignal.timeout(190000),

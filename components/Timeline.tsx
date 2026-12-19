@@ -109,6 +109,20 @@ export function Timeline({
   if (last?.state === "ready" && last.url)
     return (
       <div className="my-5">
+        {events[0]?.tool === "Replay" && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-stone-600">
+            <span>Same request and commit. Reusing your finished video.</span>
+            {onRetry && (
+              <button
+                type="button"
+                className="font-medium text-[#983618] underline underline-offset-4"
+                onClick={onRetry}
+              >
+                Generate fresh
+              </button>
+            )}
+          </div>
+        )}
         <Watch url={last.url} repo={last.detail} />
         <ActivityLog steps={steps} busy={false} />
       </div>
