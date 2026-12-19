@@ -72,12 +72,31 @@ export async function verify(cwd: string, signal: AbortSignal) {
   )
 }
 export function captions(text: string, start: number, end: number, offset: number, starts?: number[]) {
-  const lines: string[] = []
-  for (const word of text.trim().split(/\s+/)) {
-    const last = lines.at(-1)
-    if (last && last.length + word.length < 48) lines[lines.length - 1] += " " + word
-    else lines.push(word)
+  // Fit whole phrases to the speech clock. Minimize orphan words and
+  // mid-clause breaks without showing the answer alongside a question.
+  const tokens = text.trim().split(/\s+/)
+  const next: number[] = []
+  const costs = Array<number>(tokens.length + 1).fill(0)
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    costs[i] = Infinity
+    let width = 0
+    for (let j = i; j < tokens.length; j++) {
+      width += tokens[j].length + Number(j > i)
+      if (width > 48 && j > i) break
+      const last = j === tokens.length - 1
+      const punctuation = /[.!?]$/.test(tokens[j])
+      const penalty = last || punctuation ? 0 : /[,;:]$/.test(tokens[j]) ? 2 : 6
+      const short = starts && (starts[j + 1] ?? end - start) - starts[i] < 0.85
+      const cost = costs[j + 1] + penalty + 3 + ((width - 34) / 14) ** 2 + (short ? 8 : 0)
+      if (cost < costs[i]) {
+        costs[i] = cost
+        next[i] = j + 1
+      }
+      if (/\?$/.test(tokens[j]) || (starts && starts[j + 1] - starts[j] > 1.2 && punctuation)) break
+    }
   }
+  const lines: string[] = []
+  for (let i = 0; i < tokens.length; i = next[i]) lines.push(tokens.slice(i, next[i]).join(" "))
   function time(n: number) {
     return new Date(Math.round(1000 * n)).toISOString().slice(11, 23).replace(".", ",")
   }

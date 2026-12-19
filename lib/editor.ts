@@ -1,3 +1,5 @@
+import { repeatedPassages } from "./pacing"
+import type { Shot } from "./contracts"
 import { review } from "./crew"
 import { critique, score } from "./storyroom"
 import type { Log } from "./contracts"
@@ -7,12 +9,23 @@ export async function editChapter(
   signal: AbortSignal,
   log: Log,
   canRewrite: boolean,
+  earlier: Shot[] = [],
 ) {
   const approved = await review(input, signal)
   if (!input.teaching) return approved
   log("Audience", "Reviewing the spoken script and visual directions separately")
   const initial = await critique(approved.shots, input, signal, log)
+  const repeated = repeatedPassages(approved.shots, earlier)
+  if (repeated.length) {
+    initial.ear.repair = (
+      "Passages " +
+      repeated.join(", ") +
+      " repeat a title or extended phrase. Replace repeated teaching with a new consequence. " +
+      initial.ear.repair
+    ).slice(0, 600)
+  }
   const weak =
+    repeated.length > 0 ||
     score(initial) < 85 ||
     initial.ear.clarity < 8 ||
     initial.ear.continuity < 8 ||
@@ -25,7 +38,12 @@ export async function editChapter(
   log("Story editor", "Rewriting unclear or predictable passages")
   const revision = await review({ ...input, draft: approved, feedback: initial }, signal)
   const revised = await critique(revision.shots, input, signal, log)
-  const keep = score(revised) >= score(initial) && revised.ear.clarity >= initial.ear.clarity
+  const keep =
+    repeatedPassages(revision.shots, earlier).length <= repeated.length &&
+    score(revised) >= score(initial) &&
+    revised.ear.clarity >= initial.ear.clarity &&
+    revised.ear.continuity >= initial.ear.continuity &&
+    revised.eye.visual >= initial.eye.visual
   log("Story editor", keep ? "Kept the revised reading" : "Retained the stronger first reading", "done")
   return keep ? revision : approved
 }

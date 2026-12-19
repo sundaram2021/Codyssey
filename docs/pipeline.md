@@ -30,7 +30,7 @@ Films of at least 30 seconds get a teaching plan. A [focused request with a dura
 
 The writer gets numbered sources and the previous passage. A simulated listener hears the narration without seeing the screen. A separate reviewer evaluates the proposed pictures. Their [editorial estimate](../lib/storyroom.ts) weights clarity at 25%, curiosity at 20%, continuity, visual teaching and delivery at 15% each, and originality at 10%. These scores come from models.
 
-A score below 85, clarity or continuity below 8, or visual teaching or originality below 7 can trigger a rewrite. The [editor](../lib/editor.ts) keeps a revision only if its overall score and clarity hold steady or improve.
+A score below 85, clarity or continuity below 8, or visual teaching or originality below 7 can trigger a rewrite. The [editor](../lib/editor.ts) also flags a reused title or ten consecutive repeated words, including material from earlier chapters. A rewrite must preserve or improve the overall score, clarity, continuity and visual score without increasing the number of flagged passages. A short callback is fine.
 
 ## Match each scene to the code
 
@@ -43,5 +43,9 @@ An [independent checker](../lib/audit.ts) compares the finished narration and cu
 [Kokoro or Piper](../scripts/narrate.py) records the narration. The renderer uses measured speech and phoneme timing where available. When word counts differ, it interpolates within that sentence. Technical pronunciation changes do not alter subtitles.
 
 An explicit duration is a target. The [scheduler](../lib/voice.ts) fits measured speech at 0.89–1.14 times normal speed when possible. Otherwise it keeps a natural pace within the 90-minute cap. A film that cannot fit safely stops before encoding. Long jobs also depend on disk capacity and timeouts.
+
+Before encoding, [the renderer](../lib/pacing.ts) merges adjacent identical pictures without changing speech. Numerical notes wait for the last cue. If a question has no later cue for the answer, the result note stays hidden. Captions split at questions and use measured word timings to balance line length and avoid flashing isolated words.
+
+Small state values get separate count marks. In three-group diagrams, departing objects leave gaps so the remaining newcomers retain their numbers through the replay when the layout fits 24 slots. A single continuous lesson with at least four passages gets one MP4 chapter per passage.
 
 The canvas draws 30 frames per second. Code stays dark, with warm backgrounds on roughly 30% of the timeline when the diagrams allow. The same clock drives the camera, captions, sound, chapters and source index. [FFmpeg](../lib/master.ts) produces H.264 video with AAC audio and subtitles. A full decode checks stream timing, 1080p resolution and duration before publication.

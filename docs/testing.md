@@ -35,3 +35,15 @@ The following workflows use repository secrets and can consume credits.
 - [Kubernetes context study](https://github.com/sundaram2021/Codyssey/actions/workflows/contextmax.yml) can generate a fresh walkthrough or compare reading strategies. Select `film_only` to skip the comparison. Selecting `retrieval_only` runs just the smaller baseline and takes precedence.
 
 The documentary workflow saves the MP4, captions, script, poster and timed source index. A separate review log contains approved scenes and their revision. It can preserve earlier approved chapters when a later chapter fails. It cannot resume a render. Generation has a 335-minute timeout.
+
+## Rebuild an approved Kubernetes run
+
+Download the Kubernetes-film artifact of a successful [walkthrough run](https://github.com/sundaram2021/Codyssey/actions/workflows/contextmax.yml). Extract it outside the project. With [Bun, FFmpeg and Kokoro](setup.md#run-without-docker) installed, run this from the repo root.
+
+```sh
+bun scripts/replay.ts ../Kubernetes-film/study/approved.jsonl
+```
+
+This command is for a trusted production log from this project. It checks the pinned revision, retrieves the cited files from Kubernetes, validates source lines and cue order, and renders the approved narration through the current pipeline. It requires network access but no provider keys. It skips fresh research and model reviews. A verified five-minute master, subtitles, poster, source index and camera timings are saved under `.films/replay/`.
+
+For a fresh model-generated script, choose **Run workflow** and enable only **film_only**. This uses provider credits. Keep the output log to reproduce that run after the artifact expires.

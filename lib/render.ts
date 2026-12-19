@@ -1,3 +1,4 @@
+import { continuousShots } from "./pacing"
 import { breakdown } from "./screenplay"
 import { mkdir, mkdtemp, rm, writeFile, rename, statfs } from "node:fs/promises"
 import { resolve } from "node:path"
@@ -25,10 +26,11 @@ export async function render(
   return capacity.media.run(
     signal,
     async () => {
-      const { data, shots } = z
+      const { data, shots: approved } = z
         .strictObject({ data: snapshot, shots: z.array(shot).min(1).max(384) })
         .parse({ data: cleanEvidence(input), shots: script })
-      checkOutput(shots)
+      checkOutput(approved)
+      const shots = continuousShots(approved)
       await mkdir(storage, { recursive: true })
       const cwd = await mkdtemp(storage + "/render-")
       const id = z.uuid().parse(randomUUID())

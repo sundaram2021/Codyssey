@@ -1,4 +1,5 @@
-import { fleet } from "./fleet"
+import { noteFrom } from "../pacing"
+import { fleet, fleetLayouts } from "./fleet"
 import { illuminate } from "./palette"
 import { crowd, lanes } from "./work"
 import { ring } from "./ring"
@@ -12,7 +13,8 @@ import { layers, pipeline } from "./machine"
 import { fork, tapeStudy, valueStudy } from "./diagram"
 import { page } from "./source"
 
-export function studio() {
+export function studio(tracks: Cut[][] = []) {
+  const layouts = fleetLayouts(tracks)
   const canvas = createCanvas(1920, 1080)
   const g = canvas.getContext("2d")
   const bed = background(),
@@ -20,6 +22,7 @@ export function studio() {
   return function passage(data: Snapshot, s: Shot, cuts: Cut[], previous?: Cut, lighting: boolean | boolean[] = false) {
     const { path: filename, text } = data.files[s.file]
     const code = page(text, s.line)
+    const reveal = noteFrom(s, cuts)
     const note = s.production?.direction.onScreen
     return function frame(k: number, fraction: number) {
       const c = cuts[k]
@@ -35,7 +38,7 @@ export function studio() {
       g.lineJoin = "round"
       if (!source && c.camera === "follow") g.translate((0.5 - p) * 32, 0)
       if (source) code(g, p, c.view === "terminal", c.labels[c.focus])
-      else if (c.view === "fleet") fleet(g, c, p, before)
+      else if (c.view === "fleet") fleet(g, c, p, before, layouts.get(c))
       else if (c.view === "crowd") crowd(g, c, p, before)
       else if (c.view === "lanes") lanes(g, c, p, before)
       else if (c.view === "capacity") capacityStudy(g, c, p, before)
@@ -61,7 +64,7 @@ export function studio() {
         "left",
         source ? "mono" : "bold",
       )
-      if (note && note !== heading && !c.labels.includes(note)) {
+      if (k >= reveal && note && note !== heading && !c.labels.includes(note)) {
         path(
           g,
           [

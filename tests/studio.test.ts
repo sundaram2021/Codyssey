@@ -57,7 +57,9 @@ const scene:Shot={...base,production:{story,direction,act:"An = example",cuts}}
 test("a spoken pause sets the clock for captions, the frame change and the source index",()=>{
   const starts=Array.from({length:15},(_,i)=>i<5?i/5:5+i/5)
   expect(timings(scene,9,starts)).toEqual([0.25,6.25])
-  expect(captions(passage.narration,0.25,9.25,0,starts)[0]).toContain("00:00:07,")
+  const subtitles=captions(passage.narration,0.25,9.25,0,starts)
+  expect(subtitles[0]).toContain("--> 00:00:06,250\nThe first item is short.")
+  expect(subtitles[1]).toContain("00:00:06,250 -->")
   const rows=[entry(data,scene,0,8),entry(data,scene,8,18)]
   expect(chapters(rows)).toContain("END=18000")
   expect(chapters(rows).match(/\[CHAPTER\]/g)).toHaveLength(1)

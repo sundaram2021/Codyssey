@@ -18,10 +18,13 @@ export function entry(data: Snapshot, s: Shot, start: number, end: number, repos
 export type Entry = ReturnType<typeof entry>
 export function chapters(entries: Entry[]) {
   const groups: { start: number; end: number; title: string }[] = []
+  // A focused lesson has one writer but still needs useful player navigation.
+  const passages = entries.length >= 4 && entries.every(e => e.act === entries[0].act)
   for (const e of entries) {
+    const title = passages ? e.title : e.act
     const last = groups.at(-1)
-    if (last?.title === e.act) last.end = e.end
-    else groups.push({ start: e.start, end: e.end, title: e.act })
+    if (last?.title === title) last.end = e.end
+    else groups.push({ start: e.start, end: e.end, title })
   }
   return (
     [

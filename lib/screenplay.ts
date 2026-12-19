@@ -1,3 +1,4 @@
+import { noteFrom } from "./pacing"
 import type { Shot, Snapshot } from "./contracts"
 import { timings } from "./motion"
 
@@ -15,6 +16,7 @@ export function breakdown(
   if (!production) return ""
   const { story, act, cuts, direction } = production
   const time = timings(s, speech, starts)
+  const reveal = time[noteFrom(s, cuts)]
   return [
     first
       ? [
@@ -30,7 +32,9 @@ export function breakdown(
     `[${clock(start)} – ${clock(end)}]  ${act}  /  ${s.title}`,
     "VISUAL — " + direction.visual,
     "NARRATOR (V.O.) — " + s.narration,
-    "ON SCREEN — " + direction.onScreen,
+    reveal === undefined
+      ? ""
+      : "ON SCREEN " + clock(start + (reveal === time[0] ? 0 : reveal)) + " — " + direction.onScreen,
     "SFX / MUSIC — " + direction.sound + " · hold " + direction.hold + "s",
     "SOURCE — " + data.files[s.file].path + "#L" + s.line,
     ...cuts.map(

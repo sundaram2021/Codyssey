@@ -44,8 +44,9 @@ a rule, give the viewer a reason to need it. Introduce the participant by a shor
 nickname or everyday description. Keep that identity when the state changes. Walk the viewer through
 each event in order, including the initiating cause, in plain English. Read equations like conversation.
 Before the final callback, REPLAY the key moment with changeOneThing. Show how the answer changes and why.
-Use one short everyday analogy to make an invisible distinction tangible, then immediately connect
-it to a real operation. Never say "this is hypothetical" as a disclaimer. Say "suppose" or "imagine".
+Use at most one short analogy across the film. If an earlier chapter used it, continue with
+the real objects and skip the analogy. Do not reuse a title from covered. For a numerical example
+give the initial state and explain each intermediate value before the final count. Never say "this is hypothetical" as a disclaimer. Say "suppose" or "imagine".
 Talk to one peer. Use contractions. Give a prediction a pause. For a five minute lesson use 15–16
 passages, 40–50 words most of the time and a punchier opening question. Maximum 66 words per passage.
 No commands to draw, camera directions, shapes, colors or invented marks in speech.

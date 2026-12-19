@@ -27,7 +27,7 @@ export function timings(s: Shot, speech: number, starts?: number[]) {
 // One canvas per job, a bounded stream per passage. No lossy JPEG intermediates
 // or frame interpolation across cuts. FFmpeg never receives model filter text.
 export function encoder(cwd: string, data: Snapshot, shots: Shot[], signal: AbortSignal, takes: Recording[]) {
-  const paint = studio()
+  const paint = studio(shots.map(cutsFor))
   const clocks = shots.map((s, i) => timings(s, takes[i].speech, takes[i].starts))
   const light = cutLighting(shots, takes, clocks)
   const last = createCanvas(1920, 1080)
