@@ -1,3 +1,4 @@
+import { repair } from "./repair"
 import { numberedSources } from "./experiment"
 import { planLesson, prepareExample } from "./lesson"
 import { finishTracks } from "./continuity"
@@ -136,33 +137,31 @@ export async function direct(
       sources,
     }
     log(role, "Writing chapter " + (index + 1))
-    let draft = await write(brief, signal)
+    const draft = await write(brief, signal)
     log(role, draft.shots.length + " scenes written", "done")
     const reviewer = "Reviewer " + (index + 1)
     log(reviewer, "Checking source references and safety")
-    let corrections: Awaited<ReturnType<typeof audit>> | undefined
+    let final = await editChapter({ ...brief, draft }, signal, log, true, result)
+    validateShots(final.shots, data, ids)
+    log("Production designer", "Blocking the action and matching cuts to the voice")
+    let { tracks } = await design(
+      {
+        story: plan.story,
+        act: chapter.title,
+        experiment,
+        lines: final.shots,
+        anchors: final.shots.map((s) => ({
+          path: data.files[s.file].path,
+          code: data.files[s.file].text.split("\n")[s.line - 1],
+        })),
+        opening: result[0]?.production?.cuts[0] ?? null,
+        finale: index === total - 1,
+        previous: result.at(-1)?.production?.direction.visual ?? "",
+      },
+      signal,
+    )
+    finishTracks(final.shots, tracks, data, experiment)
     for (let round = 0; round < 3; round++) {
-      const final = await editChapter({ ...brief, draft, corrections }, signal, log, round < 2, result)
-      validateShots(final.shots, data, ids)
-      log("Production designer", "Blocking the action and matching cuts to the voice")
-      const { tracks } = await design(
-        {
-          story: plan.story,
-          act: chapter.title,
-          experiment,
-          lines: final.shots,
-          corrections,
-          anchors: final.shots.map((s) => ({
-            path: data.files[s.file].path,
-            code: data.files[s.file].text.split("\n")[s.line - 1],
-          })),
-          opening: result[0]?.production?.cuts[0] ?? null,
-          finale: index === total - 1,
-          previous: result.at(-1)?.production?.direction.visual ?? "",
-        },
-        signal,
-      )
-      finishTracks(final.shots, tracks, data, experiment)
       const ready = final.shots.map(({ direction, ...s }, i) =>
         shot.parse({
           ...s,
@@ -172,11 +171,16 @@ export async function direct(
       log("Production designer", tracks.flat().length + " camera cues matched", "done")
       const checker = "Fact check " + (index + 1)
       log(checker, "Tracing branch outcomes and on-screen values")
-      corrections = await audit({ sources, previous: brief.previous, scenes: ready }, signal)
+      const corrections = await audit({ sources, previous: brief.previous, scenes: ready }, signal)
       if (corrections.length) {
         if (round === 2) throw Error("Unresolved factual conflict")
-        log(checker, "Revising " + corrections.length + " disputed passages")
-        draft = final
+        const count = corrections.length
+        const unit = count === 1 ? "passage" : "passages"
+        log(checker, `Revising ${count} disputed ${unit} against source · ${round + 1} of 2`)
+        const fixed = await repair({ ...brief, draft: final, corrections }, tracks, data, signal, round === 1)
+        final = fixed.final
+        tracks = fixed.tracks
+        validateShots(final.shots, data, ids)
         continue
       }
       log(checker, "Reviewed " + ready.length + " passages against numbered sources", "done")

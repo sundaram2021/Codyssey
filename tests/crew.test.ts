@@ -153,7 +153,6 @@ test("the independent check sees the pictures, rejects invented evidence and rec
     { checks: [{ ...checked.checks[0], expression: "return 3" }] },
     disputed,
     { shots },
-    { tracks },
     checked,
     { decision: "allow" },
   ])
@@ -162,14 +161,14 @@ test("the independent check sees the pictures, rejects invented evidence and rec
     expect(requests[7]).toMatchObject({ scenes: [{ cuts: tracks[0] }] })
     expect(JSON.stringify(requests[7])).not.toContain("resolution")
     expect(requests[9]).toMatchObject({ corrections: [{ passage: 1, correction: disputed.checks[0].correction }] })
-    expect(requests[10]).toHaveProperty("corrections")
-    expect(requests).toHaveLength(13)
+    expect(requests[10]).toMatchObject({scenes:[{cuts:[{view:"source",labels:["return 2"]}]}]})
+    expect(requests).toHaveLength(12)
   } finally {
     restore()
   }
 })
 test("unresolved factual disputes stop before rendering", async () => {
-  const { restore } = fake([...committee, ...Array(3).fill([{ shots }, { tracks }, disputed]).flat()])
+  const { restore } = fake([...committee, { shots }, { tracks }, disputed, { shots }, disputed, { shots }, disputed])
   try {
     await expect(direct(data, "Explain this", () => {}, signal)).rejects.toThrow("Unresolved factual conflict")
   } finally {

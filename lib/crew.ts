@@ -59,7 +59,7 @@ export function chapterScript(input: z.infer<typeof brief>) {
     }
   })
 }
-const revision = brief.extend({ draft: script, corrections, feedback: feedback.optional() })
+export const revision = brief.extend({ draft: script, corrections, feedback: feedback.optional() })
 export function write(input: z.infer<typeof brief>, signal: AbortSignal) {
   return agent(brief, chapterScript(input), prompt.writerPrompt)(input, signal)
 }
