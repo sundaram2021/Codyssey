@@ -1,8 +1,8 @@
-import { numberedSources, rehearse } from "./experiment"
+import { numberedSources } from "./experiment"
+import { planLesson, prepareExample } from "./lesson"
 import { finishTracks } from "./continuity"
 import { mapRepository, leads, type EvidenceMap } from "./trace"
 import { editChapter } from "./editor"
-import { strategize } from "./storyroom"
 import { audit } from "./audit"
 import { reconcile } from "./evidence"
 import { cleanEvidence, checkText } from "./policy"
@@ -100,9 +100,9 @@ export async function direct(
   log("Director", total + (total === 1 ? " chapter" : " chapters") + " · target " + plan.minutes + " min", "done")
   // Very short answers skip the extra model calls.
   const teach = plan.minutes >= 0.5
-  if (teach) log("Teaching strategist", "Choosing the prediction and the counterexample")
-  const teaching = teach ? await strategize({ story: plan.story, route, goal, example, message }, signal) : undefined
-  if (teach) log("Teaching strategist", "Planned the experiment and callback", "done")
+  const teaching = teach
+    ? await planLesson({ story: plan.story, route, goal, example, message }, log, signal)
+    : undefined
   const result: Shot[] = []
   for (const [index, chapter] of plan.chapters.entries()) {
     const role = "Writer " + (index + 1)
@@ -110,18 +110,12 @@ export async function direct(
     const sources = numberedSources(data, ids)
     const experiment =
       chapter.seconds >= 110
-        ? await rehearse(
-            {
-              question: message,
-              hypothesis: example,
-              story: plan.story,
-              focus: chapter.focus,
-              sources,
-            },
+        ? await prepareExample(
+            { question: message, hypothesis: example, story: plan.story, focus: chapter.focus, sources },
+            log,
             signal,
           )
         : undefined
-    if (experiment) log("Rehearsal", experiment.events.length + " transitions pinned to source", "done")
     const brief = {
       teaching,
       experiment,
@@ -185,6 +179,7 @@ export async function direct(
         continue
       }
       log(checker, "Reviewed " + ready.length + " passages against numbered sources", "done")
+      log(reviewer, "Verifying the final script and visuals")
       await approveChapter(message, ready, data, signal)
       await onApproved?.(
         data.sha,

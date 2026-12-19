@@ -149,6 +149,15 @@ export async function progress(id: string, cancel = false) {
       state: "error",
       detail: "The renderer stopped before finishing. Please start a new walkthrough.",
     })
-  if ((ended || stopped) && box.autoStopInterval !== 10) await box.setAutostopInterval(10).catch(() => {})
+  if ((ended || stopped) && box.autoStopInterval !== 10) {
+    const last = events.at(-1)
+    // Never log provider payloads, prompts, paths, URLs or job capabilities.
+    if (last?.state === "error") {
+      const phase = events.findLast((e) => e.tool !== "Context" && e.state === "started")?.tool
+      const stage = phase && /^[a-zA-Z 0-9]{1,32}$/.test(phase) ? phase : "Studio"
+      console.warn("Render stopped", stage, last.tool === "Studio" ? last.detail.slice(0, 180) : "Setup interrupted")
+    }
+    await box.setAutostopInterval(10).catch(() => {})
+  }
   return Response.json(events, { headers })
 }

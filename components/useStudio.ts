@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react"
 import { event, repository, type Activity } from "../lib/contracts"
 
-type Turn = { message: string; events: Activity[] }
+type Turn = { message: string; input?: string; events: Activity[] }
 const key = "codyssey.active"
 function remember(id?: string) {
   try {
     if (id) sessionStorage.setItem(key, id)
-    else sessionStorage.removeItem(key)
+    else {
+      sessionStorage.removeItem(key)
+      sessionStorage.removeItem(key + ".request")
+    }
   } catch {
     /* Private browsing can disable storage. */
   }
@@ -19,7 +22,10 @@ export function useStudio() {
   const stopping = useRef(false)
   const sequence = useRef(0)
   function update(events: Activity[]) {
-    setTurns((curr) => [...curr.slice(0, -1), { message: curr.at(-1)?.message || "Resumed walkthrough", events }])
+    setTurns((curr) => [
+      ...curr.slice(0, -1),
+      { ...curr.at(-1), message: curr.at(-1)?.message || "Resumed walkthrough", events },
+    ])
   }
   async function follow(id: string) {
     const token = ++sequence.current
@@ -27,6 +33,7 @@ export function useStudio() {
     remember(id)
     let attempts = 0
     let latest = ""
+    let previous: Activity[] = []
     let keep = false
     while (token === sequence.current) {
       try {
@@ -49,6 +56,7 @@ export function useStudio() {
         if (token !== sequence.current) return
         const marker = JSON.stringify(events)
         if (attempts || latest !== marker) update(events)
+        previous = events
         latest = marker
         keep = events.at(-1)?.state === "ready"
         attempts = 0
@@ -58,6 +66,7 @@ export function useStudio() {
         if (++attempts >= 5) {
           keep = true
           update([
+            ...previous,
             {
               state: "error",
               tool: "Studio",
@@ -68,12 +77,17 @@ export function useStudio() {
           ])
           break
         }
-        update([{ state: "started", tool: "Studio", detail: "Connection interrupted. Reconnecting…" }])
+        update([...previous, { state: "started", tool: "Studio", detail: "Connection interrupted. Reconnecting…" }])
       }
       await new Promise((resolve) => setTimeout(resolve, Math.min(12000, 4000 * (1 + attempts))))
     }
     if (token !== sequence.current) return
     if (!keep) remember()
+    else if (!attempts) {
+      try {
+        sessionStorage.removeItem(key + ".request")
+      } catch {}
+    }
     active.current = ""
     setBusy(false)
   }
@@ -81,13 +95,18 @@ export function useStudio() {
     let id: string | null = null
     try {
       if (new URLSearchParams(window.location.search).has("new")) {
-        sessionStorage.removeItem(key)
+        remember()
         window.history.replaceState(window.history.state, "", "/chat")
       }
       id = sessionStorage.getItem(key)
     } catch {}
     if (id && /^[0-9a-f-]{36}$/.test(id)) {
-      setTurns([{ message: "Resumed walkthrough", events: [] }])
+      let input: string | undefined
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key + ".request") || "null")
+        if (saved?.id === id && typeof saved.input === "string") input = saved.input
+      } catch {}
+      setTurns([{ message: input || "Resumed walkthrough", input, events: [] }])
       setBusy(true)
       void follow(id)
     }
@@ -95,8 +114,8 @@ export function useStudio() {
       sequence.current++
     }
   }, [])
-  async function send() {
-    const message = draft.trim()
+  async function send(retry?: Turn) {
+    const message = retry?.message || draft.trim()
     if (!message || busy) return
     const accepted = turns.filter((t) => t.events.at(-1)?.state !== "error")
     const start = accepted.findLastIndex((t) => repository(t.message) !== undefined)
@@ -115,11 +134,12 @@ export function useStudio() {
         ? message
         : previous + "\n" + message
     ).slice(-3750)
-    const input = repo && !repository(context) ? "https://github.com/" + repo + "\n" + context : context
+    const input =
+      retry?.input ?? (repo && !repository(context) ? "https://github.com/" + repo + "\n" + context : context)
     stopping.current = false
     setBusy(true)
-    setDraft("")
-    setTurns([...turns, { message, events: [] }])
+    if (!retry) setDraft("")
+    setTurns([...(retry ? turns.slice(0, -1) : turns), { message, input, events: [] }])
     try {
       const res = await fetch("/api/film", {
         method: "POST",
@@ -136,6 +156,9 @@ export function useStudio() {
         return
       }
       if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) throw Error("Invalid render identifier")
+      try {
+        sessionStorage.setItem(key + ".request", JSON.stringify({ id, input }))
+      } catch {}
       await follow(id)
     } catch (e) {
       update([{ state: "error", tool: "Studio", detail: e instanceof Error ? e.message : "Request failed" }])

@@ -1,15 +1,21 @@
 import type { Insights } from "../lib/contracts"
 import { Layers, ChevronDown } from "lucide-react"
 const fmt = (n?: number) => (n === undefined ? "—" : n.toLocaleString("en-US"))
-export function ContextCard({ value: v }: { value: Insights }) {
+export function ContextCard({ value: v, inline = false }: { value: Insights; inline?: boolean }) {
+  const selected = fmt(v.selected) + (v.selected === 1 ? " file" : " files")
   const percent = v.largest / 40000
   const pct = percent > 0 && percent < 0.1 ? "<0.1" : percent.toFixed(1)
   const rows = [
     ["Tracked paths", fmt(v.tracked)],
     ["Eligible in scope", fmt(v.eligible)],
-    ["Selected source", fmt(v.selected) + " files"],
-    ["Paths outside selection", v.tracked !== undefined && v.selected !== undefined ? fmt(v.tracked - v.selected) : "—"],
+    ["Selected source", selected],
+    [
+      "Paths outside selection",
+      v.tracked !== undefined && v.selected !== undefined ? fmt(v.tracked - v.selected) : "—",
+    ],
     ["Selected source size", v.bytes === undefined ? "—" : (v.bytes / 1e6).toFixed(2) + " MB"],
+    ["Source lines", fmt(v.lines)],
+    ["Files in largest request", fmt(v.peakFiles)],
     ["Files in shared map", fmt(v.supplied)],
     ["Map input tokens", fmt(v.mapTokens)],
     ["Source expressions matched", v.matched === undefined ? "—" : fmt(v.matched) + " / " + fmt(v.proposed)],
@@ -17,39 +23,30 @@ export function ContextCard({ value: v }: { value: Insights }) {
     ["Total input across requests", v.calls ? fmt(v.totalInput) : "—"],
   ]
   return (
-    <section
-      aria-label="Savant context"
-      className="my-5 rounded-2xl border border-[#dedad0] bg-white/80 px-5 py-4 text-sm text-[#282a27]"
+    <details
+      className={"group border-black/10 text-sm " + (inline ? "border-t" : "my-4 rounded-2xl border bg-white/70 px-4")}
     >
-      <div className="flex items-center justify-between gap-2">
+      <summary className="flex items-center justify-between gap-2 py-3">
         <span className="flex items-center gap-2 font-medium">
-          <Layers size={16} className="text-[#ac401f]" />
-          SubQ Savant 1.4
+          <Layers size={15} aria-hidden className="shrink-0 text-[#ac401f]" />
+          Source context
         </span>
-        <span className="font-mono text-xs text-stone-500">{v.sha?.slice(0, 8)}</span>
-      </div>
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <div className="text-xs text-stone-600">Largest single input</div>
-          <div className="mt-1 text-3xl font-medium tracking-tight tabular-nums">
-            {v.largest ? fmt(v.largest) : "—"} <span className="text-xs tracking-normal text-stone-600">tokens</span>
-          </div>
+        <span className="flex items-center gap-2 text-right text-xs text-stone-600">
+          {selected} <span className="hidden sm:inline">· {fmt(v.lines)} lines</span>
+          <ChevronDown size={15} className="shrink-0 group-open:rotate-180" />
+        </span>
+      </summary>
+      <div className="mb-4 rounded-xl bg-[#f5f4ee] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-medium">SubQ Savant 1.4</span>
+          <span className="font-mono text-xs text-stone-600">{v.sha?.slice(0, 8)}</span>
         </div>
-        <div className="text-xs text-stone-600">{v.largest ? pct + "% of 4M" : "Waiting for usage"}</div>
-      </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e7e4db]">
-        <div style={{ width: Math.min(100, percent) + "%" }} className="h-full rounded-full bg-[#c34720] transition-all" />
-      </div>
-      {v.peakRole && (
-        <p className="mt-2 text-xs text-stone-600">
-          {v.peakRole} · {fmt(v.peakFiles)} original files in this request
+        <p className="mt-2 text-xs leading-relaxed text-stone-600">
+          {v.largest
+            ? "The largest reported request used " + fmt(v.largest) + " tokens (" + pct + "% of the 4M context window)."
+            : "Waiting for model usage."}
+          {v.peakRole && " · " + v.peakRole}
         </p>
-      )}
-      <details className="group mt-4 border-t border-black/10 pt-3">
-        <summary className="flex items-center justify-between gap-2 font-medium">
-          {fmt(v.selected)} files selected · {fmt(v.lines)} lines
-          <ChevronDown size={15} className="group-open:rotate-180" />
-        </summary>
         <dl className="my-4 space-y-2 text-xs">
           {rows.map(([key, val]) => (
             <div key={key} className="flex justify-between gap-2">
@@ -86,10 +83,10 @@ export function ContextCard({ value: v }: { value: Insights }) {
           </div>
         ) : null}
         <p className="text-xs leading-relaxed text-stone-600">
-          SubQ reports prompt tokens including instructions and summaries. Selection depends on scope, file type and size. A
-          matching expression verifies the quoted text only. A dash means no reading is available.
+          SubQ reports prompt tokens including instructions and summaries. Selection depends on scope, file type and
+          size. A matching expression verifies the quoted text only. A dash means no reading is available.
         </p>
-      </details>
-    </section>
+      </div>
+    </details>
   )
 }

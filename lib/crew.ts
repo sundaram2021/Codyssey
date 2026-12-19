@@ -1,7 +1,5 @@
 import { empiricalClaim, sentences } from "./claims"
-import { oneStory, shortTarget } from "./short"
 import { experiment, listeningChecks } from "./experiment"
-import { section } from "./insights"
 import { teaching, feedback } from "./storyroom"
 import { editTracks, closeup } from "./edit"
 import { corrections } from "./audit"
@@ -10,40 +8,9 @@ import { agent, InvalidCandidate } from "./model"
 import { story, screenplay, storyboard, passage, cut } from "./documentary"
 import * as prompt from "./prompts"
 
-const text = z.string().trim().min(1).max(1500)
-const id = z.int().nonnegative()
-const message = z.string().min(1).max(4000)
-const worker = z.strictObject({ id, role: text, paths: z.array(z.string()).max(12000) })
-const assignment = { instruction: text, scope: text, evidence: text, challenge: text }
-const mission = z.strictObject({ id, ...assignment })
-const repository = z.string().min(1).max(144)
-const dispatch = z.strictObject({ goal: text, example: text, assignments: z.array(mission).min(1).max(7) })
-const file = z.strictObject({ file: id, path: z.string(), text: z.string().min(1) })
-const report = z.strictObject({
-  facts: z.array(text).max(24),
-  files: z.array(id).max(32),
-  gaps: z.array(text).max(6),
-})
-const chapter = z.strictObject({
-  title: text.max(100),
-  seconds: z.int().min(1).max(420),
-  arrival: text,
-  departure: text,
-  focus: text,
-  files: z.array(id).min(1).max(24),
-  writer: text,
-  reviewer: text,
-})
-export const plan = z
-  .strictObject({
-    story,
-    minutes: z.number().positive().max(90),
-    chapters: z.array(chapter).min(1).max(24),
-  })
-  .superRefine(({ minutes, chapters }, ctx) => {
-    if (Math.abs(chapters.reduce((sum, c) => sum + c.seconds, 0) - minutes * 60) > Math.max(2, minutes * 1.2))
-      ctx.addIssue({ code: "custom", path: ["chapters"], message: "Sum chapter seconds to minutes times sixty" })
-  })
+import { chapter, text, id, message, repository, file } from "./planning"
+export { plan, assign, investigate, planFilm } from "./planning"
+
 export const script = screenplay
 const brief = z.strictObject({
   teaching: teaching.optional(),
@@ -63,69 +30,23 @@ const brief = z.strictObject({
   sources: z.array(file).min(1),
   history: z.string(),
 })
-export const assign = agent(
-  z.strictObject({ repository, message, workers: z.array(worker).min(1).max(7) }),
-  dispatch,
-  prompt.dispatchPrompt,
-)
-const investigation = z.strictObject({
-  message,
-  goal: text,
-  example: text,
-  role: text,
-  ...assignment,
-  repository,
-  files: z.array(file),
-  history: z.string(),
-})
-export function investigate(input: z.infer<typeof investigation>, signal: AbortSignal) {
-  const ids = new Set(input.files.map((f) => f.file))
-  const scoped = report.refine((r) => r.files.every((n) => ids.has(n)), {
-    message: "Use only the supplied file IDs. For Git history, return an empty files array.",
-  })
-  return section("Research", input.files.length, () =>
-    agent(investigation, scoped, prompt.researchPrompt)(input, signal),
-  )
-}
-const treatment = z.strictObject({
-  repository,
-  message,
-  dispatch,
-  sharedExample: text.optional(),
-  reports: z.array(report.extend({ id })).max(8),
-  originals: z.array(file).max(12000),
-})
-export function planFilm(input: z.infer<typeof treatment>, signal: AbortSignal) {
-  const ids = new Set([...input.reports.flatMap((r) => r.files), ...input.originals.map((f) => f.file)])
-  const target = shortTarget(input.message)
-  const instructions = target
-    ? prompt.directorPrompt +
-      "\nFor this focused film deliver exactly ONE chapter of " +
-      target +
-      " seconds. One setup, one experiment, one replay in the same chapter. Select only the necessary files."
-    : prompt.directorPrompt
-  const scoped = plan.refine((p) => p.chapters.every((c) => c.files.every((id) => ids.has(id))), {
-    message: "Every chapter must use only supplied original or reported file IDs.",
-  })
-  return section("Director", input.originals.length, () =>
-    agent(treatment, scoped, instructions)(input, signal).then((result) => oneStory(result, target)),
-  )
-}
 // Keep chapter-specific constraints inside the agent's bounded validation/retry loop.
 export function chapterScript(input: z.infer<typeof brief>) {
   return script.superRefine(({ shots }, ctx) => {
     if (shots.some((s) => /^(scene|slide|chapter|step)\s*\d|^\d+\s*\/\s*\d+/i.test(s.title)))
       ctx.addIssue({ code: "custom", path: ["shots"], message: "Remove presentation counters" })
-    if (input.experiment) listeningChecks(shots, input.words, input.position === 1, ctx)
+    const checkDelivery = !!input.experiment || input.chapter.seconds >= 110
+    if (checkDelivery && shots.length) listeningChecks(shots, input.words, input.position === 1, ctx)
     const count = shots.reduce((n, s) => n + s.narration.split(/\s+/).length, 0)
     if (Math.abs(count - input.words) > Math.max(15, input.words * (input.teaching ? 0.14 : 0.28)))
       ctx.addIssue({ code: "custom", path: ["shots"], message: "Adjust total spoken words to " + input.words })
     for (const [i, shot] of shots.entries()) {
-      if (input.experiment && sentences(shot.narration).some(m => empiricalClaim(m[0])))
+      if (checkDelivery && sentences(shot.narration).some((m) => empiricalClaim(m[0])))
         ctx.addIssue({
           code: "custom",
           path: ["shots", i, "narration"],
-          message: "Only source was inspected. Replace unmeasured frequency or reported tool output with an explicit conditional example. Update the picture to agree.",
+          message:
+            "Only source was inspected. Replace unmeasured frequency or reported tool output with an explicit conditional example. Update the picture to agree.",
         })
       const source = input.sources.find((f) => f.file === shot.file)
       const line = source?.text.split("\n")[shot.line - 1]?.replace(/^\d+ /, "").trimEnd()

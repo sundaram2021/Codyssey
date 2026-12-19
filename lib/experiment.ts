@@ -34,7 +34,7 @@ const input = z.strictObject({
   question: z.string(),
   hypothesis: z.string(),
   story,
-  focus: note.max(1500),
+  focus: z.string().trim().min(1).max(1500),
   sources: z.array(source).min(1).max(24),
 })
 
@@ -92,7 +92,7 @@ export function numberedSources(data: Snapshot, ids: Set<number>) {
 }
 
 export function listeningChecks(shots: Passage[], words: number, opening: boolean, ctx: z.RefinementCtx) {
-  if (words < 260) return
+  if (words < 260 || !shots.length) return
   const min = Math.min(14, Math.floor(words / 54))
   if (shots.length < min)
     ctx.addIssue({

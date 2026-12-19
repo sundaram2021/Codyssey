@@ -47,6 +47,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
   output: O,
   prompt: string,
   edit?: (value: unknown) => unknown,
+  maxRepairs = 2,
 ) {
   return async (payload: z.input<I>, signal: AbortSignal): Promise<z.output<O>> => {
     const parsed = input.parse(payload)
@@ -54,7 +55,10 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
       { role: "system", content: [rules, prompt, JSON.stringify(z.toJSONSchema(output))].join("\n") },
       { role: "user", content: JSON.stringify(parsed) },
     ]
-    for (let attempt = 0; attempt < 3; attempt++) {
+    let repairs = 0
+    let retries = 0
+    // Network attempts and invalid JSON have independent, bounded budgets.
+    for (let attempt = 0; attempt < 5; attempt++) {
       let backoff = 0
       const body = wire.parse({ messages, model: "subq-savant-1.4", reasoning_effort: "low", max_tokens: 32000 })
       const result = await capacity.ai
@@ -74,7 +78,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
             } else await res.body?.cancel()
             if (res.status === 413) throw new ContextLimit("SubQ request too large")
             backoff = retryDelay(res.headers.get("retry-after"))
-            if ((res.status === 429 || res.status >= 500) && attempt < 2) return null
+            if ((res.status === 408 || res.status === 429 || res.status >= 500) && retries < 2) return null
             throw Error("SubQ HTTP " + res.status)
           }
           const decoded = response.safeParse(await res.json())
@@ -90,22 +94,25 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
         })
         .catch((e) => {
           if (
-            attempt < 2 &&
+            retries < 2 &&
             !signal.aborted &&
             (e instanceof TypeError ||
               e instanceof SyntaxError ||
               e instanceof z.ZodError ||
-              e?.name === "TimeoutError")
+              e?.name === "TimeoutError" ||
+              ["ECONNRESET", "ETIMEDOUT", "EPIPE", "EAI_AGAIN", "ConnectionClosed", "ConnectionRefused"].includes(
+                e?.code,
+              ))
           )
             return null
           throw e
         })
       if (result === null) {
-        await delay(Math.max(backoff, 2000 * 2 ** attempt) + Math.random() * 500, undefined, { signal })
+        await delay(Math.max(backoff, 2000 * 2 ** retries++) + Math.random() * 500, undefined, { signal })
         continue
       }
       try {
-        const json = JSON.parse(result.replace(/^\s*\x60{3}(json)?|\x60{3}\s*$/gi, ""))
+        const json = JSON.parse(result.trim().replace(/^\s*\x60{3}(json)?|\x60{3}\s*$/gi, ""))
         if (json?.decision === "deny") throw new PolicyError()
         if (edit) checkOutput(json)
         const validated = output.parse(edit ? edit(json) : json)
@@ -113,6 +120,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
         return validated
       } catch (e) {
         if (!(e instanceof SyntaxError || e instanceof z.ZodError)) throw e
+        if (repairs++ >= maxRepairs) break
         const fields =
           e instanceof z.ZodError
             ? e.issues.slice(0, 5).map((i) => i.path.join(".") + " " + (i.code === "custom" ? i.message : i.code))

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto"
-import { capacity, Overloaded } from "./gate"
+import { capacity } from "./gate"
 import { event, type Activity } from "./contracts"
 import { produce } from "./jobs"
-import { PolicyError } from "./policy"
+import { FailureTracker } from "./failures"
 
 type Listener = (a: Activity) => void
 export async function run(
@@ -11,32 +11,26 @@ export async function run(
   emit: Listener,
   reader?: Parameters<typeof produce>[4],
 ) {
+  const tracker = new FailureTracker()
+  function report(activity: Activity) {
+    tracker.record(activity)
+    emit(activity)
+  }
   let waiting = false
   try {
     await capacity.jobs.run(
       signal,
       async () => {
-        if (waiting) emit({ tool: "Queue", detail: "Job admitted", state: "done" })
-        await produce(message, signal, emit, undefined, reader)
+        if (waiting) report({ tool: "Queue", detail: "Job admitted", state: "done" })
+        await produce(message, signal, report, undefined, reader)
       },
       (n) => {
         waiting = true
-        emit({ tool: "Queue", detail: "Queued at position " + n + ".", state: "started" })
+        report({ tool: "Queue", detail: "Queued at position " + n + ".", state: "started" })
       },
     )
   } catch (e) {
-    const safe =
-      /^(Use the default branch or its current commit|No readable source matched this request|Unresolved factual conflict|Missing voice|Film exceeds 90 minutes|Focus too long|Insufficient disk|SubQ HTTP \d+|Source reference did not resolve|Could not read this public repository)$/
-    const detail =
-      e instanceof PolicyError
-        ? e.message
-        : signal.aborted
-          ? "Job stopped or timed out."
-          : e instanceof Overloaded
-            ? "Studio at capacity."
-            : e instanceof Error && safe.test(e.message)
-              ? e.message
-              : "Generation failed. Check the last activity and retry."
+    const detail = tracker.detail(e, signal)
     emit({ tool: "Studio", state: "error", detail })
   }
 }

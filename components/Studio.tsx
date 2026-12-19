@@ -45,7 +45,11 @@ export function Studio() {
               <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl bg-[#ebe9e2] px-5 py-3 wrap-anywhere">
                 {t.message}
               </p>
-              <Timeline events={t.events} busy={busy && i === turns.length - 1} />
+              <Timeline
+                events={t.events}
+                busy={busy && i === turns.length - 1}
+                onRetry={!busy && i === turns.length - 1 && t.input ? () => void send(t) : undefined}
+              />
             </article>
           ))}
           <div ref={end} />

@@ -1,3 +1,4 @@
+import { suggestion } from "./optional"
 import { repeatedPassages } from "./pacing"
 import type { Shot } from "./contracts"
 import { review } from "./crew"
@@ -14,7 +15,10 @@ export async function editChapter(
   const approved = await review(input, signal)
   if (!input.teaching) return approved
   log("Audience", "Reviewing the spoken script and visual directions separately")
-  const initial = await critique(approved.shots, input, signal, log)
+  const initial = await suggestion(log, "Audience", "Using the reviewed script without an audience score", signal, () =>
+    critique(approved.shots, input, signal, log),
+  )
+  if (!initial) return approved
   const repeated = repeatedPassages(approved.shots, earlier)
   if (repeated.length) {
     initial.ear.repair = (
@@ -36,8 +40,13 @@ export async function editChapter(
   // and the selected one still goes through camera design and the independent audit.
   if (input.corrections?.length) log("Story editor", "Checking the repaired explanation against its listening target")
   log("Story editor", "Rewriting unclear or predictable passages")
-  const revision = await review({ ...input, draft: approved, feedback: initial }, signal)
-  const revised = await critique(revision.shots, input, signal, log)
+  const attempt = await suggestion(log, "Story editor", "Keeping the reviewed script", signal, async () => {
+    const revision = await review({ ...input, draft: approved, feedback: initial }, signal)
+    const revised = await critique(revision.shots, input, signal, log)
+    return { revision, revised }
+  })
+  if (!attempt) return approved
+  const { revision, revised } = attempt
   const keep =
     repeatedPassages(revision.shots, earlier).length <= repeated.length &&
     score(revised) >= score(initial) &&

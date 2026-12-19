@@ -92,18 +92,18 @@ test("orchestrator scopes evidence and sends writer and reviewer their briefs", 
   }
 })
 test("duplicate worker IDs cannot leave a researcher unassigned", async () => {
-  const { restore } = fake([{ ...manifest, assignments: [assignments[0], assignments[0]] }])
+  const { restore } = fake(Array(3).fill({ ...manifest, assignments: [assignments[0], assignments[0]] }))
   try {
-    await expect(direct(data, "Explain this", () => {}, signal)).rejects.toThrow("Incomplete crew assignment")
+    await expect(direct(data, "Explain this", () => {}, signal)).rejects.toThrow("invalid result")
   } finally {
     restore()
   }
 })
 test("invalid model output gets a bounded retry", async () => {
-  const { requests, restore } = fake([{}, { ...manifest, assignments: [assignments[0]] }])
+  const { requests, restore } = fake([{}, ...Array(2).fill({ ...manifest, assignments: [assignments[0]] })])
   try {
-    await expect(direct(data, "Explain this", () => {}, signal)).rejects.toThrow("Incomplete crew assignment")
-    expect(requests).toHaveLength(2)
+    await expect(direct(data, "Explain this", () => {}, signal)).rejects.toThrow("invalid result")
+    expect(requests).toHaveLength(3)
   } finally {
     restore()
   }
