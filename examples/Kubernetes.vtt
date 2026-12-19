@@ -1,0 +1,389 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:02.657
+You've just shipped a new version. You asked
+
+2
+00:00:02.657 --> 00:00:05.533
+Kubernetes for ten copies. You even gave it
+
+3
+00:00:05.533 --> 00:00:08.379
+permission to sneak in two extra. Then you count
+
+4
+00:00:08.379 --> 00:00:13.384
+the Pods. Eleven. Twelve. Thirteen. Which one of
+
+5
+00:00:13.384 --> 00:00:15.022
+those Pods would you delete?
+
+6
+00:00:16.917 --> 00:00:19.974
+Hold that thought. Before you touch anything, I
+
+7
+00:00:19.974 --> 00:00:22.365
+want to show you a number in the source code.
+
+8
+00:00:22.365 --> 00:00:25.311
+It's called the maximum total Pods. Ten plus
+
+9
+00:00:25.311 --> 00:00:29.275
+two. Twelve. So our arithmetic agrees with the
+
+10
+00:00:29.275 --> 00:00:32.454
+people who wrote Kubernetes. That makes thirteen
+
+11
+00:00:32.454 --> 00:00:33.642
+a little more interesting.
+
+12
+00:00:34.983 --> 00:00:37.418
+Let's build a rollout where this can happen.
+
+13
+00:00:37.418 --> 00:00:40.160
+We'll use a single Deployment, ten healthy old
+
+14
+00:00:40.160 --> 00:00:42.798
+Pods, and plenty of room on the cluster. The
+
+15
+00:00:42.798 --> 00:00:46.175
+surge is two. We set the maximum unavailable to
+
+16
+00:00:46.175 --> 00:00:48.889
+zero, so the rollout should keep ten copies
+
+17
+00:00:48.889 --> 00:00:53.040
+available. No crashes. No mystery traffic spike.
+
+18
+00:00:54.250 --> 00:00:57.139
+A Deployment has a curious way of asking for a
+
+19
+00:00:57.139 --> 00:01:00.066
+Pod. It changes a number on another object,
+
+20
+00:01:00.066 --> 00:01:02.958
+called a replica set. That object has its own
+
+21
+00:01:02.958 --> 00:01:05.672
+controller, which does the work of creating or
+
+22
+00:01:05.672 --> 00:01:09.092
+deleting Pods. Two controllers. Two different
+
+23
+00:01:09.092 --> 00:01:11.909
+jobs. And a little time between them.
+
+24
+00:01:13.250 --> 00:01:16.428
+Here's our first clue. Follow the function that
+
+25
+00:01:16.428 --> 00:01:19.659
+adds up the replicas. It's a loop. For every
+
+26
+00:01:19.659 --> 00:01:21.978
+replica set, it reads the number in the
+
+27
+00:01:21.978 --> 00:01:25.174
+specification. That's an order. Imagine the
+
+28
+00:01:25.174 --> 00:01:28.198
+kitchen at a restaurant. Counting orders and
+
+29
+00:01:28.198 --> 00:01:31.121
+counting plates on tables are two different ways
+
+30
+00:01:31.121 --> 00:01:32.892
+of finding out how busy you are.
+
+31
+00:01:34.117 --> 00:01:37.739
+Back to our ten old Pods. We change the image.
+
+32
+00:01:37.739 --> 00:01:40.761
+The new version gets its own replica set. How
+
+33
+00:01:40.761 --> 00:01:43.844
+many copies can it ask for right away? Twelve
+
+34
+00:01:43.844 --> 00:01:47.728
+places in the budget. Ten already spoken for. So
+
+35
+00:01:47.728 --> 00:01:50.573
+we have room for two. Let's say both new Pods
+
+36
+00:01:50.573 --> 00:01:51.399
+get created.
+
+37
+00:01:52.783 --> 00:01:55.395
+One of the new Pods becomes available. The
+
+38
+00:01:55.395 --> 00:01:57.982
+other's still warming up. Would you take an old
+
+39
+00:01:57.982 --> 00:02:01.560
+one away yet? Count the ones we can use. Ten
+
+40
+00:02:01.560 --> 00:02:05.368
+old, one new. Eleven available. We promised to
+
+41
+00:02:05.368 --> 00:02:08.377
+keep ten. That gives us exactly one to spare.
+
+42
+00:02:09.917 --> 00:02:12.930
+Kubernetes checks this from another angle too.
+
+43
+00:02:12.930 --> 00:02:16.445
+Start with twelve requested copies. Reserve ten
+
+44
+00:02:16.445 --> 00:02:20.100
+for availability. Then subtract the one new copy
+
+45
+00:02:20.100 --> 00:02:23.173
+that isn't available yet. That leaves one. In
+
+46
+00:02:23.173 --> 00:02:26.174
+this example the old Pods are all healthy, so we
+
+47
+00:02:26.174 --> 00:02:28.519
+can shrink the old set from ten to nine.
+
+48
+00:02:29.817 --> 00:02:32.753
+Now watch the last old Pod in the second row.
+
+49
+00:02:32.753 --> 00:02:36.131
+We'll call it Amber. The old controller sees ten
+
+50
+00:02:36.131 --> 00:02:39.167
+active Pods against an order for nine. It picks
+
+51
+00:02:39.167 --> 00:02:42.435
+one to delete. Suppose it's Amber. Here's the
+
+52
+00:02:42.435 --> 00:02:45.331
+thing about deleting a Pod. It can take time to
+
+53
+00:02:45.331 --> 00:02:46.139
+say goodbye.
+
+54
+00:02:47.617 --> 00:02:50.949
+Freeze the action. Amber is still visible, with
+
+55
+00:02:50.949 --> 00:02:54.861
+a deletion timestamp. Is Amber active? In this
+
+56
+00:02:54.861 --> 00:02:58.206
+function, no. A Pod needs that timestamp to be
+
+57
+00:02:58.206 --> 00:03:01.077
+absent to pass the active check. If it hasn't
+
+58
+00:03:01.077 --> 00:03:03.765
+reached a terminal phase and has a deletion
+
+59
+00:03:03.765 --> 00:03:06.664
+timestamp, it belongs in the terminating group.
+
+60
+00:03:08.117 --> 00:03:10.668
+Here's the moment I'd pause on if we were
+
+61
+00:03:10.668 --> 00:03:13.425
+debugging this together. Amber is still winding
+
+62
+00:03:13.425 --> 00:03:16.544
+down. The old order already says nine. The new
+
+63
+00:03:16.544 --> 00:03:19.176
+one still says two. If the Deployment checks
+
+64
+00:03:19.176 --> 00:03:21.916
+again right now, does it see space for another
+
+65
+00:03:21.916 --> 00:03:22.446
+Pod?
+
+66
+00:03:24.283 --> 00:03:28.223
+Yes. Nine plus two is eleven. There's room for
+
+67
+00:03:28.223 --> 00:03:30.852
+one more order. The new set goes from two to
+
+68
+00:03:30.852 --> 00:03:33.873
+three. Suppose that third Pod appears before
+
+69
+00:03:33.873 --> 00:03:37.566
+Amber disappears. Now count the objects. Nine
+
+70
+00:03:37.566 --> 00:03:41.509
+old. Three new. And Amber, still there.
+
+71
+00:03:41.509 --> 00:03:42.422
+Thirteen.
+
+72
+00:03:44.083 --> 00:03:46.695
+The controller never had to order thirteen
+
+73
+00:03:46.695 --> 00:03:50.381
+copies. It only ordered twelve. That extra row
+
+74
+00:03:50.381 --> 00:03:52.808
+belongs to an older order that's still being
+
+75
+00:03:52.808 --> 00:03:55.684
+cleared away. And twelve active Pods doesn't
+
+76
+00:03:55.684 --> 00:03:58.491
+mean twelve available Pods. Some of the new ones
+
+77
+00:03:58.491 --> 00:03:59.679
+may still be starting.
+
+78
+00:04:01.050 --> 00:04:03.765
+There's a useful clue in the status code. The
+
+79
+00:04:03.765 --> 00:04:06.550
+replica set records the length of the active
+
+80
+00:04:06.550 --> 00:04:09.174
+list. Terminating replicas have a separate
+
+81
+00:04:09.174 --> 00:04:12.002
+field. Look at the condition around that field
+
+82
+00:04:12.002 --> 00:04:14.709
+on the Deployment. Reporting it depends on a
+
+83
+00:04:14.709 --> 00:04:17.648
+feature gate. A missing count alone can't tell
+
+84
+00:04:17.648 --> 00:04:19.363
+you every old Pod is gone.
+
+85
+00:04:20.683 --> 00:04:23.519
+Let's change just one thing. Imagine Amber
+
+86
+00:04:23.519 --> 00:04:26.442
+finishes shutting down before the third new Pod
+
+87
+00:04:26.442 --> 00:04:31.034
+appears. Same Deployment. Same surge. Same order
+
+88
+00:04:31.034 --> 00:04:33.473
+for three new copies. This time you count
+
+89
+00:04:33.473 --> 00:04:36.146
+twelve. The difference was the order of two
+
+90
+00:04:36.146 --> 00:04:38.852
+events, and a busy cluster doesn't owe us either
+
+91
+00:04:38.852 --> 00:04:39.446
+ordering.
+
+92
+00:04:40.883 --> 00:04:44.058
+So which Pod would I delete? Based on that count
+
+93
+00:04:44.058 --> 00:04:47.352
+alone, none. I'd check the owners, the requested
+
+94
+00:04:47.352 --> 00:04:50.145
+sizes of both replica sets, and the deletion
+
+95
+00:04:50.145 --> 00:04:53.262
+timestamps. If those numbers don't line up, keep
+
+96
+00:04:53.262 --> 00:04:55.811
+digging. But if one old Pod is still saying
+
+97
+00:04:55.811 --> 00:04:58.341
+goodbye, you've just found the thirteenth Pod.
