@@ -46,6 +46,8 @@ export function chapterLimits(input: Pick<Brief, "words" | "teaching" | "sources
   return `
 Aim for ${input.words} spoken words across the full chapter. Required range ${min} to ${max}.
 Count only whitespace-separated narration words. Do not count titles or directions.
+For a minute, prefer 6–8 distinct scenes and steady shots. A second receive or next operation in
+the SAME run can be the replay. Avoid unrelated paths and invented execution traces.
 Use only these global file IDs: ${ids.join(", ")}. Copy the one-based line number printed beside the decisive source line.`
 }
 

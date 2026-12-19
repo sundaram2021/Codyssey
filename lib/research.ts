@@ -1,10 +1,9 @@
 import { mapRepository, leads, type EvidenceMap } from "./trace"
 import { assign, investigate, planFilm } from "./planning"
-import { planLesson } from "./lesson"
+import { focusedPlan } from "./focusedPlan"
 import { shortTarget } from "./short"
 import { reconcile } from "./evidence"
 import type { Snapshot, Log } from "./contracts"
-import { InvalidCandidate, ContextLimit } from "./model"
 
 export function partition(data: Snapshot) {
   const files = data.files.map((f, file) => ({ ...f, file }))
@@ -31,7 +30,7 @@ export function partition(data: Snapshot) {
 type Report = Awaited<ReturnType<typeof investigate>> & { id: number }
 type Plan = Awaited<ReturnType<typeof planFilm>>
 
-// Keep the independent treatment only if every grounded handoff fits in the
+// Keep the combined treatment only if every grounded handoff fits in the
 // single chapter. Otherwise fall back to the full report-driven director.
 export function combine(plan: Plan, map: EvidenceMap, count: number) {
   if (plan.chapters.length !== 1 || map.sources.length !== count) return
@@ -88,43 +87,33 @@ export async function researchFilm(
         { repository, message, dispatch, sharedExample, reports, originals, history: data.history },
         signal,
       )
-      return { plan, complete: originals.length === data.files.length }
+      return plan
     })
   }
-  const early = async (dispatch: Awaited<ReturnType<typeof assign>>) => {
-    if (!parallel) return
-    try {
-      // The director and specialists independently examine the originals.
-      // The writer and reviewer see both readings together, including gaps.
-      const { plan, complete } = await treatment(dispatch, [])
-      if (!complete || plan.chapters.length !== 1) return
-      const route = plan.chapters.map(({ title, arrival, departure }) => ({ title, arrival, departure }))
-      const lesson = await planLesson(
-        { story: plan.story, route, goal: dispatch.goal, example: plan.story.resolution, message },
-        log,
-        signal,
-      )
-      return { plan, lesson }
-    } catch (e) {
-      if (!(e instanceof InvalidCandidate || e instanceof ContextLimit)) throw e
-    }
-  }
   try {
-    const mapping = mapped ?? (large ? mapRepository(data, message, log, signal) : undefined)
+    const mapping = async () => {
+      if (mapped || !large) return { map: mapped }
+      if (parallel) {
+        const combined = await focusedPlan(data, repository, message, target, log, signal)
+        if (combined) return combined
+      }
+      return { map: await mapRepository(data, message, log, signal) }
+    }
     const dispatchingNow = dispatching()
-    const [map, dispatch, proposal, reports] = await Promise.all([
-      mapping,
+    const [reading, dispatch, reports] = await Promise.all([
+      mapping(),
       dispatchingNow,
-      dispatchingNow.then(early),
       dispatchingNow.then(investigating),
     ])
+    const { map } = reading
+    const proposal = "plan" in reading ? reading : undefined
     const sharedExample = map && leads(map).files.length ? map.result.answer : undefined
     const example = sharedExample ?? dispatch.example
     const goal = dispatch.goal
     if (map) reports.push({ ...leads(map), id: tasks.length })
     const merged = proposal && map && combine(proposal.plan, map, data.files.length)
     if (merged) return { plan: merged, goal, example, research: reports, lesson: proposal?.lesson }
-    const { plan } = await treatment(dispatch, reports, sharedExample)
+    const plan = await treatment(dispatch, reports, sharedExample)
     return { plan, goal, example, research: undefined, lesson: undefined }
   } catch (e) {
     stop.abort()

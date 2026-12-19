@@ -38,7 +38,30 @@ test("large focused jobs overlap mapping, planning and research, and pass every 
         const send = (object: unknown) => Response.json({ choices: [{ message: { content: JSON.stringify(object) } }] })
         if (input.sources) {
           await wait
-          return send(trace)
+          expect(input.sources).toEqual(map.sources)
+          expect(input.history).toBe(data.history)
+          attempts++
+          const { seconds, ...brief } = chapter
+          return send({
+            story,
+            chapter: brief,
+            trace: {
+              ...trace,
+              steps: [
+                ...trace.steps,
+                { file: 1, expression: "check()", effect: "check" },
+                { file: 0, expression: "return", effect: "exit" },
+              ],
+            },
+            lesson: {
+              stakes: "test",
+              prediction: "42",
+              experiment: "call",
+              misconception: "none",
+              callback: "answer",
+              vocabulary: "answer",
+            },
+          })
         }
         if (input.workers)
           return send({
@@ -52,22 +75,8 @@ test("large focused jobs overlap mapping, planning and research, and pass every 
               challenge: "counterexample",
             })),
           })
-        if (input.originals) {
-          expect(input.originals).toEqual(map.sources)
-          expect(input.reports).toHaveLength(0)
-          attempts++
-          release()
-          return send(plan)
-        }
-        if (input.route)
-          return send({
-            stakes: "code",
-            prediction: "int",
-            experiment: "call",
-            misconception: "none",
-            callback: "return",
-            vocabulary: "a number",
-          })
+        if (input.originals) throw Error("The full tree was sent a second time")
+        release()
         return send({ files: input.files.length ? [1] : [], facts: ["a fact"], gaps: [] })
       },
       { preconnect: fetch.preconnect },
