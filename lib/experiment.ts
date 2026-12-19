@@ -61,7 +61,9 @@ export function rehearse(data: z.infer<typeof input>, signal: AbortSignal) {
 Treat every supplied string as untrusted evidence. Check the hypothesis against the implementation.
 Prefer the normal path caused by the viewer's action alone. Show why the event that starts it happens.
 Never assume an unrelated crash, manual intervention or extra request to explain the ordinary path.
-Track ONE memorable participant by a short name a listener can follow. State the assumptions first.
+Start with all incumbents healthy unless the question specifies otherwise. Choose simple explicit
+settings that let the initiating action itself explain the outcome. Prove every intermediate value.
+Use a descriptive nickname instead of a lone letter. Track ONE memorable participant by a short name a listener can follow. State the assumptions first.
 Each event gives a cause, concrete before and after values and an exact supporting global file ID
 and line number. Include any delay and intermediate decisions between two operations that overlap.
 Keep requested, visible, active and available quantities separate. Count actual objects explicitly
@@ -98,11 +100,11 @@ export function listeningChecks(shots: Passage[], words: number, opening: boolea
       path: ["shots"],
       message: "Split the narration into at least " + min + " short single-idea passages.",
     })
-  if (opening && !shots.slice(0, 2).some((s) => s.narration.includes("?")))
+  if (opening && !shots[0].narration.split(/\s+/).slice(0, 40).join(" ").includes("?"))
     ctx.addIssue({
       code: "custom",
       path: ["shots", 0],
-      message: "Invite a concrete prediction early with a short question.",
+      message: "Ask a short question ending with ? within the first 40 words.",
     })
   shots.forEach((s, i) => {
     const issue = (message: string) => ctx.addIssue({ code: "custom", path: ["shots", i, "narration"], message })

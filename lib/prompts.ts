@@ -33,7 +33,13 @@ your challenge and no source excerpt, tool command or unrelated task has leaked 
 
 const format = `Deliver an actual production script, one passage per shot.
 If experiment is present, recheck its events in the numbered source. Use that one example throughout
-and let it supersede the initial dispatch guess. Open with a decision a viewer faces. Before explaining
+and let it supersede the initial dispatch guess. Ask a short, open question within the first 35 words. Do not answer in the opening.
+Start in the viewer's situation and talk to them directly. No telegraphic fragments or glossary.
+Prefer ordinary words to speaking variable names. Keep formal names on screen.
+State assumptions before using numbers. Show where each new number comes from. Use the simplest
+healthy starting state consistent with the request. Use a memorable name instead of a single letter.
+Give the replay one passage immediately before the final answer. Never restart the lesson mid-film.
+Open with a decision a viewer faces. Before explaining
 a rule, give the viewer a reason to need it. Introduce the participant by a short, human-sounding
 nickname or everyday description. Keep that identity when the state changes. Walk the viewer through
 each event in order, including the initiating cause, in plain English. Read equations like conversation.

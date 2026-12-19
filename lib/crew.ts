@@ -1,3 +1,4 @@
+import { oneStory, shortTarget } from "./short"
 import { experiment, listeningChecks } from "./experiment"
 import { section } from "./insights"
 import { teaching, feedback } from "./storyroom"
@@ -95,11 +96,18 @@ const treatment = z.strictObject({
 })
 export function planFilm(input: z.infer<typeof treatment>, signal: AbortSignal) {
   const ids = new Set([...input.reports.flatMap((r) => r.files), ...input.originals.map((f) => f.file)])
+  const target = shortTarget(input.message)
+  const instructions = target
+    ? prompt.directorPrompt +
+      "\nFor this focused film deliver exactly ONE chapter of " +
+      target +
+      " seconds. One setup, one experiment, one replay in the same chapter. Select only the necessary files."
+    : prompt.directorPrompt
   const scoped = plan.refine((p) => p.chapters.every((c) => c.files.every((id) => ids.has(id))), {
     message: "Every chapter must use only supplied original or reported file IDs.",
   })
   return section("Director", input.originals.length, () =>
-    agent(treatment, scoped, prompt.directorPrompt)(input, signal),
+    agent(treatment, scoped, instructions)(input, signal).then((result) => oneStory(result, target)),
   )
 }
 // Keep chapter-specific constraints inside the agent's bounded validation/retry loop.
