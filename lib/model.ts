@@ -1,3 +1,4 @@
+import { provider } from "./cooldown"
 import { recovering } from "./recovery"
 import { meter } from "./usage"
 import { checkOutput, PolicyError } from "./policy"
@@ -58,12 +59,14 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
     ]
     let repairs = 0
     let retries = 0
+    let throttled = 0
     // Network attempts and invalid JSON have independent, bounded budgets.
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < 10; attempt++) {
       let backoff = 0
       const body = wire.parse({ messages, model: "subq-savant-1.4", reasoning_effort: "low", max_tokens: 32000 })
       const result = await capacity.ai
         .run(signal, async () => {
+          await provider.enter(signal)
           const started = performance.now()
           const res = await fetch("https://api.subq.ai/v1/chat/completions", {
             method: "POST",
@@ -79,7 +82,13 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
             } else await res.body?.cancel()
             if (res.status === 413) throw new ContextLimit("SubQ request too large")
             backoff = retryDelay(res.headers.get("retry-after"))
-            if ((res.status === 408 || res.status === 429 || res.status >= 500) && retries < 2) return null
+            if (res.status === 429) {
+              const wait = provider.limit(backoff, throttled++)
+              if (throttled > 5) throw Error("SubQ HTTP 429")
+              recovering("Model rate limit. Resuming queued requests in " + Math.ceil(wait / 1000) + " seconds.")
+              return undefined
+            }
+            if ((res.status === 408 || res.status >= 500) && retries < 2) return null
             throw Error("SubQ HTTP " + res.status)
           }
           const decoded = response.safeParse(await res.json())
@@ -108,6 +117,7 @@ export function agent<I extends z.ZodType, O extends z.ZodType>(
             return null
           throw e
         })
+      if (result === undefined) continue
       if (result === null) {
         const wait = Math.max(backoff, 2000 * 2 ** retries++) + Math.random() * 500
         recovering("Model request interrupted. Retrying automatically after " + Math.ceil(wait / 1000) + " seconds.")

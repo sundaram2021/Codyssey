@@ -47,7 +47,7 @@ export class Gate {
   }
 }
 function gates() {
-  return { jobs: new Gate(2, 24), ai: new Gate(process.env.CODYSSEY_WORKER === "1" ? 7 : 4, 16), media: new Gate(1, 3) }
+  return { jobs: new Gate(2, 24), ai: new Gate(4, 16), media: new Gate(1, 3) }
 }
 const host = globalThis as typeof globalThis & { codyssey?: ReturnType<typeof gates> }
 export const capacity = (host.codyssey ??= gates())
