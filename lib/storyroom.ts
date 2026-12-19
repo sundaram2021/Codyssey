@@ -21,7 +21,10 @@ listener can run in their head. Start from a human consequence. Invite a specifi
 answer. Change one variable to expose a tempting misconception. End by revisiting the opening with a
 useful, qualified answer. Give the writer plain spoken alternatives for intimidating terms and a place
 to introduce each essential name. Respect the scope, audience, story and handoffs. Mark hypothetical
-situations as such. Do not invent project behavior or measurements. This plan spans the entire route.`,
+situations as such. Give the prediction as an actual line of dialogue without a preamble. In vocabulary,
+choose two concrete nouns a listener can remember and the action each performs. Give one everyday
+comparison and the precise point where it stops working. Prefer two named participants to pronouns
+when timing or ownership matters. Do not invent behavior or measurements. This plan spans the entire route.`,
 )
 const mark = z.int().min(0).max(10)
 const hearing = z.strictObject({
@@ -47,7 +50,10 @@ boring phrase in lostAt, or say clear. Give a precise spoken repair. Rate each f
 Clarity requires examples before jargon and an understandable mechanism. Continuity follows one object
 from previous into the next consequence, resolving the setup in a finale. Delivery rewards varied
 sentence lengths and well placed breath. Originality penalizes repeated setup, file tours, stock phrases
-and forced drama. Lower clarity when a listener must see code or remember several identifiers.`,
+and forced drama. Lower clarity when a listener must see code or remember several identifiers. Give
+at most 6 for clarity if the opening stacks unfamiliar words before the puzzle. Give at most 6 for
+originality if the last three passages paraphrase the same answer. Supply one concrete replacement
+sentence, using the same actors, for the earliest lapse. Limit each field to 400 characters.`,
 )
 const picture = agent(
   z.strictObject({ blocking: z.array(z.strictObject({ speech: z.string(), direction })) }),
@@ -109,4 +115,11 @@ humour is welcome if the situation earns it. Carry a concrete value through the 
 thing and let the outcome surprise us. Explain why. Defer implementation names until the listener needs
 a name for what they understand. Put spellings, file paths and syntax on screen. No list of identifiers.
 Keep a stable name and screen position for each recurring value. Titles and persistent notes must not
-spoil the next discovery. Only in the finale, return to the opening with a boundary and a useful prediction.`
+spoil the next discovery. Only in the finale, return to the opening with a boundary and a useful prediction.
+For the opening, give the familiar problem and the bet BEFORE the technical assumptions. Then state
+those assumptions before the answer. "It is a duplicate-suppression namespace" is a definition. Show
+the listener the event instead. Someone asks for the same thing a moment later. What do they find?
+Use a name for each person when that removes ambiguity. Use only one analogy and connect its objects
+to real code before it breaks. Avoid announcing the lesson, telling people to say answers out loud,
+or telling them what they should have guessed. If the answer has already landed, use the time to test
+a new consequence. No repeated summary paragraphs. Never repeat this example unless the code fits.`

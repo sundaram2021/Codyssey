@@ -131,7 +131,7 @@ export async function direct(
     log(reviewer, "Checking source references and safety")
     let corrections: Awaited<ReturnType<typeof audit>> | undefined
     for (let round = 0; round < 3; round++) {
-      const final = await editChapter({ ...brief, draft, corrections }, signal, log, round === 0)
+      const final = await editChapter({ ...brief, draft, corrections }, signal, log, round < 2)
       validateShots(final.shots, data, ids)
       log("Production designer", "Blocking the action and matching cuts to the voice")
       const { tracks } = await design(

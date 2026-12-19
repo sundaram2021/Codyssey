@@ -68,7 +68,7 @@ test("editorial scoring keeps visual teaching separate from listening", () => {
   expect(score({ ear, eye: { ...eye, visual: 10 } })).toBe(83)
 })
 
-test("one story rewrite at most, a blind listener and no regression in clarity", async () => {
+test("one rewrite per pass, a blind listener and no regression in clarity", async () => {
   const messages: Record<string, unknown>[] = []
   let writes = 0
   const stub = spyOn(globalThis, "fetch").mockImplementation(
@@ -98,6 +98,18 @@ test("one story rewrite at most, a blind listener and no regression in clarity",
     })
     expect(messages.find((m) => m.feedback)).toMatchObject({ feedback: { ear, eye } })
     expect(messages).toHaveLength(6)
+    const corrections = [
+      { passage: 1, file: 0, line: 1, expression: "return 2", expected: "two", correction: "keep the return" },
+    ]
+    await editChapter({ ...brief, corrections }, signal, () => {}, true)
+    expect(
+      messages
+        .slice(6)
+        .filter((m) => m.draft)
+        .map((m) => m.corrections),
+    ).toEqual([corrections, corrections])
+    await editChapter({ ...brief, corrections }, signal, () => {}, false)
+    expect(messages.slice(12).filter((m) => m.draft)).toHaveLength(1)
   } finally {
     stub.mockRestore()
   }
@@ -115,6 +127,14 @@ test("explicit timing fits the pitch-safe range on a whole frame without speedin
   expect(fitted[0].speed).toBeLessThan(1)
   expect(fitted[0].starts[1]).toBeGreaterThan(1)
   expect(schedule(shots, takes, 60)[0].speed).toBe(1)
+  const near = schedule(
+    shots,
+    shots.map(() => ({ speech: 17, starts: [0, 1] })),
+    300,
+  )
+  expect(near.reduce((sum, t) => sum + t.frames, 0)).toBe(9000)
+  expect(near[0].speed).toBe(0.89)
+  expect(schedule(shots, takes, 500)[0].speed).toBe(1)
 })
 
 const cut: Cut = { cue: "How", view: "lanes", labels: ["A=##+", "B=.-+"], focus: 0, camera: "still" }

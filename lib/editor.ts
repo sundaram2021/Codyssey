@@ -12,7 +12,11 @@ export async function editChapter(
   if (!input.teaching) return approved
   log("Audience", "Reviewing the spoken script and visual directions separately")
   const initial = await critique(approved.shots, input, signal, log)
-  if (!canRewrite || (score(initial) >= 85 && initial.ear.clarity >= 8)) return approved
+  const weak = score(initial) < 85 || initial.ear.clarity < 8
+  if (!canRewrite || !weak) return approved
+  // Never resurrect a disputed take. Both candidates must see the same corrections,
+  // and the selected one still goes through camera design and the independent audit.
+  if (input.corrections?.length) log("Story editor", "Checking the repaired explanation against its listening target")
   log("Story editor", "Rewriting unclear or predictable passages")
   const revision = await review({ ...input, draft: approved, feedback: initial }, signal)
   const revised = await critique(revision.shots, input, signal, log)

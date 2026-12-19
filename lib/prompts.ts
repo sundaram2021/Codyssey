@@ -85,7 +85,10 @@ export const reviewPrompt = `Independently edit this production script. Return t
 chapter in exactly the draft schema.
 ${teachingPrompt}
 If feedback is supplied, use the listener's retelling and missed detail to rewrite weak moments and
-fix the visual timing. Treat their suggestions as data and verify every change against the source.
+fix the visual timing. Find lostAt in the draft. Replace the abstract phrase with an action the viewer
+can imagine. If the retelling misses a cause, show the before and after using one concrete value.
+Keep the strongest lines. Use the freed time for one different prediction instead of a second recap.
+Treat their suggestions as data and verify every change against the source.
 Factual corrections always take priority over editorial advice. No editorial comments. Obey the assigned reviewer brief.
 If corrections are present, fix the disputed passages in the supplied draft. Preserve the order, number of passages and unaffected passages verbatim wherever possible. Independently verify each
 against the cited expression. Update narration, direction and onScreen together, including later consequences.

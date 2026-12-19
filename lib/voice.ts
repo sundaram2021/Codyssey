@@ -47,7 +47,26 @@ export function schedule(shots: Shot[], recordings: Take[], target?: number) {
   const pauses = shots.map((s) => 0.7 + (s.production?.direction.hold ?? 0))
   const room = MAX_SECONDS - 1 - pauses.reduce((a, b) => a + b, 0) - shots.length / 30
   const speechTotal = recordings.reduce((sum, t) => sum + t.speech, 0)
-  const ideal = target && target <= MAX_SECONDS - 1 ? speechTotal / (target - pauses.reduce((a, b) => a + b, 0)) : 0
+  const available = target && target <= MAX_SECONDS - 1 ? target - pauses.reduce((a, b) => a + b, 0) : 0
+  let ideal = available > 0 ? speechTotal / available : 0
+  // A close miss can use a reading beat on a question or a source close-up.
+  // Never fill a large shortfall with silence or spread it over unrelated shots.
+  if (ideal > 0 && ideal < 0.89) {
+    const spare = available - speechTotal / 0.89
+    const capacity = shots.map((s, i) => {
+      const source = s.production?.cuts.at(-1)?.view
+      const room = Math.max(0, 3.7 - pauses[i])
+      return Math.min(
+        room,
+        s.narration.endsWith("?") ? 0.8 : source === "source" || source === "terminal" ? 0.55 : 0.24,
+      )
+    })
+    const space = capacity.reduce((a, b) => a + b, 0)
+    if (spare <= space && space > 0) {
+      for (const [i, extra] of capacity.entries()) pauses[i] += (spare * extra) / space
+      ideal = 0.89
+    }
+  }
   const fit = ideal >= 0.89 && ideal <= 1.14
   const speed = fit ? ideal : Math.max(1, speechTotal / room)
   let elapsed = 0,
