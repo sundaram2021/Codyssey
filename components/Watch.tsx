@@ -55,7 +55,9 @@ export function Watch({ url, repo, start }: { url: string; repo?: string; start?
     return () => element.removeEventListener("loadedmetadata", seekOnLoad)
   }, [url, start])
   const current = index.findLast((e) => e.start <= position + 0.002)
-  const chapters = index.filter((e, i) => e.act !== index[i - 1]?.act)
+  const acts = index.filter((e, i) => e.act !== index[i - 1]?.act)
+  const passages = acts.length === 1 && index.length >= 4
+  const chapters = passages ? index : acts
   const query = search.trim().toLowerCase()
   const visible = index.filter((e) =>
     [e.title, e.act, e.path, e.narration].some((s) => s.toLowerCase().includes(query)),
@@ -137,7 +139,7 @@ export function Watch({ url, repo, start }: { url: string; repo?: string; start?
           >
             {chapters.map((e) => (
               <option key={e.start} value={e.start}>
-                {stamp(e.start)} · {e.act}
+                {stamp(e.start)} · {passages ? e.title : e.act}
               </option>
             ))}
           </select>

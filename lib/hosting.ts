@@ -24,6 +24,9 @@ export function filmId(job: string) {
 }
 
 const client = () => new Daytona({ apiKey: process.env.DAYTONA_API_KEY })
+function occupiesSlot(item: Sandbox) {
+  return item.autoStopInterval !== 10 && ["creating", "starting", "started", "pending_build"].includes(item.state ?? "")
+}
 const headers = { "Cache-Control": "private, no-store" }
 function immediate(state: "ask" | "error", detail: string) {
   return Response.json({ events: [{ tool: "Studio", state, detail }] }, { headers })
@@ -48,13 +51,14 @@ export async function submit(message: string, make = client) {
     const archive = await bundle()
     const api = make()
     step = "checking current jobs"
+    const busy = () =>
+      new Response("Two videos are rendering. Try again shortly.", {
+        status: 429,
+        headers: { "Retry-After": "60" },
+      })
     let active = 0
     for await (const item of api.list({ labels })) {
-      if (item.state === "started" && item.autoStopInterval !== 10 && ++active >= 2)
-        return new Response("Two videos are rendering. Try again shortly.", {
-          status: 429,
-          headers: { "Retry-After": "60" },
-        })
+      if (occupiesSlot(item) && ++active >= 2) return busy()
     }
     step = "starting Daytona"
     box = await api.create(
@@ -69,6 +73,15 @@ export async function submit(message: string, make = client) {
       },
       { timeout: 90 },
     )
+    // Two function instances can pass the first check at once. Resolve the
+    // race before uploading any credentials or starting model work.
+    const contenders: Sandbox[] = []
+    for await (const item of api.list({ labels })) if (occupiesSlot(item)) contenders.push(item)
+    contenders.sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || "") || a.id.localeCompare(b.id))
+    if (contenders.findIndex((item) => item.id === box!.id) >= 2) {
+      await box.delete()
+      return busy()
+    }
     step = "preparing the worker"
     await box.fs.uploadFile(archive, "/tmp/studio.gz")
     const init = await box.process.executeCommand(launchCommand, undefined, undefined, 30)
@@ -110,6 +123,7 @@ export async function progress(id: string, cancel = false) {
     await box.delete()
     return new Response(null, { status: 204 })
   }
+  const stopped = box.state === "stopped"
   await wake(box)
   const phase = (await box.fs.downloadFile(root + "/phase.txt")).toString().trim()
   let events: Activity[]
@@ -128,7 +142,13 @@ export async function progress(id: string, cancel = false) {
       },
     ]
   }
-  if (["ready", "error", "ask"].includes(events.at(-1)?.state || "") && box.autoStopInterval !== 10)
-    await box.setAutostopInterval(10).catch(() => {})
+  const ended = ["ready", "error", "ask"].includes(events.at(-1)?.state || "")
+  if (stopped && !ended)
+    events.push({
+      tool: "Studio",
+      state: "error",
+      detail: "The renderer stopped before finishing. Please start a new walkthrough.",
+    })
+  if ((ended || stopped) && box.autoStopInterval !== 10) await box.setAutostopInterval(10).catch(() => {})
   return Response.json(events, { headers })
 }

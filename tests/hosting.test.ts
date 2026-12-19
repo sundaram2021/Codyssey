@@ -163,3 +163,21 @@ test("polling validates sandbox ownership, reports readiness and only the job ho
     get.mockRestore()
   }
 })
+
+test("a competing render admitted during worker creation wins before credentials are uploaded", async () => {
+  const { box, files, make } = worker()
+  const api = make()
+  let checks = 0
+  const shared = () =>
+    ({
+      ...api,
+      async *list() {
+        if (++checks < 2) return
+        for (const id of ["a", "b", "c"]) yield { id, state: "started", autoStopInterval: 65 }
+      },
+    }) as unknown as Daytona
+  Object.assign(box, { id: "c" })
+  expect((await submit(message, shared)).status).toBe(429)
+  expect(box.delete).toHaveBeenCalledTimes(1)
+  expect(files.size).toBe(0)
+})

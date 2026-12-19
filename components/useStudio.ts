@@ -27,7 +27,7 @@ export function useStudio() {
     remember(id)
     let attempts = 0
     let latest = ""
-    let ready = false
+    let keep = false
     while (token === sequence.current) {
       try {
         const url = "/api/production/" + id
@@ -50,18 +50,30 @@ export function useStudio() {
         const marker = JSON.stringify(events)
         if (attempts || latest !== marker) update(events)
         latest = marker
-        ready = events.at(-1)?.state === "ready"
+        keep = events.at(-1)?.state === "ready"
         attempts = 0
         if (["ask", "error", "ready"].includes(events.at(-1)?.state || "")) break
       } catch {
         if (token !== sequence.current) return
-        attempts++
+        if (++attempts >= 5) {
+          keep = true
+          update([
+            {
+              state: "error",
+              tool: "Studio",
+              detail: stopping.current
+                ? "Could not confirm cancellation. Refresh this tab to check your render."
+                : "Status is temporarily unavailable. Refresh this tab to reconnect to the same render.",
+            },
+          ])
+          break
+        }
         update([{ state: "started", tool: "Studio", detail: "Connection interrupted. Reconnecting…" }])
       }
       await new Promise((resolve) => setTimeout(resolve, Math.min(12000, 4000 * (1 + attempts))))
     }
     if (token !== sequence.current) return
-    if (!ready) remember()
+    if (!keep) remember()
     active.current = ""
     setBusy(false)
   }
@@ -111,6 +123,7 @@ export function useStudio() {
     try {
       const res = await fetch("/api/film", {
         method: "POST",
+        signal: AbortSignal.timeout(190000),
         body: JSON.stringify({ message: input }),
         headers: { "Content-Type": "application/json", Prefer: "respond-async" },
       })
